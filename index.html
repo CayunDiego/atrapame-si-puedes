@@ -235,7 +235,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .flags svg{width:100%;height:auto}
 
 /* ---------- VENTANAS: carpetas de cartulina ---------- */
-.ov{position:fixed;inset:0;background:rgba(10,6,3,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:grid;place-items:center;padding:30px 16px 16px;z-index:9;overflow:auto;animation:fade .25s}
+.ov{position:fixed;inset:0;place-content:safe center;background:rgba(10,6,3,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:grid;place-items:center;padding:30px 16px 16px;z-index:9;overflow:auto;animation:fade .25s}
 @keyframes fade{from{opacity:0}}
 .ov[hidden]{display:none}
 .box{position:relative;background:var(--grain),var(--kraft);color:var(--ink);border:2px solid var(--edge);border-radius:4px 12px 12px 12px;max-width:640px;width:100%;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:pop .5s cubic-bezier(.2,1.35,.4,1)}
@@ -311,7 +311,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 /* ---------- ESCENAS: foto del lugar y declaración del testigo ---------- */
 #scn{position:fixed;inset:0;z-index:8;background:rgba(10,6,3,.82);display:grid;place-items:center;padding:16px;animation:fade .25s}
 #scn[hidden]{display:none}
-.scard{position:relative;width:min(900px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--grain),var(--photo);border-radius:3px;padding:12px 12px 0;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:rotate(-.6deg)}
+.scard{position:relative;width:min(900px,100%,calc((100dvh - 250px) * 1.78));min-width:min(100%,420px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--grain),var(--photo);border-radius:3px;padding:12px 12px 0;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:rotate(-.6deg)}
 .scard::before{content:"";position:absolute;top:-10px;left:50%;width:110px;height:22px;margin-left:-55px;background:rgba(238,226,190,.8);box-shadow:0 1px 3px rgba(0,0,0,.25);transform:rotate(-2deg);z-index:2}
 .pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1b140d;flex:none}
 .pic>svg,.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:kb 10s ease-out both}
