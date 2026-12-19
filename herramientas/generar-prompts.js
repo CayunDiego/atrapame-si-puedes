@@ -6,7 +6,7 @@ const d=require('./datos-juego.js')();
 
 /* qué tiene que mostrar cada imagen (en inglés: Flow reconoce mejor los lugares reales así) */
 const DESC={
-'madrid/aeropuerto':'Madrid-Barajas Airport Terminal 4, the long undulating bamboo-slat ceiling held by colorful rainbow-gradient steel supports, huge glass walls, planes visible outside',
+'madrid/aeropuerto':'Madrid-Barajas Airport Terminal 4S check-in hall, the long undulating bamboo-slat ceiling with round skylights, held by bright yellow Y-shaped steel columns on angled concrete bases, rows of check-in counters and a polished stone floor, symmetrical view down the hall',
 'madrid/museo-del-prado':'the Prado Museum in Madrid, neoclassical facade with columns and the bronze statue of Velázquez in front, tree-lined Paseo del Prado',
 'madrid/mercado-de-san-miguel':'Mercado de San Miguel in Madrid, early 20th-century iron-and-glass market hall, warm light, tapas counters and hanging hams inside',
 'madrid/estacion':'Madrid Atocha railway station, the historic iron-and-glass shed with its lush tropical garden of palm trees inside',
@@ -141,8 +141,8 @@ const DESC={
 'napoles/bus':'the Metropark bus terminal at Napoli Centrale, intercity coaches and the station behind',
 'comun/banco':'the counter of an elegant old European bank branch, marble floor, brass teller windows, a wall clock, morning light (no logos, no text)'
 };
-const STYLE='Style: painterly semi-realistic travel-poster illustration, digital gouache, clean shapes, rich warm light, soft atmospheric depth, like a premium adventure video game background. Eye-level wide establishing shot; the real place must be clearly recognizable and architecturally accurate. Daytime, clear sky with a few clouds. No text, no signs, no logos, no watermarks, no people in the foreground (only tiny distant silhouettes). Landscape 16:9, 1920x1080.';
-const STYLE_SUS='Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.';
+const STYLE='Style: photorealistic architectural travel photograph, shot on a full-frame camera with a wide-angle lens, natural daylight, crisp detail, true-to-life materials and proportions (like a professional architecture magazine photo). Subtle cinematic color grade with warm highlights and slightly muted shadows, to fit a detective adventure game. Eye-level, symmetrical or strong leading lines when the place allows it. The real place must be clearly recognizable and accurate. No text overlays, no readable signs or logos, no watermarks, no people in the foreground (only small distant figures, blurred). Landscape 16:9, 1920x1080.';
+const STYLE_SUS='Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.';
 
 const out=[],missing=[];let n=0;
 const item=(file,title,desc,style)=>{n++;if(!desc)missing.push(file);
@@ -160,11 +160,12 @@ if(d.SUSIMG){out.push('## Sospechosos (retratos opcionales)\n\nSi no los generá
 
 const md=`# Prompts para Flow
 
-Una imagen por cada lugar del juego. Copiá el bloque de cada una, pegalo en Flow y guardá el resultado con el nombre de **Archivo** (la carpeta \`img/\` va al lado de \`index.html\`).
+Una imagen por cada lugar del juego, en estilo de fotografía realista. Copiá el bloque de cada una, pegalo en Flow y guardá el resultado con el nombre de **Archivo** (la carpeta \`img/\` va al lado de \`index.html\`).
 
 - **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos.
 - **Resolución:** generá en 1920×1080 (retratos 1024×1024) y exportá a **WebP de 1600×900, calidad 80** (unos 150–250 KB). Los retratos, a 512×512. Sirven [Squoosh](https://squoosh.app) o \`cwebp -q 80 -resize 1600 900 entrada.png -o salida.webp\`.
 - **Estilo:** todos los prompts terminan con el mismo bloque de estilo para que las imágenes combinen. Si cambiás el estilo, cambialo en \`herramientas/generar-prompts.js\` y volvé a generar este archivo.
+- **Fotos realistas:** los lugares van como fotografía real (por ejemplo, la T4 de Barajas con su techo ondulado de bambú y los pilares amarillos), con una gradación de color cálida para que combinen con la estética de expediente. Los retratos de sospechosos van ilustrados, en estilo noir.
 - **De día:** pedí siempre la versión diurna. De noche el juego la oscurece solo.
 - **Si falta una imagen** el juego muestra un dibujo provisorio con la ruta que espera, así que podés ir sumándolas de a poco.
 - Los prompts están en inglés porque Flow reconoce mejor los monumentos así.
