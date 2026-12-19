@@ -1,0 +1,179 @@
+/* Genera ../prompts-flow.md: un prompt para Flow por cada imagen que usa el juego.
+   Uso: node herramientas/generar-prompts.js
+   Si agregás una ciudad o un lugar en index.html, sumá su descripción en DESC y volvé a correrlo. */
+const fs=require('fs'),path=require('path');
+const d=require('./datos-juego.js')();
+
+/* qué tiene que mostrar cada imagen (en inglés: Flow reconoce mejor los lugares reales así) */
+const DESC={
+'madrid/aeropuerto':'Madrid-Barajas Airport Terminal 4, the long undulating bamboo-slat ceiling held by colorful rainbow-gradient steel supports, huge glass walls, planes visible outside',
+'madrid/museo-del-prado':'the Prado Museum in Madrid, neoclassical facade with columns and the bronze statue of Velázquez in front, tree-lined Paseo del Prado',
+'madrid/mercado-de-san-miguel':'Mercado de San Miguel in Madrid, early 20th-century iron-and-glass market hall, warm light, tapas counters and hanging hams inside',
+'madrid/estacion':'Madrid Atocha railway station, the historic iron-and-glass shed with its lush tropical garden of palm trees inside',
+'madrid/bus':'Estación Sur de Autobuses in Madrid, a busy modern intercity bus terminal with rows of coaches at numbered bays',
+'lisboa/aeropuerto':'Lisbon Humberto Delgado Airport, terminal facade with the control tower and aircraft on the apron, Atlantic light',
+'lisboa/casa-de-fado-en-alfama':'a cozy fado house in the Alfama district of Lisbon at dusk, stone arches, azulejo tiles, a Portuguese guitar on a chair, candlelit tables',
+'lisboa/torre-de-belem':'Belém Tower in Lisbon, the ornate Manueline limestone fortress standing in the Tagus river',
+'lisboa/estacion':'Lisbon Oriente station by Santiago Calatrava, white steel canopy shaped like a forest of palm trees over the platforms',
+'lisboa/bus':'Sete Rios bus terminal in Lisbon, intercity coaches parked under a simple modern canopy, palm trees nearby',
+'paris/estacion':'Gare du Nord in Paris, the grand 19th-century stone facade crowned with statues of cities, taxis in front',
+'paris/museo-del-louvre':'the Louvre Museum in Paris, the glass pyramid in the Cour Napoléon framed by the palace wings',
+'paris/cafe-en-montmartre':'a classic café terrace in Montmartre, Paris, wicker chairs on a cobbled street, the white dome of Sacré-Cœur in the background',
+'paris/aeropuerto':'Paris Charles de Gaulle Airport Terminal 1, the circular concrete building with crisscrossing glass tube escalators',
+'paris/bus':'the Paris Bercy-Seine coach station, intercity buses parked beside the Seine with Parisian apartment buildings behind',
+'londres/aeropuerto':'London Heathrow Airport Terminal 5, enormous glass and steel hall with a wavy roof, aircraft tails outside',
+'londres/museo-britanico':'the British Museum in London, the Great Court with its spectacular glass-and-steel tessellated roof around the round Reading Room',
+'londres/mercado-de-camden':'Camden Market in London, colorful shopfronts with giant sculptures, Regent\'s Canal lock and brick warehouses',
+'londres/estacion':'St Pancras International in London, red-brick Victorian gothic hotel facade and the vast blue iron train shed',
+'londres/bus':'Victoria Coach Station in London, art-deco building and coaches lined up at the gates',
+'londres/puerto':'Harwich International Port in England, a large ferry docked at the terminal on a grey North Sea morning',
+'amsterdam/estacion':'Amsterdam Centraal station, neo-renaissance red-brick facade with twin towers, trams and bicycles in front, canal water',
+'amsterdam/museo-van-gogh':'the Van Gogh Museum in Amsterdam on Museumplein, modern grey stone building with the curved glass entrance hall',
+'amsterdam/mercado-de-flores':'the Bloemenmarkt floating flower market on the Singel canal in Amsterdam, stalls of tulips and bulbs, gabled canal houses',
+'amsterdam/aeropuerto':'Amsterdam Schiphol Airport, long glass terminal with the blue-and-white control tower, KLM-style aircraft at the gates (no logos)',
+'amsterdam/bus':'Amsterdam Sloterdijk station area, modern bus platforms under a glass canopy with intercity coaches',
+'amsterdam/puerto':'the ferry terminal at Hoek van Holland, a big overnight ferry moored by the quay, flat Dutch dunes and a lighthouse',
+'berlin/estacion':'Berlin Hauptbahnhof, the huge multi-level glass-and-steel central station with its curved glass roof',
+'berlin/puerta-de-brandeburgo':'the Brandenburg Gate in Berlin with the Quadriga on top, Pariser Platz in front',
+'berlin/bar-en-kreuzberg':'a lively bar in Kreuzberg, Berlin, at night, graffiti-covered brick walls, string lights, the elevated U-Bahn line nearby',
+'berlin/aeropuerto':'Berlin Brandenburg Airport, clean modern terminal with a large dark roof canopy and glass facade',
+'berlin/bus':'Berlin ZOB central bus station next to the Funkturm radio tower, intercity coaches at the bays',
+'praga/puente-de-carlos':'Charles Bridge in Prague, the gothic stone bridge lined with baroque statues, Prague Castle on the hill behind, Vltava river',
+'praga/reloj-astronomico':'the Prague Astronomical Clock on the Old Town Hall tower, ornate medieval dial with blue and gold rings',
+'praga/cerveceria-en-mala-strana':'a traditional Czech beer hall in Malá Strana, Prague, vaulted ceilings, long wooden tables, frothy beer mugs',
+'praga/aeropuerto':'Prague Václav Havel Airport terminal, modern glass facade with aircraft outside',
+'praga/estacion':'Praha hlavní nádraží, the Art Nouveau Fanta building of Prague main station with its domed hall and towers',
+'praga/bus':'Florenc bus station in Prague, a busy coach terminal with buses at long platforms',
+'viena/opera-estatal':'the Vienna State Opera, neo-renaissance building on the Ringstrasse with arched loggia, lit at dusk',
+'viena/cafe-central':'Café Central in Vienna, grand coffeehouse interior with vaulted ceilings, marble columns, chandeliers and a cake display',
+'viena/palacio-de-schonbrunn':'Schönbrunn Palace in Vienna, the yellow baroque palace with formal gardens and the Gloriette on the hill',
+'viena/aeropuerto':'Vienna International Airport, modern terminal with the tall control tower',
+'viena/estacion':'Wien Hauptbahnhof, Vienna main station with its distinctive diamond-shaped folded roof over the platforms',
+'viena/bus':'Vienna International Busterminal at Erdberg, intercity coaches parked under a modern canopy',
+'roma/coliseo':'the Colosseum in Rome, the ancient amphitheater with its arched tiers, warm stone',
+'roma/fontana-di-trevi':'the Trevi Fountain in Rome, baroque fountain with Oceanus and turquoise water against the palace facade',
+'roma/estacion':'Roma Termini station, the long modernist facade with its wave-like concrete canopy',
+'roma/aeropuerto':'Rome Fiumicino Airport, long terminal with glass walls and aircraft at the gates',
+'roma/bus':'Roma Tiburtina bus terminal, intercity coaches beside the modern glass station building',
+'roma/puerto':'the port of Civitavecchia near Rome, a large ferry docked by the Forte Michelangelo stone fortress',
+'atenas/puerto':'the port of Piraeus near Athens, big blue-and-white ferries moored along the quays, hills with white buildings',
+'atenas/acropolis':'the Acropolis of Athens, the Parthenon on the rocky hill above the city, olive trees in the foreground',
+'atenas/mercado-de-monastiraki':'Monastiraki flea market in Athens, narrow street of stalls, the Acropolis visible above the rooftops',
+'atenas/aeropuerto':'Athens Eleftherios Venizelos Airport terminal, bright modern building with aircraft and dry hills behind',
+'atenas/bus':'KTEL Kifisos bus terminal in Athens, rows of intercity coaches at the bays',
+'atenas/estacion':'Athens central railway station (Larissis), the neoclassical station building with modern trains',
+'santorini/puerto':'Athinios port in Santorini, a ferry docked at the foot of the towering volcanic caldera cliffs with a zigzag road',
+'santorini/mirador-de-oia':'the viewpoint of Oia in Santorini, white cube houses and blue domes on the caldera cliff above the Aegean sea',
+'santorini/bodega-en-pyrgos':'a winery terrace near Pyrgos village in Santorini, vineyards with low basket-shaped vines, white chapel on the hill',
+'santorini/aeropuerto':'Santorini (Thira) airport, small terminal with a plane on the runway, the island\'s hills behind',
+'estambul/gran-bazar':'the Grand Bazaar in Istanbul, vaulted painted arcades full of lamps, carpets and ceramics',
+'estambul/santa-sofia':'Hagia Sophia in Istanbul, the great dome and four minarets, gardens in front',
+'estambul/muelle-de-eminonu':'Eminönü pier in Istanbul, ferries on the Golden Horn, the New Mosque and the Galata Tower in view',
+'estambul/aeropuerto':'Istanbul Airport, the vast modern terminal with tulip-shaped control tower',
+'estambul/bus':'the Esenler Otogar in Istanbul, a huge circular intercity bus station with dozens of coaches',
+'estambul/estacion':'Sirkeci railway station in Istanbul, orientalist facade with rose windows, historic terminus of the Orient Express',
+'ronda/puente-nuevo':'the Puente Nuevo bridge in Ronda, the tall stone bridge spanning the 100-metre-deep El Tajo gorge, white houses on the cliff edge',
+'ronda/plaza-de-toros-de-la-real-maestranza':'the historic bullring of Ronda, white two-tier arcade of stone columns around a sand arena (empty, no animals)',
+'ronda/taberna-en-la-calle-nueva':'a traditional Andalusian tavern on Calle Nueva in Ronda, tiled bar, hanging hams, whitewashed walls',
+'ronda/estacion':'the small railway station of Ronda, Andalusia, low white building with a regional train',
+'ronda/bus':'Ronda bus station, a small Andalusian coach terminal with a bus under the sun',
+'malaga/aeropuerto':'Málaga-Costa del Sol Airport terminal, palm trees and aircraft under bright sun',
+'malaga/museo-picasso':'the Picasso Museum in Málaga, the Buenavista Palace with a renaissance courtyard',
+'malaga/chiringuito-de-la-malagueta':'a beach bar on La Malagueta beach in Málaga, sardines grilling on skewers in a sand-filled boat, Mediterranean sea',
+'malaga/estacion':'Málaga María Zambrano railway station, modern glass building with high-speed trains',
+'malaga/bus':'Málaga bus station, coaches parked beside palm trees',
+'sevilla/estacion':'Seville Santa Justa railway station, the modern brick hall with a long vaulted roof',
+'sevilla/real-alcazar':'the Royal Alcázar of Seville, Mudéjar courtyard with arches, tilework and a long reflecting pool',
+'sevilla/tablao-en-triana':'a flamenco tablao in Triana, Seville, a small wooden stage with a guitar and chairs, tiled walls, warm spotlights (no dancers)',
+'sevilla/aeropuerto':'Seville San Pablo Airport, terminal with Moorish-inspired domes and arches',
+'sevilla/bus':'the Plaza de Armas bus station in Seville, the former neo-Mudéjar railway station with its iron canopy',
+'granada/alhambra':'the Alhambra in Granada, red fortress walls on the hill with the snowy Sierra Nevada behind',
+'granada/mirador-de-san-nicolas-en-el-albaicin':'the Mirador de San Nicolás in Granada\'s Albaicín, view across to the Alhambra at golden hour',
+'granada/bar-de-tapas-en-la-calle-navas':'a tapas bar on Calle Navas in Granada, small plates on the counter, tiled walls, narrow street outside',
+'granada/aeropuerto':'Granada Federico García Lorca Airport, small terminal with mountains behind',
+'granada/estacion':'Granada railway station, simple Andalusian station building with a modern train',
+'granada/bus':'Granada bus station, modern coach terminal with buses and mountains in the distance',
+'barcelona/aeropuerto':'Barcelona El Prat Airport Terminal 1, long white building with a sweeping glass facade',
+'barcelona/sagrada-familia':'the Sagrada Família basilica in Barcelona, Gaudí\'s towering spires and the ornate Nativity facade',
+'barcelona/mercado-de-la-boqueria':'La Boqueria market in Barcelona, the stained-glass iron entrance arch and colorful fruit stalls',
+'barcelona/estacion':'Barcelona Sants railway station, the modern hall with trains and the wide plaza',
+'barcelona/bus':'Barcelona Estació del Nord, the historic station building turned bus terminal, coaches in front',
+'barcelona/puerto':'the ferry terminal of the Port of Barcelona, big ferry moored, Columbus monument and Montjuïc hill behind',
+'valencia/estacion':'Valencia Estació del Nord, Valencian Art Nouveau facade decorated with oranges and mosaics',
+'valencia/ciudad-de-las-artes-y-las-ciencias':'the City of Arts and Sciences in Valencia, Calatrava\'s white futuristic buildings over turquoise pools',
+'valencia/mercado-central':'the Central Market of Valencia, modernist iron-and-glass market with domes and colorful tiles',
+'valencia/aeropuerto':'Valencia Airport, compact modern terminal with aircraft under the Mediterranean sun',
+'valencia/bus':'Valencia bus station, coaches at the bays beside the Turia gardens',
+'edimburgo/estacion':'Edinburgh Waverley station, glass roof in the valley below the old town, the Scott Monument in view',
+'edimburgo/castillo-de-edimburgo':'Edinburgh Castle on the volcanic Castle Rock, stone walls above the city',
+'edimburgo/pub-en-la-royal-mile':'a traditional pub on the Royal Mile in Edinburgh, dark wood front, warm windows, stone tenements',
+'edimburgo/aeropuerto':'Edinburgh Airport, terminal and the distinctive tall control tower',
+'edimburgo/bus':'Edinburgh bus station at St Andrew Square, modern glass coach concourse with buses',
+'cardiff/estacion':'Cardiff Central station, the art-deco Portland stone facade with its clock',
+'cardiff/castillo-de-cardiff':'Cardiff Castle, the Norman keep on its mound and the gothic revival clock tower',
+'cardiff/estadio-principality':'the Principality Stadium in Cardiff by the River Taff, white masts and roof (no logos)',
+'cardiff/aeropuerto':'Cardiff Airport, small terminal with a plane on the apron and green Welsh hills',
+'cardiff/bus':'Cardiff bus interchange, modern bus station beside Central Square',
+'york/estacion':'York railway station, the great curved Victorian iron-and-glass train shed',
+'york/catedral-york-minster':'York Minster, the vast gothic cathedral with twin west towers and the great window',
+'york/calle-the-shambles':'The Shambles in York, a crooked medieval street with overhanging timber-framed buildings',
+'york/bus':'a bus stop beside the medieval city walls of York, a coach parked by the stone gateway',
+'dublin/aeropuerto':'Dublin Airport Terminal 2, modern curved glass facade with aircraft',
+'dublin/trinity-college':'Trinity College Dublin, the Long Room library with its barrel-vaulted wooden ceiling and tall bookcases',
+'dublin/pub-en-temple-bar':'a pub in Temple Bar, Dublin, red facade with hanging flower baskets on a cobbled street, warm lights',
+'dublin/puerto':'Dublin Port ferry terminal, a large ferry docked in the River Liffey estuary, cranes in the distance',
+'dublin/estacion':'Dublin Connolly station, the Italianate stone building with its central tower',
+'florencia/estacion':'Firenze Santa Maria Novella station, the modernist stone-and-glass station facade',
+'florencia/galeria-uffizi':'the Uffizi Gallery in Florence, the long arcaded courtyard leading to the Arno, statues in niches',
+'florencia/ponte-vecchio':'the Ponte Vecchio in Florence, the medieval bridge lined with jewelry shops over the Arno at sunset',
+'florencia/aeropuerto':'Florence Peretola Airport, small terminal with Tuscan hills and cypresses behind',
+'florencia/bus':'Florence bus station near Santa Maria Novella, coaches and Renaissance buildings',
+'venecia/estacion':'Venezia Santa Lucia station, the steps facing the Grand Canal with vaporetto boats',
+'venecia/plaza-de-san-marcos':'Piazza San Marco in Venice, St Mark\'s Basilica with golden mosaics and the tall bell tower',
+'venecia/mercado-de-rialto':'the Rialto market in Venice, fish and vegetable stalls under arcades by the Grand Canal, Rialto bridge nearby',
+'venecia/aeropuerto':'Venice Marco Polo Airport, the water-taxi dock and lagoon in front of the terminal',
+'venecia/bus':'Piazzale Roma in Venice, the bus terminal where the road ends at the edge of the lagoon',
+'napoles/puerto':'the port of Naples, ferries at Molo Beverello with Castel Nuovo and Mount Vesuvius behind',
+'napoles/museo-arqueologico':'the National Archaeological Museum of Naples, grand red-and-stone facade, marble statues inside',
+'napoles/pizzeria-en-spaccanapoli':'a pizzeria in Spaccanapoli, Naples, wood-fired oven glowing, narrow street with hanging laundry',
+'napoles/aeropuerto':'Naples Capodichino Airport, terminal with Mount Vesuvius in the distance',
+'napoles/estacion':'Napoli Centrale station on Piazza Garibaldi, the modern station with its triangular canopy',
+'napoles/bus':'the Metropark bus terminal at Napoli Centrale, intercity coaches and the station behind',
+'comun/banco':'the counter of an elegant old European bank branch, marble floor, brass teller windows, a wall clock, morning light (no logos, no text)'
+};
+const STYLE='Style: painterly semi-realistic travel-poster illustration, digital gouache, clean shapes, rich warm light, soft atmospheric depth, like a premium adventure video game background. Eye-level wide establishing shot; the real place must be clearly recognizable and architecturally accurate. Daytime, clear sky with a few clouds. No text, no signs, no logos, no watermarks, no people in the foreground (only tiny distant silhouettes). Landscape 16:9, 1920x1080.';
+const STYLE_SUS='Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.';
+
+const out=[],missing=[];let n=0;
+const item=(file,title,desc,style)=>{n++;if(!desc)missing.push(file);
+  out.push(`### ${n}. ${title}\n\nArchivo: \`${file}\`\n\n\`\`\`text\n${desc?desc[0].toUpperCase()+desc.slice(1):'(FALTA DESCRIPCIÓN: '+title+')'}. ${style}\n\`\`\`\n`)};
+for(const k of d.KEYS){
+  const c=d.C[k],done=new Set();
+  out.push(`## ${c.n} (${c.c})\n`);
+  c.pl.forEach(p=>{const s=d.imgSlug(p[0]);done.add(s);item(`img/${k}/${s}.webp`,`${p[0]} · ${c.n}`,DESC[k+'/'+s],STYLE)});
+  d.arrivals(k).filter(x=>!done.has(x)).sort().forEach(x=>item(`img/${k}/${x}.webp`,`${d.termName(k,x)} · ${c.n} (llegada)`,DESC[k+'/'+x],STYLE));
+}
+out.push('## Comunes\n');
+item('img/comun/banco.webp','Banco local (se usa en todas las ciudades)',DESC['comun/banco'],STYLE);
+if(d.SUSIMG){out.push('## Sospechosos (retratos opcionales)\n\nSi no los generás, el juego usa los retratos dibujados en SVG.\n');
+  d.SUS.forEach(s=>item(`img/sospechosos/${d.SUSIMG.file(s)}.webp`,`${s.n}, alias «${s.a}»`,d.SUSIMG.prompt(s),STYLE_SUS))}
+
+const md=`# Prompts para Flow
+
+Una imagen por cada lugar del juego. Copiá el bloque de cada una, pegalo en Flow y guardá el resultado con el nombre de **Archivo** (la carpeta \`img/\` va al lado de \`index.html\`).
+
+- **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos.
+- **Resolución:** generá en 1920×1080 (retratos 1024×1024) y exportá a **WebP de 1600×900, calidad 80** (unos 150–250 KB). Los retratos, a 512×512. Sirven [Squoosh](https://squoosh.app) o \`cwebp -q 80 -resize 1600 900 entrada.png -o salida.webp\`.
+- **Estilo:** todos los prompts terminan con el mismo bloque de estilo para que las imágenes combinen. Si cambiás el estilo, cambialo en \`herramientas/generar-prompts.js\` y volvé a generar este archivo.
+- **De día:** pedí siempre la versión diurna. De noche el juego la oscurece solo.
+- **Si falta una imagen** el juego muestra un dibujo provisorio con la ruta que espera, así que podés ir sumándolas de a poco.
+- Los prompts están en inglés porque Flow reconoce mejor los monumentos así.
+
+Este archivo se genera con \`node herramientas/generar-prompts.js\`: si agregás ciudades o lugares al juego, sumá su descripción en ese script y volvé a correrlo.
+
+**Total: ${n} imágenes.**
+
+${out.join('\n')}`;
+fs.writeFileSync(path.join(__dirname,'..','prompts-flow.md'),md);
+console.log(`prompts-flow.md: ${n} imágenes${missing.length?', sin descripción: '+missing.join(', '):''}`);
+if(missing.length)process.exitCode=1;

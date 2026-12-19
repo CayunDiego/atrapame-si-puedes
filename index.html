@@ -282,6 +282,38 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
   #trip{top:8px;padding:6px 10px}#trip b{font-size:15px}
   .box .hd{padding:18px}.box .hd h2{font-size:28px}.box .bd{padding:14px 16px 18px}
 }
+/* ---------- ESCENAS ---------- */
+#scn{position:fixed;inset:0;z-index:8;background:rgba(4,10,14,.84);display:grid;place-items:center;padding:16px;animation:fade .25s}
+#scn[hidden]{display:none}
+.scard{width:min(900px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 var(--edge),0 30px 80px rgba(0,0,0,.6)}
+.pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b1520;flex:none}
+.pic>svg,.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:kb 10s ease-out both}
+.pic>img{opacity:0;transition:opacity .6s}.pic>img.in{opacity:1}
+/* las imágenes son de día: de noche se oscurecen y se enfrían */
+.pic.night>img{filter:brightness(.5) saturate(.75) hue-rotate(-14deg) contrast(1.05)}
+@keyframes kb{from{transform:scale(1.15)}to{transform:scale(1)}}
+.scard .pic,.box .pic{animation:iris .9s cubic-bezier(.6,0,.2,1) both}
+@keyframes iris{from{clip-path:circle(0% at 50% 55%)}to{clip-path:circle(80% at 50% 55%)}}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
+.cap{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:12px;color:#fff;z-index:1;animation:capin .5s .55s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes capin{from{transform:translateX(-24px);opacity:0}}
+.cap h3{font-size:clamp(20px,3.4vw,30px);text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.cap small{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.talk{display:flex;gap:14px;align-items:flex-start;padding:16px 18px 8px;overflow-y:auto;min-height:0}
+.wit{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;border:3px solid var(--edge);box-shadow:0 3px 0 var(--edge)}
+.wit svg{width:100%;height:100%;display:block}
+.tx{flex:1}.tx>small{font-weight:700;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.talk .say{margin:4px 0 0;min-height:48px}
+.talk .say::before{content:"";position:absolute;left:-10px;top:16px;width:14px;height:14px;background:var(--panel);border-left:2px solid var(--edge);border-bottom:2px solid var(--edge);transform:rotate(45deg)}
+.say .new{display:block;margin-top:6px;color:var(--mute)}
+.dots{display:inline-flex;gap:5px;padding:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.acts{padding:8px 18px 18px;display:flex;justify-content:flex-end}
+.acts button{min-width:160px;min-height:50px;font-size:17px}
+.box .pic.arr{border-bottom:3px solid var(--edge)}
+.box .pic.arr~.bd .bigflag{max-width:230px}
+@media(max-width:600px){#scn{padding:8px}.talk{padding:12px 12px 6px}.wit{width:50px;height:50px}.acts{padding:6px 12px 12px}.acts button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
 </style>
 </head>
@@ -310,6 +342,7 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
     <div id="panel"></div>
   </section>
 </main>
+<div id="scn" hidden></div>
 <div class="ov" id="ov" hidden><div class="box" id="ovbox"></div></div>
 <div id="toast" hidden role="status"></div>
 
@@ -880,6 +913,89 @@ function animateTravel(a,b,ms,l='Vuelo directo',clock){
     requestAnimationFrame(next);
   });
 }
+/* ---------- ESCENAS CON IMAGEN ----------
+   convención: img/<clave de ciudad>/<lugar>.webp (ver prompts-flow.md). Terminales: aeropuerto, estacion, bus, puerto. */
+/* IMG-START */
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const imgSlug=n=>{const k=kindOf(n);return k==='aeropuerto'||k==='estacion'?k:/^Puerto/.test(n)?'puerto':slug(n)};
+const placeImg=(city,p)=>p===BANK?'img/comun/banco.webp':`img/${city}/${imgSlug(p[0])}.webp`;
+/* nombre real de cada terminal de llegada (si la terminal ya es un lugar de la ciudad, se usa ese) */
+const TERMN={
+madrid:{estacion:'Estación de Atocha',bus:'Estación Sur de Autobuses'},lisboa:{estacion:'Estación de Oriente',bus:'Terminal de Sete Rios'},
+paris:{aeropuerto:'Aeropuerto Charles de Gaulle',bus:'Terminal de buses de Bercy'},londres:{estacion:'Estación de St Pancras',bus:'Victoria Coach Station',puerto:'Puerto de Harwich'},
+amsterdam:{aeropuerto:'Aeropuerto de Schiphol',bus:'Terminal de buses de Sloterdijk',puerto:'Terminal de ferris de Hoek van Holland'},berlin:{aeropuerto:'Aeropuerto de Berlín-Brandeburgo',bus:'Terminal central de buses (ZOB)'},
+praga:{aeropuerto:'Aeropuerto Václav Havel',estacion:'Estación central de Praga',bus:'Terminal de buses de Florenc'},viena:{aeropuerto:'Aeropuerto de Viena',estacion:'Estación central de Viena',bus:'Terminal internacional de buses de Erdberg'},
+roma:{aeropuerto:'Aeropuerto de Fiumicino',bus:'Terminal de buses de Tiburtina',puerto:'Puerto de Civitavecchia'},atenas:{aeropuerto:'Aeropuerto Eleftherios Venizelos',estacion:'Estación central de Atenas',bus:'Terminal de buses de Kifisos'},
+santorini:{aeropuerto:'Aeropuerto de Santorini'},estambul:{aeropuerto:'Aeropuerto de Estambul',estacion:'Estación de Sirkeci',bus:'Gran terminal de buses de Esenler'},
+ronda:{estacion:'Estación de Ronda',bus:'Estación de autobuses de Ronda'},malaga:{estacion:'Estación María Zambrano',bus:'Estación de autobuses de Málaga'},
+sevilla:{aeropuerto:'Aeropuerto de San Pablo',bus:'Estación de autobuses Plaza de Armas'},granada:{aeropuerto:'Aeropuerto Federico García Lorca',estacion:'Estación de Granada',bus:'Estación de autobuses de Granada'},
+barcelona:{estacion:'Estación de Sants',bus:'Estación del Norte (autobuses)',puerto:'Terminal de ferris del puerto de Barcelona'},valencia:{aeropuerto:'Aeropuerto de Valencia',bus:'Estación de autobuses de Valencia'},
+edimburgo:{aeropuerto:'Aeropuerto de Edimburgo',bus:'Estación de autobuses de St Andrew Square'},cardiff:{aeropuerto:'Aeropuerto de Cardiff',bus:'Terminal de buses de Cardiff'},
+york:{bus:'Parada de buses junto a la muralla de York'},dublin:{puerto:'Puerto de Dublín',estacion:'Estación de Connolly'},
+florencia:{aeropuerto:'Aeropuerto de Florencia',bus:'Terminal de buses de Florencia'},venecia:{aeropuerto:'Aeropuerto Marco Polo',bus:'Piazzale Roma'},
+napoles:{aeropuerto:'Aeropuerto de Capodichino',estacion:'Estación Napoli Centrale',bus:'Terminal de buses Metropark'}};
+const termName=(city,kind)=>{const p=C[city].pl.find(p=>imgSlug(p[0])===kind);return p?p[0]:(TERMN[city]||{})[kind]||{aeropuerto:'Aeropuerto',estacion:'Estación de tren',bus:'Terminal de autobuses',puerto:'Puerto'}[kind]};
+/* IMG-END */
+/* si la imagen existe se ve encima del dibujo provisorio; si no, queda el dibujo */
+const IMGOK={};
+function picHTML(city,kind,path,night){
+  const c=C[city],id='pp'+(fid++),k=kind==='bus'?'bus':kind;
+  return `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#0b1530':c.col}"/><stop offset="1" stop-color="${night?'#2a2050':'#f4b63f'}"/></linearGradient>
+  <pattern id="${id}s" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="11" height="22" fill="rgba(255,255,255,.05)"/></pattern></defs>
+  <rect width="640" height="360" fill="url(#${id})"/><rect width="640" height="360" fill="url(#${id}s)"/>
+  ${night?MOON.replace('<svg viewBox="0 0 24 24">','<svg x="470" y="40" width="70" height="70" viewBox="0 0 24 24">'):'<circle cx="505" cy="90" r="38" fill="#ffd166" opacity=".9"/>'}
+  <g transform="translate(-10 196) scale(1.1 1.4)">${skyline(city,night)}</g>
+  <rect y="342" width="640" height="18" fill="rgba(0,0,0,.35)"/>
+  <circle cx="320" cy="150" r="74" fill="rgba(0,0,0,.28)" stroke="#fff" stroke-width="4"/>
+  <g transform="translate(272 102) scale(4)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${KP[k]||KP.monumento}</g>
+  <g class="pend"><rect x="12" y="12" width="${path.length*6.6+120}" height="26" rx="13" fill="rgba(0,0,0,.45)"/><text x="25" y="30" font-family="Rubik,system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#fff">Imagen pendiente · ${path}</text></g></svg>`;
+}
+function loadPic(box,path){
+  if(IMGOK[path]===false)return;
+  const im=new Image();im.alt='';im.decoding='async';
+  im.onload=()=>{IMGOK[path]=true;box.appendChild(im);requestAnimationFrame(()=>im.classList.add('in'));const t=box.querySelector('.pend');t&&t.remove()};
+  im.onerror=()=>{IMGOK[path]=false};
+  im.src=path;
+}
+const WIT=col=>`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${col}"/><circle cx="32" cy="26" r="12" fill="#f1d3b3" stroke="#1b2329" stroke-width="2"/><path d="M28 16c3-4 12-3 14 3-5 0-9-1-14-3z" fill="#1b2329"/><path d="M8 66c2-14 11-21 24-21s22 7 24 21z" fill="#fffaf0" stroke="#1b2329" stroke-width="2"/></svg>`;
+/* escena de un lugar: entra con un iris, la imagen hace un zoom lento y después habla el testigo */
+function scene(o){
+  const el=$('scn'),night=['Noche','Madrugada'].includes(phase(S.t));
+  el.innerHTML=`<div class="scard"><div class="pic${night?' night':''}">${picHTML(o.city,o.kind,o.path,night)}
+    <div class="cap"><span class="kic">${kicon(o.kind==='bus'?'bus':o.kind)}</span><span><small>${o.over}</small><h3>${o.title}</h3></span></div></div>
+    <div class="talk"><span class="wit">${WIT(C[o.city].col)}</span><div class="tx"><small>${o.who}</small><p class="say"><span class="dots"><i></i><i></i><i></i></span></p></div></div>
+    <div class="acts"><button class="red" id="scnOk" disabled>Seguir</button></div></div>`;
+  el.hidden=false;loadPic(el.querySelector('.pic'),o.path);
+}
+function sceneTalk(r){
+  const el=$('scn'),say=el.querySelector('.say'),txt=r&&r.txt||'…';
+  say.innerHTML=(has('guide')&&r&&r.cat?`<span class="chip">${r.cat}</span>`:'')+'<span class="ty"></span>'+(r&&r.u&&r.u.length?`<small class="new">Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:'');
+  const ty=say.querySelector('.ty');let n=0;
+  const step=Math.max(1,Math.round(txt.length/45));
+  const iv=setInterval(()=>{n+=step;ty.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(iv);say.classList.add('done')}},22);
+  const b=$('scnOk');b.disabled=false;b.focus();
+  return new Promise(res=>{const close=()=>{clearInterval(iv);el.hidden=true;el.innerHTML='';res()};b.onclick=close;
+    el.onclick=e=>{if(e.target===el){if(n<txt.length){n=txt.length;ty.textContent=txt}else close()}}});
+}
+/* ir a un lugar: escena, después la investigación de siempre y la respuesta del testigo dentro de la escena */
+async function visit(i){
+  if(busy||S.over)return;
+  const pl=i===3?BANK:C[S.city].pl[i],key=S.city+'-'+S.p+'-'+onTrail()+'-'+i;
+  const again=S.seen[key]&&S.seen[key].retry&&thiefState().s!=='pronto';
+  if((S.seen[key]&&!again)||!isOpen(pl,S.t))return;
+  const n=S.visits[S.city+'-'+S.p]||0,hrs=i===3?3:[1,2,3,3][Math.min(n,3)];
+  busy=true;FX.travel('Autobús');
+  scene({city:S.city,kind:kindOf(pl[0]),path:placeImg(S.city,pl),title:pl[0],over:`${C[S.city].n} · ${hrs} h`,who:i===3?'Cajero del banco':pl[1]});
+  await wait(matchMedia('(prefers-reduced-motion: reduce)').matches?300:1300);
+  busy=false;investigate(i);
+  /* si se terminó el caso o hubo captura, manda la ventana final */
+  if(S.over||!S.seen[key]){$('scn').hidden=true;$('scn').innerHTML='';return}
+  /* la alarma de «¡está en esta ciudad!» espera a que el testigo termine de hablar */
+  const alarm=!$('ov').hidden;if(alarm)$('ov').hidden=true;
+  await sceneTalk(S.seen[key]);
+  if(alarm)$('ov').hidden=false;
+}
 function skyline(k,night){
   let seed=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
   const r=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
@@ -1096,7 +1212,7 @@ async function travel(to,o){
   tired();
   if(checkEnd())return;
   render();
-  arrival(()=>{if(S.p===2&&onTrail()&&!S.called){S.called=true;call()}});
+  arrival(()=>{if(S.p===2&&onTrail()&&!S.called){S.called=true;call()}},arrivalKind(from,to,o.l));
 }
 function emergency(){if(S.funds)return;S.funds=true;S.money+=400;S.log.unshift('La central te giró €400 de emergencia. Va a quedar en tu legajo.');render()}
 function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emitida contra ${SUS[id].n} (1 h de trámite).`);pass(1);if(!checkEnd())render()}
@@ -1104,16 +1220,17 @@ function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emi
 /* ---------- SUPERPOSICIONES ---------- */
 function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html;$('ov').hidden=false;const b=$('ovbox').querySelector('button');b&&b.focus()}
 function hide(){$('ov').hidden=true}
-function arrival(after){
-  const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c);
+function arrival(after,kind='aeropuerto'){
+  const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c),path=`img/${S.city}/${kind}.webp`,night=['Noche','Madrugada'].includes(phase(S.t));
   if(isNew){P.flags.push(c.c);saveP()}
   FX.chime();setMusic(mus(S.city));
-  show(`<div class="hd" style="background:${c.col}"><p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
+  show(`<div class="pic arr${night?' night':''}">${picHTML(S.city,kind,path,night)}<div class="cap"><span class="kic">${kicon(kind)}</span><span><small>Llegada</small><h3>${termName(S.city,kind)}</h3></span></div></div><div class="hd" style="background:${c.col}"><p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
   <div class="bd">${flag(c.c,'bigflag')}
   <div class="facts"><div><small>Capital</small>${co.cap}</div><div><small>Idioma</small>${co.id}</div><div><small>Moneda</small>${co.mon}</div></div>
   <p style="margin:0">${co.dato}${c.dato?' '+c.dato:''}</p>
   <p class="foot" style="margin:0">Suena: ${MUSNAME[mus(S.city)]} · Hotel en ${c.n}: ${eur(c.hotel)} la noche · llevás ${dur(S.awake)} despierto</p>
   <button id="ok" class="red">Empezar a investigar</button></div>`);
+  loadPic($('ovbox').querySelector('.pic'),path);
   $('ok').onclick=()=>{hide();after&&after()};
 }
 function radar(){
@@ -1163,7 +1280,7 @@ function briefing(){
   <p class="say">Comisaria Duval, jefa de la central: «Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»</p>
   <div class="facts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
   <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
-  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);if(MOB.matches){mapView=true;screen();await wait(420)}await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;mapView=false;render();arrival()};
+  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);if(MOB.matches){mapView=true;screen();await wait(420)}await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;mapView=false;render();arrival(null,C[S.city].noAir?TERM[GROUND[S.city]||'bus']:'aeropuerto')};
 }
 function hq(){
   setMusic('hq');
@@ -1220,7 +1337,7 @@ function render(){
       +c.pl.map((p,i)=>placeHTML(i,p,[1,2,3,3][Math.min(n,3)])).join('')+placeHTML(3,BANK,3)
       +(has('info')&&!S.info?`<button class="ghost" id="inf">Llamar a tu informante (1 h, una vez por caso)</button>`:'')
       +`<div id="log">${S.log.slice(0,6).map(l=>`<p>${l}</p>`).join('')}</div>`;
-    pn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>investigate(+b.dataset.i));
+    pn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>visit(+b.dataset.i));
     pn.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>waitFor(+b.dataset.w));
     $('slp').onclick=sleep;
     $('inf')&&($('inf').onclick=informant);
