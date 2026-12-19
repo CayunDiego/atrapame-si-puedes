@@ -274,6 +274,19 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .foot{font:400 13px var(--type);color:var(--mute)}
 .story{font:400 16.5px/1.55 var(--type);margin:0}
 
+/* ---------- INGRESO: reglas a máquina de escribir, por páginas ---------- */
+.box.introbox .bd{gap:14px}
+.tw{position:relative;height:min(330px,48vh);overflow:hidden;cursor:pointer;background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,110,150,.16) 31px 32px);padding:2px 2px 0}
+.tw p{margin:0;font:400 19px/32px var(--type);color:var(--ink);white-space:pre-wrap}
+.tw p.meas{position:absolute;left:2px;right:2px;top:2px;visibility:hidden}
+.caret{display:inline-block;width:.55em;height:1.05em;margin-left:1px;vertical-align:-.15em;background:var(--ink);animation:caret .8s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+.twnav{display:flex;align-items:center;gap:10px}
+.twnav .pg{font:400 13px var(--type);color:var(--mute);letter-spacing:.1em;margin-right:auto}
+.twnav .dotsp{display:flex;gap:5px}.twnav .dotsp i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--edge)}.twnav .dotsp i.on{background:var(--red);border-color:var(--red)}
+.twnav button{min-width:180px}
+.twnav .ghost{min-width:0;min-height:40px;padding:6px 12px;font-size:13px}
+
 /* ---------- ESCENAS: foto del lugar y declaración del testigo ---------- */
 #scn{position:fixed;inset:0;z-index:8;background:rgba(10,6,3,.82);display:grid;place-items:center;padding:16px;animation:fade .25s}
 #scn[hidden]{display:none}
@@ -374,6 +387,11 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   .box.arrive #ok{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;min-height:56px;font-size:18px;box-shadow:0 4px 0 var(--red2),0 12px 30px rgba(0,0,0,.55);animation:btnin .45s .65s cubic-bezier(.2,1.3,.4,1) both}
   @keyframes btnin{from{transform:translateY(90px);opacity:0}}
   .box.arrive #ok:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--red2),0 8px 20px rgba(0,0,0,.5)}
+  .box.introbox{height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .box.introbox .bd{flex:1;min-height:0}
+  .box.introbox .tw{flex:1;height:auto}
+  .tw p{font-size:17px;line-height:30px}.tw{background-size:100% 30px;background-image:repeating-linear-gradient(180deg,transparent 0 29px,rgba(70,110,150,.16) 29px 30px)}
+  .twnav button.red{min-width:0;flex:1}
   .box .hd{padding:42px 16px 16px}.box .hd h2{font-size:30px;padding-right:0}.box .bd{padding:14px 14px 18px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
@@ -702,6 +720,8 @@ function setMusic(k){
 const FX={
   go(fn){if(!A.fx||!ac()||A.ctx.state!=='running')return;try{fn(now())}catch(e){}},
   tick(){this.go(t=>noise(t,.02,'highpass',4000,.05,fG))},
+  key(){this.go(t=>{noise(t,.022,'bandpass',2300+Math.random()*1200,.16,fG,2);noise(t,.03,'lowpass',380,.22,fG)})},
+  ding(){this.go(t=>INST.bell(mf(91),t,.9,1.3,fG))},
   clue(){this.go(t=>{INST.bell(mf(76),t,.5,1.2,fG);INST.bell(mf(83),t+.13,.6,1.2,fG)})},
   nada(){this.go(t=>{INST.pluck(mf(50),t,.25,1.4,fG);INST.pluck(mf(45),t+.16,.4,1.4,fG)})},
   coin(){this.go(t=>{[988,1319].forEach((f,i)=>{const g=A.ctx.createGain();g.connect(fG);perc(g,t+i*.08,.12,.15);O('square',f,t+i*.08,t+i*.08+.18,g)})})},
@@ -1356,17 +1376,50 @@ function briefing(){
   <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
   $('ok').onclick=async()=>{hide();busy=true;setMusic(null);if(MOB.matches){mapView=true;screen();await wait(420)}await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;mapView=false;render();arrival(null,C[S.city].noAir?TERM[GROUND[S.city]||'bus']:'aeropuerto')};
 }
+// la primera vez (o al pedirlo) las reglas se escriben a máquina, por páginas que entran sin scroll
+const INTRO=()=>['Te damos la bienvenida a la Central de Interpol, en Lyon. Desde hoy vas a perseguir ladrones por toda Europa.',
+  'Cada caso empieza el lunes a las 08:00 y tenés hasta el domingo a las 20:00.',
+  'El ladrón no te espera: se queda unas horas en cada ciudad, duerme de noche y sigue viaje hacia su escondite.',
+  'Si sos rápido, lo alcanzás antes. Si llega al escondite, se te escapa.',
+  'Los lugares tienen horario: el aeropuerto está abierto 24 h, un museo cierra a la tarde y el banco abre de 8 a 13, de lunes a viernes.',
+  'Podés seguir de noche si algo está abierto, pero después de '+AWAKE+' h despierto tenés que dormir: en un hotel (se paga) o a bordo de un viaje nocturno (gratis).',
+  'Y antes del arresto, emití la orden en el Archivo. Suerte, agente.'];
+let twId=0;
+function intro(first){
+  setMusic('hq');const id=++twId;
+  show(`<div class="hd"><small>Expediente de ingreso · Lyon</small><h2>Central de Interpol</h2></div><div class="bd"><div class="tw" id="tw"><p id="twp"></p><p class="meas" id="twm"></p></div>
+  <div class="twnav"><span class="pg"><span class="dotsp" id="twd"></span></span>${first?'':'<button id="twx" class="ghost">Cerrar</button>'}<button id="ok" class="red">Continuar</button></div></div>`,'box introbox');
+  const tw=$('tw'),p=$('twp'),m=$('twm'),ok=$('ok');
+  // armar páginas: se agregan oraciones mientras entren en el alto del papel
+  const pages=[];let cur=[];
+  for(const s of INTRO()){m.textContent=[...cur,s].join('\n\n')+' ▌';if(cur.length&&m.offsetHeight>tw.clientHeight-4){pages.push(cur);cur=[s]}else cur.push(s)}
+  if(cur.length)pages.push(cur);m.remove();
+  $('twd').innerHTML=pages.map(()=>'<i></i>').join('');
+  let pg=0,txt='',n=0,iv=0;
+  const dots=()=>$('twd').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<=pg));
+  const draw=()=>{p.textContent=txt.slice(0,n);p.insertAdjacentHTML('beforeend','<span class="caret"></span>')};
+  const last=()=>pg===pages.length-1;
+  const done=()=>{clearInterval(iv);iv=0;n=txt.length;draw();FX.ding();ok.textContent=last()?(first?'Aceptar mi primer caso':'Volver a la central'):'Continuar'};
+  const type=()=>{txt=pages[pg].join('\n\n');n=0;dots();ok.textContent=last()?'…':'Continuar';
+    iv=setInterval(()=>{if(id!==twId||$('ov').hidden){clearInterval(iv);return}n++;const ch=txt[n-1];if(ch&&ch.trim()&&n%2)FX.key();draw();if(n>=txt.length)done()},26)};
+  const next=()=>{if(iv){done();return}if(!last()){pg++;type();return}
+    if(first){P.intro=1;saveP();newCase();briefing()}else hq()};
+  ok.onclick=next;tw.onclick=()=>{if(iv)done()};
+  if($('twx'))$('twx').onclick=hq;
+  type();
+}
 function hq(){
+  if(!P.intro)return intro(true);
   setMusic('hq');
   const r=rank(),ri=RANKS.findIndex(x=>x[1]===r),nx=RANKS[ri+1];
   const pct=nx?Math.round((P.solved-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100;
   show(`<div class="hd"><h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
   <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} casos)`:'Rango máximo del prototipo'}</p></div>
-  <p style="margin:0">Cada caso empieza el lunes a las 08:00 y tenés hasta el domingo a las 20:00. El ladrón no te espera: se queda unas horas en cada ciudad, duerme de noche y sigue viaje hacia su escondite. Si sos rápido lo alcanzás antes; si llega al escondite, se te escapa. Los lugares tienen horario: el aeropuerto está abierto 24 h, un museo cierra a la tarde y el banco abre de 8 a 13 de lunes a viernes. Podés seguir de noche si algo está abierto, pero después de ${AWAKE} h despierto tenés que dormir: en un hotel (se paga) o a bordo de un viaje nocturno (gratis). Antes del arresto, emití la orden en el Archivo.</p>
-  <h3 class="big" style="font-size:24px">Tienda</h3>
-  <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>
+  ${P.solved?`<h3 class="big" style="font-size:24px">Tienda</h3>
+  <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>`:''}
   <button id="ok" class="red">Aceptar caso nuevo</button>
-  <button id="reset" class="ghost">Reiniciar carrera</button></div>`);
+  <div class="twnav"><button id="rules" class="ghost">Cómo se juega</button><button id="reset" class="ghost">Reiniciar carrera</button></div></div>`);
+  $('rules').onclick=()=>intro(false);
   $('ok').onclick=()=>{newCase();briefing()};
   $('reset').onclick=()=>{P={sav:0,solved:0,items:[],flags:[]};saveP();hq()};
   $('ovbox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(s=>s[0]===b.dataset.buy);if(P.sav>=it[3]){P.sav-=it[3];P.items.push(it[0]);saveP();hq()}});
