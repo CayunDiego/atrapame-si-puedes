@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atrápame si puedes</title>
+<meta name="claude:search" content="Prototipo jugable de un juego de detectives y geografía: sos un agente novato de Interpol que persigue a un ladrón por ciudades de Europa interrogando testigos en lugares con horarios de apertura. Cada viaje se elige en un tablero de salidas (vuelo directo, escala, tren, tren nocturno, bus o ferry) que cuesta dinero y horas; hay que dormir en hotel o a bordo, y al llegar a cada país se muestra su bandera con datos. Cada caso abre con un expediente del robo, y cada ciudad tiene su propia música sintetizada (flamenco, fado, vals, techno, buzuki) y efectos de sonido. Mapa ilustrado con día y noche, medidor de rastro, archivo de sospechosos y orden de arresto, parecido a los clásicos juegos de perseguir ladrones por el mundo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b171d);--ink:light-dark(#14222a,#e9f0f2);--mute:light-dark(#566872,#9fb2ba);
+--sea:light-dark(#1d6f8a,#0f3a4a);--land:light-dark(#f1e4c8,#2a3f47);--coast:light-dark(#d9c7a1,#3e5862);
+--red:#e63946;--card:light-dark(#f4f7f8,#13252d);--line:light-dark(#dbe3e6,#24404b);--board:#11171b;--ok:light-dark(#17804f,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.red{background:var(--red);color:#fff}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+
+#top{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 18px;background:var(--sea);color:#fff;transition:background 1s}
+#top h1{font-size:28px;letter-spacing:.5px;margin-right:auto}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat small{opacity:.75;font-size:13px}
+.stat b{font-family:"Big Shoulders Display",sans-serif;font-size:24px;font-weight:800;display:flex;align-items:center;gap:6px}
+.stat b.warn{color:#ffb3b9}
+.stat svg{width:22px;height:22px}
+
+#game{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
+#mapwrap{background:var(--sea);position:relative;padding:10px;overflow:hidden}
+#map{width:100%;height:auto;display:block;max-height:calc(100vh - 90px);overflow:visible}
+#map .land{fill:var(--land);stroke:light-dark(#a8916a,#6f8f9b);stroke-width:.7;stroke-linejoin:round}
+#map .land.t1{fill:light-dark(#eadab7,#2f4650)}
+#map .land.t2{fill:light-dark(#f6ecd6,#263a42)}
+#map .land.t3{fill:light-dark(#e4d1ab,#34505a)}
+#map .land.cur{fill:light-dark(#fbd9a0,#46646f)}
+#map .cty{font:600 9px "Work Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;fill:light-dark(#6e5a3a,#a9c1ca);opacity:.55;pointer-events:none}
+#map .cty.cur{opacity:.9}
+#map .grid{stroke:#ffffff;stroke-opacity:.08;stroke-width:1;fill:none}
+#map .night{fill:#061018;transition:opacity 1s;pointer-events:none}
+#map .city circle{fill:#fff;stroke:var(--sea);stroke-width:2}
+#map .city text{font:600 12px "Work Sans",sans-serif;fill:light-dark(#14222a,#e9f0f2);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+#map .city.dest circle{fill:var(--red);stroke:#fff;r:7}
+#map .city.dest{cursor:pointer}
+#map .city.here circle{fill:var(--red);stroke:#fff;stroke-width:3}
+#map .route{stroke:var(--red);stroke-width:2.5;fill:none;stroke-dasharray:6 5;stroke-linecap:round}
+#map .pulse{fill:none;stroke:var(--red);stroke-width:2;animation:pulse 1.6s infinite}
+@keyframes pulse{from{r:7;opacity:1}to{r:22;opacity:0}}
+#maptag{position:absolute;left:14px;bottom:12px;color:#fff;font-size:12px;background:rgba(10,30,40,.55);padding:3px 9px;border-radius:99px}
+
+#side{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+#scene{position:relative;color:#fff;padding:18px 20px 16px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:background .8s,min-height .3s,padding .3s;flex:none}
+#tint{position:absolute;inset:0;transition:background 1s}
+#scene svg#sky{position:absolute;inset:auto 0 0 0;width:100%;height:120px}
+#scene .t{position:relative;display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+#scene h2{font-size:46px;display:flex;align-items:center;gap:12px}
+#scene h2 svg{width:46px;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+#scene p{margin:4px 0 0;max-width:60ch;font-size:15px;opacity:.95}
+.rastro{background:rgba(0,0,0,.35);border-radius:12px;padding:8px 10px;font-size:13px;min-width:170px}
+.rastro b{display:flex;align-items:center;gap:8px;font-size:14px}
+.rastro .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:beat var(--beat,2s) infinite}
+@keyframes beat{0%,60%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(230,57,70,.7)}20%{transform:scale(1.5);box-shadow:0 0 0 8px rgba(230,57,70,0)}}
+.seg{display:flex;gap:3px;margin-top:6px}
+.seg i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.25)}
+.seg i.on{background:var(--red)}
+.rastro.up{animation:up 1.2s}
+@keyframes up{0%{transform:scale(1)}25%{transform:scale(1.12);box-shadow:0 0 0 4px var(--red)}100%{transform:scale(1)}}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;background:transparent;color:var(--mute);border-radius:0;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+#panel{padding:16px 18px 28px;display:flex;flex-direction:column;gap:12px}
+#tabs{flex:none}
+/* escritorio: la página no se mueve; solo se desplaza el contenido debajo de las pestañas */
+@media(min-width:901px){
+  body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  #top{flex:none}
+  #game{flex:1;min-height:0}
+  #mapwrap{min-height:0;overflow:hidden;display:flex;align-items:center}
+  #map{max-height:100%}
+  #side{min-height:0;overflow:hidden}
+  #panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+}
+/* escena compacta al desplazarse: solo bandera, ciudad y rastro */
+#scene h2,#scene p,#scene svg#sky,.rastro .seg{transition:font-size .3s,opacity .3s,height .3s}
+#scene.compact{min-height:0;padding:10px 20px}
+#scene.compact h2{font-size:30px}
+#scene.compact h2 svg{width:32px}
+#scene.compact p{display:none}
+#scene.compact svg#sky{height:40px;opacity:.6}
+#scene.compact .t{align-items:center}
+#scene.compact .rastro{padding:5px 10px;min-width:0}
+#scene.compact .rastro .seg{display:none}
+#log{font-size:15px;color:var(--mute)}
+#log p{margin:0 0 4px}
+.hotel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.hotel .m{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.tired{height:7px;width:160px;max-width:100%;background:var(--line);border-radius:4px;overflow:hidden}
+.tired i{display:block;height:100%;background:var(--ok)}
+.tired i.hi{background:var(--red)}
+
+.place{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:12px 14px;flex-wrap:wrap}
+.place h3{font-size:22px}
+.place small{color:var(--mute);display:block}
+.place .open{color:var(--ok);font-weight:600}
+.place .closed{color:var(--red);font-weight:600}
+.place .btns{display:flex;gap:6px;flex-wrap:wrap}
+.say{background:var(--card);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:10px 14px;margin:0;flex-basis:100%}
+.chip{display:inline-block;font-size:13px;background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;margin-right:6px}
+
+.board{background:var(--board);color:#f2f5f6;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.board h3{font-size:24px;color:#fff;padding:2px 4px 6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.board h3 span{color:#9fb2ba;font-size:16px;font-family:"Work Sans",sans-serif;font-weight:500}
+.binfo{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 4px}
+.binfo span{font-size:13px;color:#cfd8dc;background:#1b2328;border-radius:99px;padding:3px 10px}
+.bhead,.dep{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.7fr) 76px;column-gap:12px;align-items:center}
+.bhead{padding:4px 12px 0;font-size:13px;color:#9fb2ba}
+.r{text-align:right}
+.dep{row-gap:8px;background:#1b2328;border-radius:10px;padding:12px;text-align:left;color:#f2f5f6;font-weight:400}
+.dep:hover:not(:disabled){background:#26323a}
+.dep b{font-family:"Big Shoulders Display",sans-serif;font-size:19px;font-weight:600;display:block;line-height:1.15}
+.dep small{color:#9fb2ba;font-size:13px;display:block}
+.dep .cost{font-family:"Big Shoulders Display",sans-serif;font-size:26px;font-weight:800;color:#fff}
+.dfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;border-top:1px solid #2c383f;padding-top:8px}
+.pill{font-size:13px;border-radius:99px;padding:2px 10px;font-weight:500}
+.pill.ok{background:rgba(127,224,176,.14);color:#7fe0b0}
+.pill.bad{background:rgba(255,154,163,.15);color:#ff9aa3}
+.tot{margin-left:auto;font-size:13px;color:#cfd8dc;display:flex;gap:6px;align-items:baseline}
+.tot b{font-size:18px;display:inline}
+.dep .mob{display:none}
+@media(max-width:520px){.bhead,.dep{grid-template-columns:minmax(0,1fr) 76px}.bhead .hide,.dep .hide{display:none}.dep .mob{display:block}}
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dests button{background:var(--card);color:var(--ink);text-align:left;font-weight:600;display:flex;gap:10px;align-items:center}
+.dests button svg{width:30px;flex:none;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.dests button.on{background:var(--red);color:#fff}
+
+.sus{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.s{background:var(--card);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;font-size:14px}
+.s.out{opacity:.25}
+.s.war{outline:3px solid var(--red)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:19px}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filters label{font-size:13px;color:var(--mute)}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.flags figure{margin:0;font-size:13px;text-align:center}
+.flags svg{width:100%;height:auto;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+
+.ov{position:fixed;inset:0;background:rgba(5,14,18,.72);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.ov[hidden]{display:none}
+.box{background:var(--bg);color:var(--ink);border-radius:18px;max-width:640px;width:100%;overflow:hidden;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}}
+.box .hd{background:var(--sea);color:#fff;padding:22px 24px}
+.box .hd h2{font-size:44px}
+.box .hd p{margin:4px 0 0}
+.box .bd{padding:18px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.bigflag{width:100%;max-width:360px;align-self:center;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.25);animation:wave 2.4s ease-in-out}
+@keyframes wave{0%{transform:perspective(600px) rotateY(-35deg) scale(.6);opacity:0}40%{transform:perspective(600px) rotateY(8deg) scale(1.03);opacity:1}100%{transform:none}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px}
+.facts small{display:block;color:var(--mute);font-size:13px}
+@media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.shop{grid-template-columns:minmax(0,1fr)}}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.item b{font-size:16px}
+.rankbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.rankbar i{display:block;height:100%;background:var(--red)}
+.phone .hd{background:var(--red)}
+.radar{width:220px;height:220px;align-self:center;position:relative}
+.radar i{position:absolute;inset:0;border:3px solid var(--red);border-radius:50%;animation:close 1.8s infinite ease-in;opacity:0}
+.radar i:nth-child(2){animation-delay:.6s}.radar i:nth-child(3){animation-delay:1.2s}
+.radar b{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--red);animation:beat .7s infinite}
+@keyframes close{from{transform:scale(1.4);opacity:0}30%{opacity:1}to{transform:scale(.1);opacity:0}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--red);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+.foot{font-size:13px;color:var(--mute)}
+.snd{display:flex;gap:6px}
+.snd button{background:rgba(255,255,255,.14);color:#fff;min-height:44px;padding:6px 12px;font-size:14px;display:flex;gap:6px;align-items:center}
+.snd button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.snd svg{width:18px;height:18px}
+.case .hd{background:#7a1420}
+.case .hd small{opacity:.8}
+.story{font-size:17px;margin:0}
+#map .hqm rect{fill:#fff;stroke:var(--red);stroke-width:2}
+#map .hqm text{font:600 11px "Work Sans",sans-serif;fill:light-dark(#14222a,#e9f0f2);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+@media(prefers-reduced-motion:reduce){#map .pulse,.rastro .dot,.radar i,.radar b,.bigflag,.box,.rastro.up{animation:none}.radar i{opacity:.5}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Atrápame si puedes</h1>
+  <div class="stat"><small>Rango</small><b id="sRank">Agente en prácticas</b></div>
+  <div class="stat"><small id="sPhase">Mañana</small><b id="sTime">Lun 08:00</b></div>
+  <div class="stat"><small>Te quedan</small><b id="sLeft">156 h</b></div>
+  <div class="stat"><small>Presupuesto</small><b id="sMoney">€0</b></div>
+  <div class="snd"><button id="bMus" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg>Música</button><button id="bFx" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg>Efectos</button></div>
+</header>
+<main id="game">
+  <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
+  <section id="side">
+    <div id="scene"><div id="tint"></div><svg id="sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="t"><div><h2 id="cName">Madrid</h2><p id="cBlurb"></p></div><div class="rastro" id="rastro"></div></div></div>
+    <div id="tabs" role="tablist">
+      <button role="tab" id="tb-inv" aria-selected="true">Investigar</button>
+      <button role="tab" id="tb-via" aria-selected="false">Viajar</button>
+      <button role="tab" id="tb-arc" aria-selected="false">Archivo</button>
+      <button role="tab" id="tb-not" aria-selected="false">Notas</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+</main>
+<div class="ov" id="ov" hidden><div class="box" id="ovbox"></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+/* ---------- PAÍSES Y BANDERAS ---------- */
+const CO={
+'España':{cap:'Madrid',id:'Español',mon:'Euro',dato:'El rojo y el amarillo vienen de los colores de la antigua Corona de Aragón. La versión oficial lleva el escudo en la franja amarilla.'},
+'Portugal':{cap:'Lisboa',id:'Portugués',mon:'Euro',dato:'La esfera armilar recuerda la época de los grandes navegantes portugueses.'},
+'Francia':{cap:'París',id:'Francés',mon:'Euro',dato:'La bandera tricolor nació con la Revolución francesa.'},
+'Reino Unido':{cap:'Londres',id:'Inglés',mon:'Libra esterlina',dato:'La Union Jack combina las cruces de Inglaterra, Escocia e Irlanda.'},
+'Países Bajos':{cap:'Ámsterdam',id:'Neerlandés',mon:'Euro',dato:'Es una de las banderas tricolores más antiguas del mundo.'},
+'Alemania':{cap:'Berlín',id:'Alemán',mon:'Euro',dato:'Negro, rojo y oro: los colores del movimiento por la unidad alemana del siglo XIX.'},
+'Chequia':{cap:'Praga',id:'Checo',mon:'Corona checa',dato:'El triángulo azul se agregó en 1920 para distinguirla de la bandera de Polonia.'},
+'Austria':{cap:'Viena',id:'Alemán',mon:'Euro',dato:'El rojo, blanco y rojo es uno de los diseños de bandera más antiguos que siguen en uso.'},
+'Italia':{cap:'Roma',id:'Italiano',mon:'Euro',dato:'La tricolor italiana se inspiró en la francesa y apareció en 1797.'},
+'Grecia':{cap:'Atenas',id:'Griego',mon:'Euro',dato:'Sus nueve franjas se asocian a las sílabas del lema «Libertad o muerte».'},
+'Turquía':{cap:'Ankara',id:'Turco',mon:'Lira turca',dato:'Ojo: la capital es Ankara, aunque Estambul es su ciudad más grande.'},
+'Irlanda':{cap:'Dublín',id:'Irlandés e inglés',mon:'Euro',dato:'El verde representa la tradición irlandesa, el naranja a los protestantes y el blanco la paz entre ambos.'}
+};
+/* pistas que solo dicen el PAÍS: sirven para saber a qué país fue, pero no a qué ciudad */
+const CC={
+'España':[['Bandera','Llevaba una banderita roja y amarilla, con un escudo a un costado.'],['Idioma','Practicaba una frase: «¿Me pone una caña, por favor?»'],['Costumbre','Dijo que allá se cena tardísimo, a las diez de la noche.']],
+'Reino Unido':[['Moneda','Cambió todo su dinero a libras esterlinas.'],['Bandera','Tenía una taza con cruces roja y blanca sobre fondo azul.'],['Costumbre','Comentó que allá se maneja por la izquierda.']],
+'Italia':[['Bandera','Tenía una bandera de franjas verticales verde, blanca y roja.'],['Idioma','Se despedía con un «grazie mille».'],['Costumbre','Decía que el único café de verdad es un espresso tomado de pie en la barra.']],
+'Grecia':[['Bandera','Tenía una bandera de franjas azules y blancas con una cruz.'],['Idioma','Escribía con un alfabeto que empieza con alfa y beta.']]
+};
+let fid=0;
+const star=(cx,cy,R,r,rot)=>{let p=[];for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(2)+','+(cy+d*Math.sin(a)).toFixed(2))}return p.join(' ')};
+function flag(c,cls=''){
+  const h=(a,b,cc)=>`<rect width="30" height="20" fill="${a}"/><rect y="6.67" width="30" height="6.67" fill="${b}"/><rect y="13.33" width="30" height="6.67" fill="${cc}"/>`;
+  const v=(a,b,cc)=>`<rect width="10" height="20" fill="${a}"/><rect x="10" width="10" height="20" fill="${b}"/><rect x="20" width="10" height="20" fill="${cc}"/>`;
+  const id='f'+(fid++);let g;
+  switch(c){
+  case'España':g=`<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>`;break;
+  case'Portugal':g=`<rect width="30" height="20" fill="#DA291C"/><rect width="12" height="20" fill="#046A38"/><circle cx="12" cy="10" r="3.6" fill="none" stroke="#FFE900" stroke-width="1.2"/><circle cx="12" cy="10" r="1.9" fill="#fff" stroke="#DA291C" stroke-width=".6"/>`;break;
+  case'Francia':g=v('#002654','#fff','#CE1126');break;
+  case'Italia':g=v('#009246','#fff','#CE2B37');break;
+  case'Irlanda':g=v('#169B62','#fff','#FF883E');break;
+  case'Países Bajos':g=h('#AE1C28','#fff','#21468B');break;
+  case'Alemania':g=h('#000','#DD0000','#FFCE00');break;
+  case'Austria':g=h('#C8102E','#fff','#C8102E');break;
+  case'Chequia':g=`<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><path d="M0 0L15 10L0 20Z" fill="#11457E"/>`;break;
+  case'Grecia':g=`<rect width="27" height="18" fill="#0D5EAF"/>${[1,3,5,7].map(i=>`<rect y="${i*2}" width="27" height="2" fill="#fff"/>`).join('')}<rect width="10" height="10" fill="#0D5EAF"/><rect x="4" width="2" height="10" fill="#fff"/><rect y="4" width="10" height="2" fill="#fff"/>`;return `<svg class="${cls}" viewBox="0 0 27 18" role="img" aria-label="Bandera de Grecia">${g}</svg>`;
+  case'Turquía':g=`<rect width="30" height="20" fill="#E30A17"/><circle cx="10.6" cy="10" r="5" fill="#fff"/><circle cx="11.85" cy="10" r="4" fill="#E30A17"/><polygon points="${star(16.6,10,2.1,.85,Math.PI)}" fill="#fff"/>`;break;
+  case'Reino Unido':g=`<clipPath id="${id}"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#${id})" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/>`;return `<svg class="${cls}" viewBox="0 0 60 30" role="img" aria-label="Bandera del Reino Unido">${g}</svg>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 30 20" role="img" aria-label="Bandera de ${c}">${g}</svg>`;
+}
+
+/* ---------- CIUDADES ----------
+   lugares: [nombre, testigo, abre, cierra, días cerrados (0 = lunes ... 6 = domingo)] */
+const H24=[0,24];
+const C={
+madrid:{n:'Madrid',c:'España',lat:40.42,lon:-3.7,col:'#b5122b',hotel:75,b:'Capital de España, en plena meseta.',loot:'un manuscrito original del siglo XVII',
+ pl:[['Aeropuerto de Barajas','Agente de aduanas',...H24],['Museo del Prado','Guía del museo',10,20],['Mercado de San Miguel','Vendedora de jamón',10,24]],
+ cl:[['Comida','Dijo que se moría por un bocadillo de calamares y churros con chocolate.'],['Monumento','Quería ver el Palacio Real y remar en el estanque del Retiro.'],['Arte','Hablaba de ver Las Meninas de Velázquez en persona.'],['Geografía','Preguntó por una capital en el centro exacto de la península ibérica.']]},
+lisboa:{n:'Lisboa',c:'Portugal',lat:38.72,lon:-9.14,col:'#1f7a4d',hotel:70,b:'Colinas, tranvías amarillos y el estuario del Tajo.',loot:'una carta náutica de 1502',
+ pl:[['Aeropuerto Humberto Delgado','Taxista',...H24],['Casa de fado en Alfama','Cantante de fado',19,2],['Torre de Belém','Guardia del monumento',9.5,18.5,[0]]],
+ cl:[['Bandera','Tenía un pin verde y rojo con una esfera armilar dorada.'],['Comida','Quería probar los pasteles de nata originales de Belém.'],['Música','Me preguntó dónde escuchar fado en vivo.'],['Transporte','Quería subirse al famoso tranvía 28.'],['Geografía','Buscaba una capital donde el río Tajo desemboca en el Atlántico.'],['Idioma','Repetía «obrigado» a todo el mundo.']]},
+paris:{n:'París',c:'Francia',lat:48.86,lon:2.35,col:'#2b3f8f',hotel:120,b:'La ciudad del Sena, los cafés y los museos.',loot:'un collar de la época de Napoleón',
+ pl:[['Gare du Nord','Revisor de trenes',5,25],['Museo del Louvre','Restauradora',9,18,[1]],['Café en Montmartre','Pintor callejero',7,24]],
+ cl:[['Bandera','Llevaba una bufanda con franjas verticales azul, blanca y roja.'],['Monumento','Quería subir a una torre de hierro construida en 1889.'],['Arte','Dijo que iba a ver a la Mona Lisa en persona.'],['Comida','Hablaba de croissants, crêpes y más de mil tipos de queso.'],['Geografía','Buscaba una ciudad atravesada por el río Sena.'],['Idioma','Se despidió con un «merci beaucoup».']]},
+londres:{n:'Londres',c:'Reino Unido',lat:51.51,lon:-0.13,col:'#9b1c2e',hotel:140,b:'Autobuses rojos de dos pisos y el Támesis.',loot:'una corona ceremonial de exhibición',
+ pl:[['Aeropuerto de Heathrow','Oficial de inmigración',...H24],['Museo Británico','Vigilante de sala',10,17],['Mercado de Camden','Vendedor de discos',10,18]],
+ cl:[['Monumento','Quería ver la torre del Big Ben y el cambio de guardia.'],['Comida','Se le antojaba fish and chips y un té a las cinco.'],['Geografía','Preguntó por una capital a orillas del Támesis.'],['Arte','Quería ver una obra de Shakespeare en el teatro Globe.']]},
+amsterdam:{n:'Ámsterdam',c:'Países Bajos',lat:52.37,lon:4.9,col:'#d9661b',hotel:125,b:'Canales, bicicletas y casas angostas junto al agua.',loot:'un tulipán de diamantes',
+ pl:[['Estación Central','Ciclista',5,25],['Museo Van Gogh','Guía del museo',9,18],['Mercado de flores','Florista',9,17.5]],
+ cl:[['Bandera','Tenía una bandera de franjas horizontales roja, blanca y azul.'],['Geografía','Dijo que iba a un país con gran parte de su tierra bajo el nivel del mar.'],['Arte','Quería ver «La ronda de noche» de Rembrandt.'],['Comida','Hablaba de queso gouda y stroopwafels con caramelo.'],['Cultura','Preguntó dónde alquilar una bicicleta para recorrer canales.'],['Naturaleza','Quería ver los campos de tulipanes en primavera.']]},
+berlin:{n:'Berlín',c:'Alemania',lat:52.52,lon:13.4,col:'#3b3b3b',hotel:85,b:'Una ciudad que estuvo dividida por un muro hasta 1989.',loot:'un fragmento firmado del Muro',
+ pl:[['Estación central','Jefe de andén',...H24],['Puerta de Brandeburgo','Guía turística',8,22],['Bar en Kreuzberg','Camarera',18,4]],
+ cl:[['Bandera','Llevaba una bandera negra, roja y dorada.'],['Historia','Quería ver los restos del muro que dividió una ciudad hasta 1989.'],['Monumento','Preguntó cómo llegar a la Puerta de Brandeburgo.'],['Comida','Dijo que iba a probar el currywurst.'],['Idioma','Practicaba «Danke schön».'],['Arquitectura','Quería subir a la cúpula de vidrio del Reichstag.']]},
+praga:{n:'Praga',c:'Chequia',lat:50.08,lon:14.42,col:'#6b3fa0',hotel:60,b:'Torres góticas, puentes de piedra y el río Moldava.',loot:'una partitura antigua',
+ pl:[['Puente de Carlos','Músico callejero',8,23],['Reloj astronómico','Relojero',9,21],['Cervecería en Malá Strana','Camarero',11,24]],
+ cl:[['Moneda','Pidió que le cambiaran euros por coronas checas.'],['Bandera','Tenía una bandera blanca y roja con un triángulo azul.'],['Monumento','Quería ver un reloj astronómico medieval que aún funciona.'],['Arte','Hablaba de Franz Kafka y de su ciudad natal.'],['Geografía','Buscaba una capital atravesada por el río Moldava.'],['Comida','Quería goulash con knedlíky.']]},
+viena:{n:'Viena',c:'Austria',lat:48.21,lon:16.37,col:'#b8860b',hotel:95,b:'Cafés históricos, palacios y valses junto al Danubio.',loot:'un violín del siglo XVIII',
+ pl:[['Ópera Estatal','Acomodador',17,23],['Café Central','Mozo del café',8,22],['Palacio de Schönbrunn','Jardinera',8.5,17.5]],
+ cl:[['Bandera','Llevaba una bandera roja, blanca y roja.'],['Música','Quería visitar la ciudad de Mozart y los valses de Strauss.'],['Comida','Hablaba de la tarta Sacher y el Wiener Schnitzel.'],['Arte','Quería ver «El beso» de Gustav Klimt.'],['Geografía','Buscaba una capital a orillas del Danubio.'],['Historia','Preguntó por el palacio de la emperatriz Sissi.']]},
+roma:{n:'Roma',c:'Italia',lat:41.9,lon:12.5,col:'#a4492c',hotel:100,b:'Dos mil años de historia, del Coliseo al Vaticano.',loot:'un busto de mármol romano',
+ pl:[['Coliseo','Guía de la zona',9,19],['Fontana di Trevi','Fotógrafa',...H24],['Estación Termini','Policía ferroviario',4.5,25.5]],
+ cl:[['Monumento','Quería ver un anfiteatro donde peleaban gladiadores.'],['Religión','Quería ir a la sede de la Iglesia católica, un país dentro de una ciudad.'],['Arte','Hablaba de los frescos de Miguel Ángel en la Capilla Sixtina.'],['Comida','Dijo que comería carbonara de verdad y helado.'],['Historia','Me contó la leyenda de Rómulo y Remo y la loba.']]},
+atenas:{n:'Atenas',c:'Grecia',lat:37.98,lon:23.73,col:'#1f5fa8',hotel:70,b:'La Acrópolis vigila la ciudad donde nació la democracia.',loot:'una ánfora del siglo V a. C.',
+ pl:[['Puerto del Pireo','Marinero',5,23],['Acrópolis','Arqueóloga',8,20],['Mercado de Monastiraki','Vendedor de aceitunas',9,21]],
+ cl:[['Monumento','Quería ver el Partenón, en lo alto de la Acrópolis.'],['Historia','Hablaba de la ciudad donde nació la democracia.'],['Comida','Se le antojaba souvlaki y ensalada con queso feta.'],['Deporte','Preguntó por la sede de los primeros Juegos Olímpicos modernos, en 1896.']]},
+santorini:{n:'Santorini',c:'Grecia',lat:36.39,lon:25.46,col:'#2a7bbd',hotel:130,b:'Isla volcánica de casas blancas sobre el Egeo.',loot:'una estatuilla cicládica',
+ pl:[['Puerto de Athinios','Capitán de ferry',6,22],['Mirador de Oía','Fotógrafa de bodas',...H24],['Bodega en Pyrgos','Enólogo',11,20]],
+ cl:[['Paisaje','Quería ver casitas blancas con cúpulas azules sobre un acantilado.'],['Geografía','Buscaba una isla formada por la caldera de un volcán.'],['Cultura','Hablaba de ver el atardecer más famoso del Egeo, en Oía.'],['Geografía','Preguntó por las islas Cícladas.'],['Comida','Quería probar tomatitos secos y vino de uva assyrtiko.'],['Naturaleza','Buscaba una playa de arena roja volcánica.']]},
+estambul:{n:'Estambul',c:'Turquía',lat:41.01,lon:28.98,col:'#c0392b',hotel:55,b:'Una gran ciudad repartida entre dos continentes.',loot:'un tapiz otomano',
+ pl:[['Gran Bazar','Comerciante de alfombras',9,19,[6]],['Santa Sofía','Guía local',9,19],['Muelle de Eminönü','Pescador',5,23]],
+ cl:[['Bandera','Tenía una bandera roja con media luna y estrella blancas.'],['Geografía','Buscaba una ciudad partida en dos continentes por el Bósforo.'],['Monumento','Quería ver Santa Sofía y la Mezquita Azul.'],['Comida','Hablaba de baklava y té servido en vasitos con forma de tulipán.'],['Moneda','Cambió dinero a liras turcas.'],['Comercio','Quería perderse en uno de los mercados cubiertos más antiguos del mundo.']]},
+ronda:{n:'Ronda',c:'España',reg:'Andalucía',lat:36.74,lon:-5.17,col:'#c26a2b',hotel:65,b:'Pueblo blanco colgado sobre un tajo de cien metros.',noAir:'Málaga',mus:'madrid',
+ pl:[['Puente Nuevo','Guía de senderismo',8,22],['Plaza de toros de la Real Maestranza','Taquillera',10,19],['Taberna en la calle Nueva','Camarero',12,24]],
+ cl:[['Paisaje','Quería cruzar un puente de piedra sobre un tajo de cien metros de profundidad.'],['Historia','Preguntó por una de las plazas de toros más antiguas de España.'],['Geografía','Buscaba un pueblo blanco en la serranía, entre Sevilla y Málaga, sin aeropuerto.'],['Monumento','Quería ver unos baños árabes junto al río Guadalevín.'],['Literatura','Hablaba de un pueblo que enamoró a escritores como Hemingway y Rilke.']]},
+malaga:{n:'Málaga',c:'España',reg:'Andalucía',lat:36.72,lon:-4.42,col:'#d4572a',hotel:80,b:'Puerto de la Costa del Sol y ciudad natal de Picasso.',mus:'madrid',
+ pl:[['Aeropuerto de Málaga','Azafata',0,24],['Museo Picasso','Guía del museo',10,19],['Chiringuito de La Malagueta','Cocinero',12,24]],
+ cl:[['Arte','Quería visitar la casa natal de Pablo Picasso.'],['Comida','Se le antojaban espetos de sardinas asadas en la playa.'],['Monumento','Quería subir a la Alcazaba y al castillo de Gibralfaro.'],['Geografía','Buscaba la capital de la Costa del Sol.'],['Transporte','Preguntó por los cruceros que paran en un puerto andaluz del Mediterráneo.']]},
+sevilla:{n:'Sevilla',c:'España',reg:'Andalucía',lat:37.39,lon:-5.98,col:'#c9302c',hotel:85,b:'La Giralda y el Guadalquivir, cuna de las sevillanas.',mus:'madrid',
+ pl:[['Estación de Santa Justa','Revisora',5,24],['Real Alcázar','Jardinero',9.5,17,[0]],['Tablao en Triana','Bailaora',20,26]],
+ cl:[['Monumento','Quería subir a la Giralda, un antiguo minarete convertido en campanario.'],['Geografía','Buscaba una ciudad atravesada por el Guadalquivir.'],['Cultura','Hablaba de bailar sevillanas en la Feria de Abril.'],['Historia','Preguntó por la Torre del Oro, junto al río.'],['Arquitectura','Quería ver una plaza enorme con bancos de azulejos, uno por cada provincia.']]},
+granada:{n:'Granada',c:'España',reg:'Andalucía',lat:37.18,lon:-3.6,col:'#8e3b46',hotel:75,b:'La Alhambra mira a Sierra Nevada.',mus:'madrid',
+ pl:[['Alhambra','Guía',8.5,20],['Mirador de San Nicolás, en el Albaicín','Guitarrista',0,24],['Bar de tapas en la calle Navas','Camarera',12,24]],
+ cl:[['Monumento','Quería recorrer los palacios nazaríes de la Alhambra.'],['Historia','Hablaba del último reino musulmán de la península, que cayó en 1492.'],['Comida','Dijo que allá te regalan una tapa con cada bebida.'],['Geografía','Buscaba una ciudad a los pies de Sierra Nevada, donde se puede esquiar.'],['Barrio','Quería perderse en las callecitas blancas del Albaicín.']]},
+barcelona:{n:'Barcelona',c:'España',reg:'Cataluña',lat:41.39,lon:2.17,col:'#a51d4a',hotel:110,b:'Gaudí, el Mediterráneo y las Ramblas.',
+ pl:[['Aeropuerto de El Prat','Agente de seguridad',0,24],['Sagrada Familia','Arquitecta',9,20],['Mercado de la Boquería','Frutero',8,20.5,[6]]],
+ cl:[['Arquitectura','Quería ver una basílica de Gaudí que sigue en construcción desde 1882.'],['Idioma','Practicaba catalán: «Bon dia!»'],['Deporte','Quería ver un partido en el Camp Nou.'],['Comida','Hablaba de pan con tomate y crema catalana.'],['Paseo','Quería caminar por las Ramblas hasta el puerto.']]},
+valencia:{n:'Valencia',c:'España',reg:'Comunidad Valenciana',lat:39.47,lon:-0.38,col:'#e07b00',hotel:80,b:'Paella, horchata y la Ciudad de las Artes.',
+ pl:[['Estación del Norte','Mozo de equipaje',5,24],['Ciudad de las Artes y las Ciencias','Bióloga del oceanográfico',10,19],['Mercado Central','Arrocera',7.5,15,[6]]],
+ cl:[['Comida','Quería probar la paella auténtica, en la tierra donde nació.'],['Fiesta','Hablaba de las Fallas, cuando en marzo queman monumentos gigantes.'],['Arquitectura','Quería ver unos edificios futuristas blancos de Calatrava.'],['Bebida','Pidió horchata con fartons.'],['Geografía','Buscaba una ciudad con un parque enorme en el cauce seco del río Turia.']]},
+edimburgo:{n:'Edimburgo',c:'Reino Unido',reg:'Escocia',lat:55.95,lon:-3.19,col:'#1d3f7a',hotel:120,b:'Un castillo sobre roca volcánica y la Royal Mile.',dato:'Escocia tiene su propia bandera: la cruz blanca de San Andrés sobre fondo azul. Es una de las piezas que forman la Union Jack.',
+ pl:[['Estación de Waverley','Revisor',5,24.5],['Castillo de Edimburgo','Soldado de guardia',9.5,18],['Pub en la Royal Mile','Gaitero',11,25]],
+ cl:[['Monumento','Quería subir a un castillo construido sobre un volcán apagado.'],['Música','Hablaba de gaitas y de faldas escocesas, los kilts.'],['Cultura','Quería ir al Fringe, el festival de teatro más grande del mundo.'],['Comida','Dijo que se animaba a probar el haggis.'],['Bandera','Tenía un pañuelo con una cruz blanca en diagonal sobre azul.']]},
+cardiff:{n:'Cardiff',c:'Reino Unido',reg:'Gales',lat:51.48,lon:-3.18,col:'#b0202b',hotel:90,b:'Capital de Gales: rugby, castillo y bahía.',dato:'Gales tiene su propia bandera, con un dragón rojo sobre blanco y verde. Es la única parte del Reino Unido que no aparece en la Union Jack.',
+ pl:[['Estación central de Cardiff','Jefa de estación',5,24],['Castillo de Cardiff','Guía',9,17],['Estadio Principality','Entrenador de rugby',10,18]],
+ cl:[['Bandera','Llevaba una bandera con un dragón rojo sobre blanco y verde.'],['Idioma','Saludaba con un «Croeso», que es «bienvenido» en galés.'],['Deporte','Quería ver un partido de rugby de su selección.'],['Música','Hablaba de los famosos coros masculinos de su tierra.'],['Geografía','Buscaba la capital de Gales.']]},
+york:{n:'York',c:'Reino Unido',reg:'Inglaterra',lat:53.96,lon:-1.08,col:'#6d4c2f',hotel:95,b:'Murallas medievales, vikingos y una catedral gótica.',noAir:'Mánchester',mus:'londres',
+ pl:[['Estación de York','Maquinista',5,24],['Catedral York Minster','Campanero',9.5,16.5],['Calle The Shambles','Panadera',9,18]],
+ cl:[['Historia','Quería ver dónde vivieron los vikingos, en la antigua Jorvik.'],['Monumento','Hablaba de una enorme catedral gótica, el Minster.'],['Paseo','Quería caminar por las murallas medievales que rodean toda la ciudad.'],['Calles','Buscaba una calle medieval torcida llamada The Shambles.'],['Transporte','Quería visitar el Museo Nacional del Ferrocarril.']]},
+dublin:{n:'Dublín',c:'Irlanda',lat:53.35,lon:-6.26,col:'#1d7a46',hotel:115,b:'El río Liffey, pubs con música y el Trinity College.',
+ pl:[['Aeropuerto de Dublín','Taxista',0,24],['Trinity College','Bibliotecaria',8.5,17],['Pub en Temple Bar','Violinista',11,25.5]],
+ cl:[['Bandera','Tenía una bandera vertical verde, blanca y naranja.'],['Cultura','Quería ver el Libro de Kells, un manuscrito medieval.'],['Bebida','Hablaba de tomar una pinta de cerveza negra en la fábrica Guinness.'],['Fiesta','Dijo que en marzo todo se pinta de verde por San Patricio.'],['Literatura','Quería seguir la ruta de James Joyce por la ciudad.'],['Geografía','Buscaba una capital en una isla al oeste de Gran Bretaña.']]},
+florencia:{n:'Florencia',c:'Italia',reg:'Toscana',lat:43.77,lon:11.25,col:'#9c4a1a',hotel:105,b:'La cuna del Renacimiento, a orillas del Arno.',
+ pl:[['Estación Santa Maria Novella','Policía ferroviaria',5,24],['Galería Uffizi','Restauradora',8.25,18.5,[0]],['Ponte Vecchio','Joyero',9,19.5]],
+ cl:[['Arte','Quería ver el David de Miguel Ángel.'],['Arquitectura','Hablaba de la gran cúpula de Brunelleschi.'],['Arte','Quería ver «El nacimiento de Venus» de Botticelli.'],['Historia','Preguntó por los Médici, la familia que financió el Renacimiento.'],['Paseo','Quería cruzar un puente medieval lleno de joyerías.']]},
+venecia:{n:'Venecia',c:'Italia',reg:'Véneto',lat:45.44,lon:12.33,col:'#14666b',hotel:150,b:'Una ciudad sin autos, hecha de canales.',
+ pl:[['Estación Santa Lucia','Gondolero',5,24],['Plaza de San Marcos','Vendedor de máscaras',0,24],['Mercado de Rialto','Pescadera',7,13,[6]]],
+ cl:[['Transporte','Quería pasear en góndola por los canales.'],['Fiesta','Hablaba del carnaval y sus máscaras.'],['Artesanía','Quería comprar vidrio soplado en la isla de Murano.'],['Monumento','Preguntó por la basílica de San Marcos y su campanario.'],['Geografía','Buscaba una ciudad construida sobre más de cien islitas en una laguna.']]},
+napoles:{n:'Nápoles',c:'Italia',reg:'Campania',lat:40.85,lon:14.27,col:'#cf4a1c',hotel:85,b:'Pizza, el Vesubio y una bahía enorme.',
+ pl:[['Puerto de Nápoles','Capitán de ferry',6,22],['Museo Arqueológico','Arqueólogo',9,19.5,[1]],['Pizzería en Spaccanapoli','Pizzero',11,24]],
+ cl:[['Comida','Quería comer una pizza margarita en la ciudad donde nació.'],['Geografía','Buscaba una ciudad a los pies del volcán Vesubio.'],['Historia','Quería visitar las ruinas de Pompeya, que están muy cerca.'],['Comida','Pidió una sfogliatella para el desayuno.'],['Paisaje','Hablaba de navegar por su bahía hasta Capri.']]}
+};
+const BANK=['Banco local','Cajero: sigue el dinero',8,13,[5,6]];
+const KEYS=Object.keys(C);
+const FERRY={
+'atenas-santorini':[{l:'Ferry convencional',s:[7.5,17],d:7.5,c:45},{l:'Ferry rápido',s:[7,15],d:5,c:85}],
+'londres-amsterdam':[{l:'Ferry nocturno con camarote',s:[21],d:12,c:80}],
+'roma-atenas':[{l:'Tren + ferry nocturno vía Bari',s:[11],d:25,c:115}],
+'dublin-cardiff':[{l:'Ferry + tren vía Holyhead',s:[8,14],d:7,c:65}],
+'dublin-londres':[{l:'Ferry + tren nocturno vía Holyhead',s:[20],d:11,c:75}],
+'dublin-edimburgo':[{l:'Ferry + tren vía Belfast',s:[9],d:9,c:80}],
+'barcelona-roma':[{l:'Ferry nocturno a Civitavecchia',s:[19],d:20,c:95}],
+'napoles-atenas':[{l:'Tren + ferry nocturno vía Bari',s:[9],d:22,c:105}]
+};
+const TR={cabello:['negro','rubio','pelirrojo','canoso'],aficion:['la ópera','el tenis','el ajedrez','el alpinismo'],sena:['un tatuaje de ancla','un anillo de rubí','una cicatriz en la ceja','gafas redondas'],vehiculo:['moto','descapotable','velero']};
+const TRL={cabello:'Pelo',aficion:'Afición',sena:'Seña',vehiculo:'Vehículo'};
+const TRS={cabello:v=>`Tenía el pelo ${v}.`,aficion:v=>`Me contó que su pasión es ${v}.`,sena:v=>`Me fijé que tenía ${v}.`,vehiculo:v=>`Presumía de su ${v}.`};
+const SUS=[
+['Valentina Roux','La Condesa','rubio','la ópera','un anillo de rubí','descapotable','#9b1c2e'],
+['Dmitri Kovač','El Relojero','canoso','el ajedrez','gafas redondas','velero','#2b3f8f'],
+['Lucía Ferreyra','La Sombra','negro','el tenis','un tatuaje de ancla','moto','#3b3b3b'],
+['Hugo Brandt','El Notario','pelirrojo','el ajedrez','una cicatriz en la ceja','descapotable','#d9661b'],
+['Amara Okafor','La Arquitecta','negro','el alpinismo','gafas redondas','velero','#1f7a4d'],
+['Kenji Morita','El Fantasma','negro','la ópera','una cicatriz en la ceja','moto','#6b3fa0'],
+['Sofía Lindqvist','La Pianista','rubio','el tenis','gafas redondas','velero','#1f5fa8'],
+['Marco Bellini','El Gondolero','canoso','el alpinismo','un tatuaje de ancla','descapotable','#a4492c']
+].map((a,i)=>({id:i,n:a[0],a:a[1],cabello:a[2],aficion:a[3],sena:a[4],vehiculo:a[5],col:a[6]}));
+const DIS=['Llevaba uniforme de piloto de aerolínea','Iba con bata de médico y estetoscopio','Vestía traje de abogado, con maletín','Se hacía pasar por guía turístico, con banderita y todo','Llevaba una credencial de periodista','Iba vestido de chef, con gorro y todo'];
+const NADA=['No vi a nadie con esa descripción, agente.','Por acá no pasó nadie raro. Lo siento.','¿Un fugitivo? No, hoy fue un día tranquilo.','Mmm... no, no me suena nadie así.'];
+const RANKS=[[0,'Agente en prácticas'],[1,'Agente'],[3,'Inspector'],[5,'Inspector jefe'],[8,'Comisario']];
+const SHOP=[
+['fast','Pase rápido de aeropuerto','Cada vuelo te lleva 1 hora menos.',350],
+['card','Tarjeta de viajero frecuente','Vuelos 15% más baratos.',300],
+['guide','Guía de bolsillo','Cada pista muestra su tema: comida, arte, bandera...',200],
+['info','Red de informantes','Una vez por caso te confirman si vas por buen camino.',450]];
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom','Lun'];
+const DEAD=6*24+20,STOPS=8,AWAKE=18,SLEEP=8;
+/* temperatura del rastro según cuántas horas hace que se fue */
+const heatOf=h=>h<4?5:h<8?4:h<14?3:h<24?2:1;
+const HEATN=['','Rastro frío','Rastro tibio','Hay rastro','Rastro caliente','Muy caliente'];
+const ago=h=>h<1.5?'hace menos de una hora':h<20?`hace unas ${Math.round(h)} horas`:h<36?'ayer':`hace ${Math.round(h/24)} días`;
+
+/* ---------- HISTORIA DEL CASO ---------- */
+const CRIME={madrid:['el Museo del Prado','el boceto original de un retrato de la corte del siglo XVII'],lisboa:['el Museo de Marina, en Belém','una carta náutica de 1502'],paris:['el Museo de Artes Decorativas','un collar de esmeraldas de la época de Napoleón'],londres:['la Torre de Londres','una tiara de diamantes de la colección real'],amsterdam:['el Museo del Diamante','un tulipán de diamantes tallado a mano'],berlin:['la Isla de los Museos','un busto egipcio de más de 3.000 años'],praga:['el Teatro de los Estados','la partitura manuscrita de una ópera estrenada en la ciudad'],viena:['la Ópera Estatal','un violín del siglo XVIII'],roma:['los Museos Capitolinos','una moneda de oro del emperador Augusto'],atenas:['el Museo de la Acrópolis','un ánfora del siglo V a. C.'],santorini:['el yacimiento de Akrotiri','un fresco minoico en miniatura'],estambul:['el Palacio de Topkapi','una daga otomana con esmeraldas'],ronda:['la Real Maestranza','un traje de luces bordado del siglo XIX'],malaga:['el Museo Picasso','un cuaderno de bocetos de juventud'],sevilla:['el Archivo de Indias','un mapa original del Nuevo Mundo'],granada:['la Alhambra','una llave nazarí de plata'],barcelona:['el Palau de la Música Catalana','una batuta de plata histórica'],valencia:['la Lonja de la Seda','un tapiz de seda del siglo XV'],edimburgo:['el castillo de Edimburgo','una espada ceremonial escocesa'],cardiff:['el Museo Nacional de Cardiff','un arpa galesa antigua'],york:['el Museo Nacional del Ferrocarril','la placa original de una locomotora récord'],dublin:['la biblioteca del Trinity College','una página iluminada de un códice medieval'],florencia:['la Galería Uffizi','un boceto renacentista'],venecia:['el Palacio Ducal','una máscara de carnaval del siglo XVIII'],napoles:['el Museo Arqueológico','un mosaico de Pompeya']};
+const MODUS=['Alguien con uniforme de técnico de mantenimiento desactivó las alarmas durante el cambio de guardia.','Una persona con credenciales falsas de restauradora sacó la pieza por la puerta principal, a la vista de todos.','Durante una gala benéfica, alguien cambió la pieza por una réplica perfecta.','Un falso inspector de seguros pidió revisar la vitrina «por protocolo» y nunca la devolvió.'];
+const NOTE=['Gracias por la custodia. Atrápame si puedes.','La próxima vez, cámaras más nuevas.','Nos vemos en el próximo aeropuerto.','No me busquen: yo los voy a encontrar a ustedes.'];
+const LYON=[4.84,45.76];
+const del=p=>/^el /.test(p)?"del "+p.slice(3):"de "+p;
+
+/* ---------- SONIDO: todo se sintetiza en vivo, sin archivos de audio ---------- */
+const SC={maj:[0,2,4,5,7,9,11],minH:[0,2,3,5,7,8,11],minN:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],hij:[0,1,4,5,7,8,10],mix:[0,2,4,5,7,9,10]};
+const STY={
+hq:{bpm:118,sub:2,bar:8,root:52,sc:'minN',lead:'synth',mask:'x..x..x.',bass:'0.0.3.4.',bi:'bass',prog:[0,0,5,4],kick:'x...x...',hat:'.x.x.x.x'},
+madrid:{bpm:190,sub:1,bar:12,root:52,sc:'hij',lead:'pluck',mask:'x.xx.x.xx.x.',bass:'0.....0.....',bi:'bass',prog:[3,2,1,0],chord:'..x..x.x.x.x',ci:'strum',clap:'..x..x.x.x.x'},
+lisboa:{bpm:72,sub:2,bar:8,root:57,sc:'minH',lead:'bouz',mask:'x.xxx.x.',bass:'0...4...',bi:'bass',chord:'..x...x.',ci:'pluck',prog:[0,3,4,0],amb:1},
+paris:{bpm:170,sub:1,bar:3,root:57,sc:'minH',lead:'reed',mask:'xxx',bass:'0..',bi:'bass',chord:'.xx',ci:'reed',prog:[0,0,4,4,0,0,3,4]},
+londres:{bpm:66,sub:1,bar:4,root:52,sc:'maj',lead:'bell',fixed:[68,66,64,59,64,68,66,59,68,64,66,59,59,66,68,64,0,0,0,0,0,0,0,0],bass:'0...',bi:'bass',chord:'x...',ci:'pad',prog:[0,3,4,0]},
+amsterdam:{bpm:150,sub:1,bar:3,root:53,sc:'maj',lead:'organ',mask:'xxx',bass:'0..',bi:'bass',chord:'.xx',ci:'organ',prog:[0,4,4,0,0,3,4,0]},
+berlin:{bpm:124,sub:4,bar:16,root:45,sc:'minN',lead:'synth',mask:'x.x.x.x.x.x.x.x.',arp:1,bass:'..0...0...0...0.',bi:'saw',prog:[0,0,5,3],kick:'x...x...x...x...',hat:'..x...x...x...x.',clap:'....x.......x...'},
+praga:{bpm:230,sub:1,bar:4,root:55,sc:'maj',lead:'reed',mask:'xxxx',bass:'0.4.',bi:'bass',chord:'.x.x',ci:'reed',prog:[0,4,4,0]},
+viena:{bpm:165,sub:1,bar:3,root:50,sc:'maj',lead:'violin',mask:'x.x',bass:'0..',bi:'bass',chord:'.xx',ci:'pluck',prog:[0,4,4,0,0,3,4,0]},
+roma:{bpm:96,sub:2,bar:6,root:55,sc:'maj',lead:'mando',mask:'x.xx.x',bass:'0..4..',bi:'bass',prog:[0,3,4,0]},
+atenas:{bpm:104,sub:2,bar:8,root:50,sc:'hij',lead:'bouz',mask:'xxx.xx.x',bass:'0.0.0.0.',bi:'bass',prog:[0,0,6,0],dum:'x...x...',tek:'..x...x.'},
+santorini:{bpm:68,sub:2,bar:8,root:50,sc:'dor',lead:'pluck',mask:'x...x.x.',bass:'0.......',bi:'bass',chord:'x.......',ci:'pad',prog:[0,3,0,4],amb:1},
+estambul:{bpm:96,sub:2,bar:8,root:57,sc:'hij',lead:'ney',mask:'x..x.xx.',bass:'0.......',bi:'bass',prog:[0,0,6,0],dum:'x..x....',tek:'..x..x.x'},
+barcelona:{bpm:112,sub:4,bar:16,root:57,sc:'minN',lead:'pluck',mask:'x.x.xx.x.x.xx.x.',bass:'0.....4.0.....4.',bi:'bass',chord:'x.xx.xx.x.xx.xx.',ci:'strum',prog:[0,6,5,4],clap:'....x.......x...'},
+valencia:{bpm:120,sub:2,bar:8,root:55,sc:'maj',lead:'reed',mask:'x.xxx.x.',bass:'0...4...',bi:'bass',chord:'..x...x.',ci:'reed',prog:[0,4,4,0],kick:'x...x...'},
+edimburgo:{bpm:100,sub:2,bar:8,root:57,sc:'mix',lead:'reed',mask:'xxxxxxx.',bass:'0.......',bi:'pad',prog:[0,0,6,0]},
+cardiff:{bpm:60,sub:1,bar:4,root:50,sc:'maj',lead:'violin',mask:'x.x.',bass:'0...',bi:'bass',chord:'x...',ci:'pad',prog:[0,3,4,0]},
+dublin:{bpm:120,sub:3,bar:6,root:50,sc:'maj',lead:'violin',mask:'xxxxxx',bass:'0..4..',bi:'bass',prog:[0,0,4,4,0,3,4,0],dum:'x.....'},
+florencia:{bpm:84,sub:2,bar:8,root:50,sc:'dor',lead:'pluck',mask:'x.x.xxx.',bass:'0...4...',bi:'bass',chord:'x...x...',ci:'pluck',prog:[0,6,0,4]},
+venecia:{bpm:66,sub:2,bar:6,root:53,sc:'maj',lead:'violin',mask:'x..x.x',bass:'0..4..',bi:'bass',chord:'.xx.xx',ci:'pluck',prog:[0,3,4,0],amb:1},
+napoles:{bpm:150,sub:2,bar:6,root:57,sc:'minH',lead:'mando',mask:'xxxxxx',bass:'0..4..',bi:'bass',prog:[0,3,4,0],tek:'x..x..'}
+};
+const MUSNAME={hq:'Tema de la central',madrid:'Guitarra flamenca',lisboa:'Guitarra de fado y mar',paris:'Vals musette de acordeón',londres:'Campanadas de Westminster',amsterdam:'Organillo callejero',berlin:'Techno de club',praga:'Polka con clarinete',viena:'Vals de cuerdas',roma:'Mandolina',atenas:'Buzuki en modo hiyaz',santorini:'Brisa del Egeo',estambul:'Ney y darbuka',barcelona:'Rumba catalana',valencia:'Pasodoble',edimburgo:'Gaitas escocesas',cardiff:'Coro galés',dublin:'Jig irlandés de violín',florencia:'Laúd renacentista',venecia:'Barcarola de góndola',napoles:'Tarantela con mandolina'};
+const mus=k=>C[k].mus||k;
+const A={music:true,fx:true,ctx:null};
+try{const s=JSON.parse(localStorage.getItem('atrapame-sonido'));if(s){A.music=!!s.m;A.fx=!!s.f}}catch(e){}
+const saveA=()=>{try{localStorage.setItem('atrapame-sonido',JSON.stringify({m:A.music,f:A.fx}))}catch(e){}};
+let mG,fG,NB,waves=null,heart=0;const seq={st:null,step:0,next:0,deg:9};
+function ac(){
+  try{
+    if(!A.ctx){
+      const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;
+      const c=A.ctx=new X(),comp=c.createDynamicsCompressor();comp.connect(c.destination);
+      mG=c.createGain();mG.gain.value=0;mG.connect(comp);
+      const dl=c.createDelay(),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.27;fb.gain.value=.3;wet.gain.value=.22;
+      mG.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(comp);
+      fG=c.createGain();fG.gain.value=A.fx?.6:0;fG.connect(comp);
+      NB=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      setInterval(tick,50);
+    }
+    if(A.ctx.state==='suspended')A.ctx.resume().then(musVol).catch(()=>{});
+    return A.ctx;
+  }catch(e){return null}
+}
+const mf=m=>440*2**((m-69)/12);
+const now=()=>A.ctx.currentTime;
+function O(type,f,t,stop,dest,det=0){const o=A.ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;o.connect(dest);o.start(t);o.stop(stop);return o}
+function V(dest,cut,type='lowpass'){const g=A.ctx.createGain(),fl=A.ctx.createBiquadFilter();fl.type=type;fl.frequency.value=cut;g.gain.value=0;g.connect(fl);fl.connect(dest);return [g,fl]}
+function perc(g,t,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function hold(g,t,a,p,d,r){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.setValueAtTime(p,t+Math.max(a,d));g.gain.linearRampToValueAtTime(0,t+Math.max(a,d)+r)}
+function noise(t,d,type,f,p,dest,q=1){const s=A.ctx.createBufferSource();s.buffer=NB;const [g,fl]=V(dest,f,type);fl.Q.value=q;fl.frequency.setValueAtTime(f,t);s.connect(g);perc(g,t,p,d);s.start(t);s.stop(t+d+.05);return fl}
+function vib(o,t,stop,rate,depth){const l=A.ctx.createOscillator(),lg=A.ctx.createGain();l.frequency.value=rate;lg.gain.value=depth;l.connect(lg);lg.connect(o.detune);l.start(t);l.stop(stop)}
+const INST={
+  pluck:(f,t,d,v,o)=>{const [g,fl]=V(o,900);fl.frequency.setValueAtTime(3200,t);fl.frequency.exponentialRampToValueAtTime(500,t+.35);perc(g,t,.35*v,Math.max(.35,d*1.4));O('sawtooth',f,t,t+d*1.4+.4,g);O('triangle',f*2,t,t+.3,g)},
+  bouz:(f,t,d,v,o)=>{const [g,fl]=V(o,1200);fl.frequency.setValueAtTime(5200,t);fl.frequency.exponentialRampToValueAtTime(900,t+.25);perc(g,t,.28*v,Math.max(.3,d*1.2));O('sawtooth',f,t,t+d*1.2+.4,g);O('sawtooth',f*2,t,t+d*1.2+.4,g,4)},
+  strum:(f,t,d,v,o)=>INST.pluck(f,t,d*.8,v*.8,o),
+  mando:(f,t,d,v,o)=>{for(let k=0;k<Math.max(1,Math.floor(d/.075));k++)INST.bouz(f,t+k*.075,.08,v*(k?.55:.9),o)},
+  bell:(f,t,d,v,o)=>{[[1,1],[2,.45],[2.76,.3],[5.4,.15]].forEach(([m,a])=>{const g=A.ctx.createGain();g.connect(o);perc(g,t,.22*v*a,2.6/Math.sqrt(m));O('sine',f*m,t,t+2.8,g)})},
+  reed:(f,t,d,v,o)=>{const [g]=V(o,1700);hold(g,t,.03,.12*v,d,.08);O('sawtooth',f,t,t+d+.15,g,-7);O('square',f,t,t+d+.15,g,7)},
+  organ:(f,t,d,v,o)=>{const [g]=V(o,2600);hold(g,t,.01,.1*v,d*.7,.05);O('square',f,t,t+d+.1,g);O('sine',f*2,t,t+d+.1,g)},
+  violin:(f,t,d,v,o)=>{const [g]=V(o,2200);hold(g,t,.09,.13*v,d,.2);vib(O('sawtooth',f,t,t+d+.3,g,-5),t,t+d+.3,5.5,10);O('sawtooth',f,t,t+d+.3,g,5)},
+  pad:(f,t,d,v,o)=>{const [g]=V(o,900);hold(g,t,.4,.08*v,d,.6);O('sawtooth',f,t,t+d+.7,g,-9);O('sawtooth',f,t,t+d+.7,g,9)},
+  synth:(f,t,d,v,o)=>{const [g,fl]=V(o,400);fl.frequency.setValueAtTime(2400,t);fl.frequency.exponentialRampToValueAtTime(300,t+.18);perc(g,t,.16*v,.22);O('square',f,t,t+.3,g)},
+  ney:(f,t,d,v,o)=>{const [g]=V(o,3000);hold(g,t,.12,.22*v,d,.15);vib(O('sine',f,t,t+d+.3,g),t,t+d+.3,5,14);O('triangle',f*2,t,t+d+.3,g);noise(t,d*.6,'bandpass',f*2,.02*v,o,4)},
+  bass:(f,t,d,v,o)=>{const g=A.ctx.createGain();g.connect(o);perc(g,t,.35*v,Math.min(.9,d));O('sine',f,t,t+1,g);O('triangle',f,t,t+1,g)},
+  saw:(f,t,d,v,o)=>{const [g]=V(o,420);perc(g,t,.22*v,.2);O('sawtooth',f,t,t+.25,g)}
+};
+const DR={
+  kick:(t,o=mG)=>{const g=A.ctx.createGain();g.connect(o);perc(g,t,.8,.3);const k=O('sine',140,t,t+.32,g);k.frequency.exponentialRampToValueAtTime(42,t+.12)},
+  hat:(t,o=mG)=>noise(t,.05,'highpass',7000,.12,o),
+  clap:(t,o=mG)=>noise(t,.12,'bandpass',1600,.35,o,2),
+  dum:(t,o=mG)=>{const g=A.ctx.createGain();g.connect(o);perc(g,t,.55,.28);const k=O('sine',120,t,t+.3,g);k.frequency.exponentialRampToValueAtTime(75,t+.2)},
+  tek:(t,o=mG)=>{noise(t,.05,'highpass',3500,.25,o);const g=A.ctx.createGain();g.connect(o);perc(g,t,.12,.05);O('sine',620,t,t+.06,g)},
+  heart:(t,o=mG)=>{const g=A.ctx.createGain();g.connect(o);perc(g,t,.9,.18);const k=O('sine',70,t,t+.2,g);k.frequency.exponentialRampToValueAtTime(45,t+.15)}
+};
+function tick(){
+  const c=A.ctx;if(!c||c.state!=='running'||!seq.st)return;
+  const st=STY[seq.st],sp=60/st.bpm/st.sub;
+  if(seq.next<c.currentTime)seq.next=c.currentTime+.05;
+  while(seq.next<c.currentTime+.2){playStep(st,seq.step,seq.next,sp);seq.next+=sp;seq.step++}
+}
+function playStep(st,n,t,sp){
+  const i=n%st.bar,bar=Math.floor(n/st.bar),ch=st.prog[bar%st.prog.length],sc=SC[st.sc],L=sc.length;
+  const note=(dg,oc)=>st.root+oc*12+sc[((dg%L)+L)%L]+12*Math.floor(dg/L);
+  if(st.fixed){const m=st.fixed[n%st.fixed.length];if(m)INST[st.lead](mf(m),t,sp,1,mG)}
+  else if(st.mask[i]==='x'){
+    if(st.arp)INST[st.lead](mf(note(ch+[0,2,4,7][(i/2|0)%4],1)),t,sp,.7,mG);
+    else if(i===0||Math.random()<.8){
+      if(i===0)seq.deg=ch+7+[0,2,4][Math.random()*3|0];
+      else seq.deg=Math.max(ch+3,Math.min(ch+14,seq.deg+[-2,-1,-1,1,1,2,0][Math.random()*7|0]));
+      let len=1;while(st.mask[i+len]==='.'&&len<3)len++;
+      INST[st.lead](mf(note(seq.deg,0)),t,sp*len*.95,1,mG);
+    }
+  }
+  const b=st.bass&&st.bass[i];if(b&&b!=='.')INST[st.bi](mf(note(ch+ +b,-1)),t,sp*2,1,mG);
+  if(st.chord&&st.chord[i]==='x')[0,2,4].forEach((k,j)=>INST[st.ci](mf(note(ch+k,0)),t+(st.ci==='strum'?j*.03:0),st.ci==='pad'?sp*st.bar:sp*.9,.45,mG));
+  ['kick','hat','clap','dum','tek'].forEach(k=>{if(st[k]&&st[k][i]==='x')DR[k](t)});
+  if(i===0&&heart>=4){DR.heart(t);DR.heart(t+.22)}
+}
+function setAmb(on){
+  if(on&&!waves){const c=A.ctx,s=c.createBufferSource();s.buffer=NB;s.loop=true;const [g,fl]=V(mG,450);g.gain.value=.25;
+    const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.11;lg.gain.value=.22;l.connect(lg);lg.connect(g.gain);s.connect(g);s.start();l.start();waves={s,l}}
+  if(!on&&waves){try{waves.s.stop();waves.l.stop()}catch(e){}waves=null}
+}
+function musVol(){
+  if(!A.ctx)return;const g=mG.gain,n=now(),night=S&&/Noche|Madrugada/.test(phase(S.t));
+  g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(A.music&&seq.st?(night?.2:.32):0,n+.6);
+}
+function setMusic(k){
+  if(seq.st===k&&k)return musVol();
+  if(!ac()){seq.st=k;return}
+  const g=mG.gain,n=now();g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(0,n+.35);
+  setTimeout(()=>{seq.st=k;seq.step=0;seq.next=0;setAmb(!!(k&&STY[k].amb));musVol()},380);
+}
+const FX={
+  go(fn){if(!A.fx||!ac()||A.ctx.state!=='running')return;try{fn(now())}catch(e){}},
+  tick(){this.go(t=>noise(t,.02,'highpass',4000,.05,fG))},
+  clue(){this.go(t=>{INST.bell(mf(76),t,.5,1.2,fG);INST.bell(mf(83),t+.13,.6,1.2,fG)})},
+  nada(){this.go(t=>{INST.pluck(mf(50),t,.25,1.4,fG);INST.pluck(mf(45),t+.16,.4,1.4,fG)})},
+  coin(){this.go(t=>{[988,1319].forEach((f,i)=>{const g=A.ctx.createGain();g.connect(fG);perc(g,t+i*.08,.12,.15);O('square',f,t+i*.08,t+i*.08+.18,g)})})},
+  desk(){this.go(t=>INST.bell(mf(96),t,1,1.4,fG))},
+  stamp(){this.go(t=>{DR.kick(t,fG);noise(t,.15,'lowpass',900,.5,fG)})},
+  chime(){this.go(t=>[67,72,76].forEach((m,i)=>INST.bell(mf(m),t+i*.3,.8,1.3,fG)))},
+  phone(){this.go(t=>[0,.6,2,2.6].forEach(x=>{const g=A.ctx.createGain();g.connect(fG);hold(g,t+x,.01,.08,.4,.02);O('sine',440,t+x,t+x+.45,g);O('sine',480,t+x,t+x+.45,g)}))},
+  up(){this.go(t=>{[60,64,67,72].forEach((m,i)=>INST.pluck(mf(m),t+i*.09,.2,1.2,fG));DR.heart(t+.5,fG);DR.heart(t+.72,fG)})},
+  radar(){this.go(t=>{[0,.9,1.8].forEach(x=>{const g=A.ctx.createGain();g.connect(fG);perc(g,t+x,.25,1.1);O('sine',1400,t+x,t+x+1.2,g)});for(let k=0;k<6;k++){DR.heart(t+k*.45,fG);DR.heart(t+k*.45+.16,fG)}})},
+  win(){this.go(t=>{[60,64,67,72].forEach((m,i)=>INST.reed(mf(m),t+i*.16,.3,1.6,fG));[60,64,67,72].forEach(m=>INST.reed(mf(m),t+.7,1.2,1.1,fG));INST.bell(mf(84),t+.7,1,1.2,fG)})},
+  lose(){this.go(t=>[67,63,60,55].forEach((m,i)=>INST.reed(mf(m),t+i*.32,.4,1.4,fG)))},
+  travel(l){this.go(t=>{
+    if(/^Vuelo/.test(l)){const fl=noise(t,1.4,'bandpass',300,.5,fG,1.5);fl.frequency.exponentialRampToValueAtTime(1800,t+1.3)}
+    else if(/^Tren/.test(l)){for(let k=0;k<8;k++)noise(t+k*.16+(k%2)*.05,.04,'bandpass',2200,.35,fG,3);[330,392].forEach(f=>{const [g]=V(fG,1500);hold(g,t,.05,.05,.5,.1);O('sawtooth',f,t,t+.7,g)})}
+    else if(/^Autob/.test(l)){const [g]=V(fG,320);hold(g,t,.2,.25,1.1,.2);const o=O('sawtooth',52,t,t+1.5,g);o.frequency.linearRampToValueAtTime(70,t+1.2)}
+    else{[98,147].forEach(f=>{const [g]=V(fG,600);hold(g,t,.1,.14,1,.3);O('sawtooth',f,t,t+1.5,g)});noise(t+.3,1.2,'lowpass',500,.3,fG)}
+  })}
+};
+function sndBtns(){$('bMus').setAttribute('aria-pressed',A.music);$('bFx').setAttribute('aria-pressed',A.fx)}
+
+/* ---------- PERFIL ---------- */
+let P={sav:0,solved:0,items:[],flags:[]};
+try{const s=JSON.parse(localStorage.getItem('atrapame-perfil'));if(s)P=Object.assign(P,s)}catch(e){}
+const saveP=()=>{try{localStorage.setItem('atrapame-perfil',JSON.stringify(P))}catch(e){}};
+const rank=()=>RANKS.filter(r=>P.solved>=r[0]).pop()[1];
+const has=k=>P.items.includes(k);
+
+/* ---------- UTILIDADES ---------- */
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const q=x=>Math.round(x*4)/4;
+const pad=n=>String(n).padStart(2,'0');
+const hm=h=>{h=((h%24)+24)%24;const m=Math.round(h*60);return `${pad(Math.floor(m/60)%24)}:${pad(m%60)}`};
+const fmt=t=>`${DAYS[Math.floor(t/24)%7]} ${hm(t)}`;
+const dur=d=>`${Math.floor(d)} h${d%1?' '+pad(Math.round(d%1*60)):''}`;
+const eur=n=>'€'+Math.round(n).toLocaleString('es-ES');
+const dist=(a,b)=>{a=C[a];b=C[b];const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const phase=t=>{const h=t%24;return h<6?'Madrugada':h<12?'Mañana':h<20?'Tarde':'Noche'};
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd166"/><g stroke="#ffd166" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>';
+const MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#e8edf5"/></svg>';
+const TINT={Madrugada:'linear-gradient(180deg,rgba(10,6,30,.82),rgba(25,12,45,.55))',Mañana:'linear-gradient(180deg,rgba(255,214,150,.28),rgba(255,255,255,0))',Tarde:'linear-gradient(180deg,rgba(255,150,60,.25),rgba(120,40,20,.1))',Noche:'linear-gradient(180deg,rgba(8,14,40,.75),rgba(20,20,60,.4))'};
+const TOPC={Madrugada:'#0c1d2b',Mañana:'',Tarde:'',Noche:'#0e2838'};
+
+/* horarios */
+const isOpen=(p,t)=>{const h=t%24,d=Math.floor(t/24)%7;
+  if(p[4]&&p[4].includes(d))return false;
+  let o=p[2],c=p[3];if(c>24){c-=24}
+  if(o===0&&p[3]===24)return true;
+  return o<c?h>=o&&h<c:h>=o||h<c};
+const nextOpen=p=>{for(let x=S.t;x<S.t+24*4;x+=.25)if(isOpen(p,x))return x;return null};
+const hoursTxt=p=>p[2]===0&&p[3]===24?'Abierto 24 h':`${hm(p[2])}–${hm(p[3])}${p[4]?' · cierra '+p[4].map(d=>DAYS[d]).join(' y '):''}`;
+
+/* ---------- MAPA ---------- */
+const K=20,CS=Math.cos(46*Math.PI/180);
+const px=(lon,lat)=>[((lon+11)*CS*K).toFixed(1),((58.5-lat)*K).toFixed(1)];
+const W=(42*CS*K).toFixed(0),HH=(24.5*K).toFixed(0);
+/* contornos reales de los países (Natural Earth, dominio público), ya proyectados y simplificados: [tono, nombre, trazo] */
+const GEO=[[0,"Jersey","M124.8,185.4L124.9,186.4L122.7,186.3L121.7,186.5L122.0,184.7L124.8,185.4Z"],
+[0,"Isle of Man","M91.5,86.3L88.7,88.8L86.3,88.5L88.7,84.7L90.2,82.5L91.8,81.9L92.6,84.6L91.5,86.3Z"],
+[0,"United Kingdom","M115.7,137.6L107.1,142.2L103.3,141.7L98.8,138.2L94.0,138.6L96.0,136.8L91.9,135.2L88.9,135.3L84.7,137.5L81.0,135.2L80.6,132.8L79.7,132.4L80.8,131.0L94.2,124.5L97.5,119.1L96.1,117.8L96.7,115.9L95.8,111.7L87.8,113.9L88.4,112.2L93.5,107.1L99.9,103.9L105.2,103.2L106.6,103.0L109.8,104.8L108.8,102.1L110.2,101.5L112.3,103.9L114.6,103.8L112.3,103.0L110.2,99.7L112.2,95.3L110.7,94.5L110.8,91.9L112.5,90.8L113.3,87.3L113.0,86.4L108.8,87.5L103.2,80.6L102.9,78.7L104.7,74.5L107.4,71.9L110.6,70.9L103.5,71.1L97.8,74.4L95.4,74.4L93.7,73.1L90.1,74.8L85.9,73.1L84.6,76.2L82.9,74.8L81.0,70.3L82.6,70.2L87.8,60.0L87.2,58.0L84.9,56.0L85.1,52.5L86.0,51.2L89.1,51.2L85.5,49.0L86.1,46.8L84.4,49.4L82.1,50.3L80.2,52.3L80.3,48.7L82.2,46.1L77.7,50.1L78.2,53.5L75.6,62.2L74.8,63.4L73.2,63.3L72.7,62.1L73.9,57.5L76.3,53.9L74.7,53.7L74.9,48.9L77.9,39.7L80.7,34.8L74.3,39.4L71.3,38.8L69.9,36.2L67.6,35.9L73.2,32.9L71.4,31.9L75.1,27.9L75.6,25.3L72.0,21.3L75.3,19.1L73.9,18.6L73.0,16.6L74.9,12.4L81.2,12.4L77.6,8.6L78.7,5.2L83.2,4.7L82.1,2.3L83.1,-1.3L86.0,-1.5L87.3,-0.2L90.4,-1.4L91.2,-0.3L99.2,-1.5L107.5,-3.0L110.5,-2.3L109.6,1.8L108.2,3.6L97.4,10.8L96.8,13.0L99.2,13.6L96.2,16.4L95.4,18.5L105.5,15.8L110.6,16.6L124.0,16.0L126.9,17.8L128.1,20.1L124.7,24.8L121.4,32.7L116.8,38.8L106.8,42.7L112.7,42.0L116.0,43.6L115.7,44.9L114.4,46.0L111.4,46.1L106.1,49.4L100.2,48.1L102.7,49.7L110.5,51.0L113.4,49.5L116.7,49.5L123.0,51.9L129.8,58.6L135.7,75.9L143.5,79.9L151.6,87.6L149.9,89.6L154.5,97.8L149.0,95.3L143.6,95.5L148.7,96.2L154.6,100.6L156.6,103.3L157.8,106.8L153.5,111.9L156.7,113.8L158.2,113.5L160.6,110.7L170.5,111.5L175.9,114.9L177.1,118.4L175.0,127.6L172.5,130.1L170.0,130.6L170.6,133.1L168.1,134.3L166.1,133.8L163.3,135.4L165.3,136.2L165.2,138.6L158.7,140.7L160.2,140.3L162.4,142.3L165.2,142.8L172.5,142.7L172.3,146.4L167.4,149.0L166.2,151.5L163.6,151.3L157.0,154.5L150.0,153.7L141.9,154.7L133.1,152.1L134.3,153.6L131.7,155.1L124.6,155.5L125.5,157.4L124.5,157.9L120.2,157.2L119.0,158.0L114.2,155.9L111.1,155.7L105.5,157.3L101.7,165.2L100.1,165.4L94.5,162.1L87.1,164.2L83.2,166.8L81.7,169.2L80.2,169.6L77.3,167.9L74.7,169.0L74.2,167.4L75.4,166.1L78.6,165.1L84.8,159.3L89.1,154.5L90.0,150.5L93.1,149.5L94.6,146.2L99.4,145.4L109.2,145.9L119.0,135.2L115.7,137.6ZM94.5,103.6L96.6,103.9L96.1,104.7L92.1,107.3L91.4,106.4L89.6,104.8L89.4,102.3L92.9,101.7L94.5,103.6ZM117.4,-14.6L115.8,-14.6L117.6,-16.1L119.4,-15.9L117.4,-14.6ZM138.3,-40.3L136.6,-42.1L137.6,-44.4L138.8,-44.3L138.9,-43.2L138.2,-42.9L138.3,-40.3ZM134.6,-40.7L134.9,-39.3L135.6,-39.7L136.7,-38.3L138.2,-38.9L138.0,-37.6L134.8,-27.6L134.0,-28.2L135.1,-32.3L134.4,-33.8L133.2,-33.8L132.2,-33.5L129.7,-35.7L133.7,-36.7L132.7,-39.4L131.0,-39.9L133.9,-42.2L134.7,-42.2L134.6,-40.7ZM142.0,-46.3L141.3,-43.7L140.0,-43.9L139.9,-45.9L142.0,-46.3ZM108.8,-5.9L107.3,-5.6L106.0,-6.8L106.2,-8.4L107.4,-8.1L108.8,-5.9ZM112.1,-4.8L110.6,-6.5L112.0,-6.7L112.1,-4.8ZM110.3,-10.6L114.4,-9.1L113.5,-7.9L111.2,-8.8L108.3,-8.5L107.9,-9.8L106.3,-9.7L106.8,-12.6L110.4,-12.0L110.3,-10.6ZM114.9,-13.7L113.7,-13.2L113.1,-14.9L110.5,-16.7L111.5,-17.0L114.9,-13.7ZM81.9,61.0L78.8,60.4L77.9,57.6L78.9,55.8L81.1,56.7L81.9,61.0ZM72.6,43.1L65.1,44.1L65.3,43.2L66.9,42.9L67.5,40.2L65.2,38.9L65.2,38.0L68.0,37.1L70.2,39.3L72.8,40.2L72.6,43.1ZM67.7,51.4L68.2,56.9L65.2,57.9L65.7,56.6L64.8,54.5L62.6,56.1L63.3,53.4L67.7,51.4ZM69.9,53.7L68.5,53.0L68.9,51.5L70.7,50.5L69.9,50.2L73.3,47.6L69.9,53.7ZM66.7,2.7L64.9,6.2L61.8,8.1L63.9,8.5L63.6,9.6L56.2,15.0L54.4,13.7L57.6,11.5L54.9,9.6L55.8,9.0L54.3,8.1L55.2,5.5L59.4,6.2L58.7,4.0L66.2,-0.0L66.7,2.7ZM65.6,30.7L63.5,29.6L65.0,29.0L65.6,30.7ZM67.5,19.9L67.6,23.7L73.6,24.6L74.1,25.5L69.6,29.1L69.0,26.0L65.0,26.0L63.3,23.5L60.1,22.7L58.9,21.1L61.4,19.9L60.9,18.7L64.2,17.9L64.5,16.7L66.0,17.0L67.5,19.9ZM52.7,16.3L54.3,17.5L53.0,19.3L51.1,19.3L48.4,18.0L48.6,17.3L52.7,16.3ZM52.1,27.7L50.3,27.4L49.9,24.0L49.9,22.4L51.9,22.6L52.1,27.7ZM49.8,30.7L48.1,30.8L48.3,29.8L49.3,29.6L49.8,30.7ZM66.4,88.2L60.4,88.8L60.5,86.7L58.3,85.7L55.5,81.9L52.8,84.0L53.4,85.2L50.6,87.6L43.7,85.7L39.7,80.9L45.1,78.1L42.9,76.0L47.9,74.6L50.3,69.4L52.5,68.1L54.2,69.0L56.3,66.3L62.9,65.2L67.7,65.6L73.4,73.7L73.5,74.8L71.1,76.3L71.2,77.2L75.3,76.7L76.8,80.0L76.6,81.2L74.0,79.0L74.2,82.4L75.6,82.6L74.9,84.5L71.9,85.3L69.2,89.0L66.4,88.2ZM138.0,156.2L135.4,158.2L131.8,156.6L134.6,154.5L138.0,156.2Z"],
+[1,"Ukraine","M683.7,228.2L674.4,228.5L671.6,231.7L667.5,232.5L664.0,235.7L660.8,234.7L656.9,236.8L650.6,237.5L644.7,242.4L642.7,245.9L639.9,247.9L643.0,244.4L642.3,241.2L640.0,244.7L637.0,246.2L637.1,250.3L639.1,255.3L638.4,255.4L636.3,254.2L636.2,252.2L634.8,250.5L631.5,250.7L630.1,248.8L625.6,247.9L622.5,245.8L620.4,245.6L619.5,248.1L617.2,248.9L614.1,246.5L604.0,248.3L597.9,244.8L595.0,244.4L594.3,243.5L597.3,242.7L597.5,241.4L593.4,240.6L591.2,238.9L602.4,240.5L605.4,237.7L602.3,238.7L598.0,237.2L596.6,234.3L596.6,230.4L594.0,225.7L596.2,231.5L595.6,237.0L590.9,236.7L591.3,234.5L589.1,237.4L580.7,239.0L578.7,244.7L572.7,252.6L567.1,255.4L564.5,255.6L564.1,258.0L565.0,259.2L565.5,264.8L563.6,262.6L561.3,261.6L554.3,264.2L552.7,263.8L552.4,265.3L546.2,263.1L544.8,261.0L548.8,259.7L548.7,256.7L552.0,253.0L552.1,251.3L555.0,249.0L555.8,246.5L554.9,244.2L555.1,240.8L558.3,239.5L558.6,242.4L560.0,240.7L564.3,242.0L565.5,241.0L567.4,243.0L571.4,241.5L568.6,239.2L568.8,235.5L567.9,233.4L563.7,230.7L562.9,228.2L563.2,224.6L557.6,220.2L558.7,214.5L557.5,210.7L554.7,211.0L552.6,207.6L549.2,207.0L548.3,208.2L547.7,207.1L546.6,207.1L545.9,205.2L543.1,204.9L539.3,201.7L535.6,200.4L531.1,202.6L525.8,202.3L522.7,204.8L518.3,205.9L516.3,210.2L506.6,211.8L499.9,215.5L498.7,215.6L494.3,211.4L488.7,211.9L481.7,210.2L478.1,210.2L475.2,208.3L470.7,211.1L469.2,207.8L466.5,207.3L465.7,205.9L463.3,204.9L462.0,201.9L460.3,201.9L460.4,198.6L462.6,196.3L465.9,188.6L470.2,189.2L468.3,186.6L468.7,184.1L467.5,179.2L468.3,177.9L482.3,162.4L485.9,161.8L487.5,159.4L486.0,154.3L487.6,152.6L481.6,143.8L480.8,137.8L482.2,137.2L486.0,138.2L491.3,132.7L503.9,131.2L513.0,131.7L524.8,134.6L529.9,134.9L532.1,138.0L537.5,138.6L537.7,140.4L539.9,138.1L542.0,138.8L544.4,137.8L550.2,139.1L550.8,140.9L552.0,141.3L553.6,139.2L557.1,137.4L560.5,142.3L571.8,140.4L573.9,142.0L574.2,143.5L577.2,144.7L578.4,142.9L577.0,138.1L577.7,136.2L580.1,132.1L583.2,129.1L591.5,127.8L599.1,129.0L601.3,127.7L603.4,123.9L608.6,124.9L613.3,123.2L621.5,123.1L624.1,125.0L626.8,130.4L630.7,134.4L630.5,135.7L626.9,136.4L629.1,143.8L628.2,144.9L635.8,146.6L640.0,145.9L641.3,148.8L643.4,149.1L645.2,155.4L644.8,159.2L647.3,162.6L648.5,163.1L651.5,161.3L654.6,161.8L657.2,164.4L659.9,164.4L661.6,165.8L663.5,164.1L672.8,161.8L676.7,167.8L681.4,171.6L682.8,171.2L683.2,169.5L684.4,168.9L687.0,170.7L689.8,171.0L693.5,173.5L697.1,172.9L698.9,175.2L701.1,175.4L705.5,178.6L709.7,178.5L710.1,185.0L707.0,188.7L704.2,189.8L705.1,191.7L708.6,193.6L705.7,193.8L703.6,198.2L706.3,199.1L707.0,202.8L706.4,203.9L708.0,204.6L705.5,212.2L703.8,213.2L693.3,212.9L689.7,216.7L685.9,217.8L684.8,218.8L683.6,223.6L684.7,224.5L683.7,228.2ZM597.6,245.9L599.5,246.9L593.2,245.7L590.8,243.9L590.6,242.5L592.4,244.6L597.6,245.9Z"],
+[0,"Turkey","M513.6,367.3L509.5,367.3L512.3,365.3L513.6,367.3ZM729.5,339.7L733.9,341.4L735.3,340.1L742.8,341.2L744.8,338.4L747.3,338.7L747.7,340.1L752.3,343.9L753.1,346.0L756.2,346.9L756.5,348.7L759.0,351.4L760.3,355.6L758.1,360.4L760.1,366.7L759.5,367.5L763.3,369.6L768.1,369.2L769.7,370.1L775.5,377.0L772.3,374.6L770.4,376.7L769.5,381.6L764.4,382.5L766.6,387.1L766.5,391.3L767.9,393.3L768.3,402.3L770.4,403.3L767.0,411.8L772.3,415.8L772.1,421.3L775.1,424.2L774.7,427.2L772.5,426.5L768.0,430.4L766.9,429.0L766.8,425.0L765.7,424.0L759.6,425.5L751.5,422.6L749.3,423.5L747.1,422.6L742.7,427.4L741.3,427.8L740.7,425.4L739.1,424.1L737.2,425.9L729.6,428.2L718.4,428.1L708.8,433.5L699.6,436.4L691.4,436.1L686.9,432.7L683.4,432.0L672.9,437.2L667.8,436.9L666.1,434.8L662.1,434.0L660.5,440.9L661.8,445.3L658.2,446.6L657.8,449.9L655.8,451.2L655.1,453.3L651.5,451.7L652.4,450.0L650.4,443.8L655.6,436.8L655.5,433.9L653.7,431.8L648.3,435.5L646.6,438.1L644.6,438.5L635.0,433.7L629.4,437.9L624.5,444.1L620.9,446.4L610.3,448.1L608.4,449.3L602.6,446.3L597.7,439.3L588.4,434.0L582.8,433.0L578.6,432.7L577.7,434.1L577.4,439.5L575.8,444.6L575.0,445.1L572.8,443.9L565.3,446.9L558.8,443.5L556.3,436.1L555.3,435.7L553.2,436.5L548.6,433.9L546.1,433.7L544.6,436.3L542.1,437.3L543.0,435.0L539.1,435.3L537.1,436.5L534.3,435.8L536.7,434.3L541.9,433.4L545.2,429.4L532.8,429.6L531.6,430.5L532.1,427.5L535.4,426.7L535.2,425.0L531.0,422.2L530.0,417.9L528.9,416.8L531.1,415.5L531.2,410.4L526.3,408.9L523.5,406.0L522.1,407.0L518.1,404.4L518.8,402.6L519.8,402.6L519.2,398.8L520.2,397.2L522.2,398.9L522.3,401.6L523.4,403.3L524.2,401.6L526.0,402.5L529.9,401.0L526.7,400.4L524.7,395.8L528.1,392.3L525.4,390.8L525.9,387.7L523.5,384.2L526.5,379.0L515.6,380.7L515.4,379.6L516.6,370.2L518.4,369.5L524.3,362.0L528.1,362.1L529.6,360.9L531.9,360.9L532.6,362.5L534.6,363.6L538.1,363.4L539.7,362.4L538.1,360.4L540.1,359.7L541.7,360.2L541.3,362.6L555.8,362.2L556.5,361.5L552.8,359.3L555.1,357.4L567.5,355.2L560.8,353.8L557.3,351.3L556.4,349.9L557.8,345.6L568.5,347.0L574.4,346.0L580.9,348.3L587.0,347.9L589.9,343.6L601.6,335.4L616.6,329.7L635.6,330.9L639.2,328.7L641.3,329.4L640.8,332.2L643.2,335.4L646.9,337.3L651.9,335.7L653.7,336.4L655.5,341.5L658.6,344.5L660.1,344.8L662.0,343.0L663.8,342.7L666.8,344.5L667.8,346.3L677.5,348.4L679.5,350.0L686.1,351.5L700.6,347.9L705.9,350.4L712.2,350.8L723.6,344.8L729.5,339.7ZM542.0,330.6L541.7,332.9L544.6,338.9L556.5,345.4L555.1,349.8L552.7,350.5L544.2,348.4L540.8,350.2L534.9,350.5L531.5,356.3L524.8,360.0L518.6,367.5L516.9,368.5L517.6,363.7L524.1,359.1L525.1,357.5L515.5,357.8L514.6,355.5L518.7,350.9L518.7,345.2L522.7,341.9L522.1,338.0L518.5,335.1L519.1,334.0L521.2,333.5L522.1,331.0L531.3,328.1L535.4,331.6L540.2,330.3L542.0,330.6Z"],
+[2,"Tunisia","M312.7,506.3L312.0,514.4L313.1,519.5L312.7,521.7L303.2,528.4L300.2,531.4L298.3,535.3L295.6,536.3L293.3,540.7L295.3,551.2L294.7,554.3L290.3,562.2L285.1,565.4L278.5,528.6L268.6,519.1L265.5,508.9L260.2,504.6L257.0,493.4L257.2,488.4L260.5,484.9L261.7,481.8L265.7,478.7L267.4,475.3L268.3,468.3L269.4,465.9L267.4,454.0L268.2,446.2L268.8,442.6L266.8,439.6L270.1,434.8L272.3,433.3L272.0,431.2L275.4,430.0L279.8,426.1L287.4,423.2L289.5,423.8L288.7,425.8L289.4,427.3L290.3,426.4L290.0,424.9L293.0,425.0L294.5,425.9L294.4,429.3L296.4,432.7L295.8,434.4L297.5,435.4L299.7,432.4L306.4,428.5L307.4,432.5L302.8,440.1L299.0,443.5L298.4,446.5L299.9,452.3L305.7,457.3L306.2,463.3L307.3,465.2L301.3,476.4L293.4,484.4L292.3,487.2L293.9,493.0L296.0,495.4L298.0,496.8L301.6,496.2L301.8,499.7L304.2,499.3L305.0,497.5L306.8,498.7L307.7,502.6L309.2,503.8L308.4,505.0L312.7,506.3ZM309.5,474.9L307.3,476.3L309.2,473.6L309.5,474.0L309.5,474.9ZM305.0,495.6L303.6,496.2L301.8,495.2L301.9,492.9L304.5,492.1L306.1,493.9L305.0,495.6Z"],
+[2,"Syria","M651.5,451.7L655.1,453.3L655.8,451.2L657.8,449.9L658.2,446.6L661.8,445.3L660.5,440.9L662.1,434.0L666.1,434.8L667.8,436.9L672.9,437.2L683.4,432.0L686.9,432.7L691.4,436.1L699.6,436.4L708.8,433.5L718.4,428.1L729.6,428.2L737.2,425.9L739.1,424.1L740.1,424.5L741.2,428.8L733.4,438.1L728.2,439.7L726.5,442.3L725.8,448.5L727.4,457.2L725.4,464.2L725.1,474.6L722.3,481.4L718.1,483.4L664.4,523.6L658.2,522.2L653.8,519.3L651.5,515.7L650.0,515.3L651.8,511.0L650.7,503.4L653.5,498.3L652.2,496.7L652.6,495.3L654.3,493.4L658.1,493.2L656.9,492.1L657.1,490.8L661.1,485.6L660.0,481.3L657.6,480.0L659.0,477.7L658.3,476.8L652.7,477.4L651.4,471.0L652.2,465.5L651.6,461.6L649.7,458.6L651.5,451.7Z"],
+[2,"Switzerland","M285.1,219.5L286.5,220.7L284.6,228.8L289.6,229.8L290.0,231.3L293.6,233.0L296.6,230.3L298.1,232.0L297.7,239.0L294.5,237.6L292.9,238.0L292.3,240.3L293.5,245.2L292.3,245.3L290.9,242.8L285.2,243.9L283.8,240.4L282.1,240.1L281.3,244.3L277.9,249.7L278.5,252.5L277.2,253.4L274.8,250.1L275.3,248.4L272.9,247.8L270.3,245.1L270.0,241.4L269.1,241.1L265.3,244.6L265.7,246.8L261.9,251.1L261.0,251.6L257.6,250.4L251.9,252.4L246.9,246.7L247.5,244.5L246.7,241.7L242.1,241.4L239.4,243.3L240.0,244.9L239.0,246.2L235.8,247.0L235.8,245.7L237.5,244.4L237.9,242.4L237.0,241.4L238.4,237.8L241.9,234.9L242.5,231.0L245.4,229.5L249.4,224.7L250.1,223.2L248.7,222.1L249.6,220.9L252.0,220.2L252.9,221.3L254.8,221.3L258.6,218.1L269.9,218.2L271.7,217.5L269.6,216.2L271.9,214.5L276.2,216.9L280.4,216.6L285.1,219.5Z"],
+[0,"Sweden","M417.8,13.3L414.2,15.9L413.9,20.3L415.5,22.0L413.8,22.8L412.6,25.2L409.5,26.7L407.6,30.4L404.9,31.6L405.8,29.8L406.9,28.3L404.4,24.6L404.8,18.9L410.4,13.4L412.9,12.7L414.1,13.3L415.4,11.7L417.8,13.3ZM382.5,44.2L381.1,45.1L380.7,43.8L380.8,38.6L383.9,32.5L385.2,32.0L389.0,23.6L390.6,23.6L382.5,44.2ZM311.1,-10.7L312.2,-8.2L314.6,-8.5L316.8,-15.8L315.1,-21.8L317.3,-23.9L318.6,-27.3L321.9,-28.3L326.3,-32.1L327.7,-39.0L323.7,-50.0L329.4,-51.2L331.8,-57.1L327.8,-60.8L321.7,-64.4L323.8,-75.7L321.2,-81.8L321.1,-88.4L322.6,-90.0L319.6,-95.8L322.5,-99.8L322.0,-101.9L330.6,-110.0L336.3,-111.5L346.8,-110.3L348.2,-111.9L349.4,-115.2L348.4,-119.3L342.5,-121.6L354.0,-136.0L356.2,-145.9L354.9,-152.6L361.8,-153.3L368.0,-156.1L367.1,-159.8L380.7,-171.1L381.2,-173.1L376.9,-178.5L377.8,-180.1L381.5,-181.0L383.3,-182.6L386.0,-187.9L393.5,-192.1L401.7,-189.3L405.4,-194.0L405.2,-200.6L407.1,-201.1L430.3,-197.1L434.0,-199.5L430.2,-200.8L434.0,-203.5L435.5,-207.0L432.3,-210.4L439.3,-210.7L443.1,-209.6L443.4,-208.1L458.4,-200.4L470.4,-197.4L473.8,-195.1L474.9,-192.7L476.8,-192.6L481.3,-189.1L479.4,-187.5L479.9,-182.3L478.7,-179.2L482.6,-178.5L483.2,-176.6L481.1,-174.7L481.3,-172.6L486.1,-166.2L484.4,-161.5L482.1,-159.6L482.1,-155.1L486.2,-151.2L488.4,-146.1L484.8,-145.7L482.0,-146.6L475.5,-145.7L473.8,-144.7L468.9,-147.4L465.9,-145.9L464.0,-147.3L462.4,-145.0L462.0,-141.9L459.7,-142.2L460.5,-141.0L457.3,-140.7L457.8,-139.4L456.8,-138.5L452.4,-138.2L451.8,-137.2L453.0,-135.2L450.3,-136.4L452.5,-132.5L446.5,-126.2L448.4,-124.5L450.0,-120.9L451.8,-119.3L451.0,-117.6L444.8,-113.5L441.3,-107.4L433.5,-103.2L429.5,-102.2L426.8,-99.3L423.8,-100.2L423.7,-98.5L421.7,-99.6L417.3,-94.8L414.2,-95.1L414.8,-94.1L411.3,-93.6L410.3,-91.3L407.2,-89.9L409.9,-89.8L409.3,-87.9L405.3,-85.8L401.2,-87.5L402.5,-84.4L401.6,-83.2L403.4,-82.0L398.0,-79.0L394.7,-80.2L394.3,-79.2L395.0,-76.7L397.8,-74.7L396.1,-73.3L394.2,-67.3L395.5,-63.7L391.7,-64.5L392.0,-63.1L390.8,-61.5L391.8,-49.0L392.9,-46.3L392.5,-44.0L394.0,-42.8L396.7,-42.9L398.2,-40.7L402.3,-41.8L405.2,-38.2L410.6,-35.1L410.3,-33.1L413.8,-31.6L416.7,-26.6L416.4,-25.1L410.9,-21.3L402.4,-17.2L404.7,-16.3L410.7,-17.9L411.5,-16.5L408.7,-15.8L406.9,-12.2L399.6,-9.3L388.7,-3.1L378.1,-2.7L386.1,-1.7L388.0,0.2L384.2,1.3L385.8,5.7L384.8,6.8L384.8,11.7L383.4,11.7L382.8,13.7L384.2,20.0L381.7,24.7L382.5,28.6L380.0,35.8L374.0,46.7L372.7,47.5L369.9,46.3L357.3,47.3L357.8,49.3L355.1,49.0L350.3,53.4L350.2,55.4L352.1,59.4L349.8,62.1L344.7,61.4L337.9,63.1L331.9,61.8L333.1,55.0L326.1,44.2L329.4,45.3L330.7,44.7L328.7,41.2L331.5,41.0L332.3,39.7L331.8,37.7L329.5,36.8L325.4,31.9L321.7,25.5L320.3,21.1L319.0,21.5L317.9,16.4L315.9,15.6L315.4,10.5L313.3,10.0L311.9,7.6L311.7,3.2L309.1,2.6L307.7,-9.8L308.3,-11.6L311.1,-10.7ZM419.0,11.6L418.7,12.8L417.3,11.8L418.7,10.4L421.4,10.8L419.0,11.6ZM408.7,-10.6L407.8,-10.5L408.4,-11.8L409.6,-12.1L408.7,-10.6ZM411.2,-19.4L410.8,-18.8L410.5,-19.6L411.5,-20.9L412.6,-20.5L411.2,-19.4Z"],
+[2,"Sudan","M626.3,750.0L465.4,750.0L499.9,750.0L499.9,730.1L586.4,730.1L589.1,726.0L590.3,727.0L589.5,730.1L665.1,730.0L665.9,738.3L670.5,747.8L670.5,749.2L669.0,747.9L668.8,750.0L689.2,750.0L626.3,750.0Z"],
+[0,"Spain","M175.0,396.6L172.4,396.6L172.5,395.2L172.8,394.6L175.0,396.6ZM196.5,374.2L200.8,374.8L200.9,376.0L196.7,383.3L195.5,384.0L191.7,382.3L191.0,379.8L189.4,378.9L187.6,380.5L185.8,377.7L191.5,372.9L196.7,370.6L197.3,372.2L196.5,374.2ZM212.5,373.2L206.6,370.8L206.4,368.8L211.5,369.3L212.9,372.1L212.5,373.2ZM172.9,391.6L172.4,392.8L169.8,391.9L170.9,389.4L171.6,388.4L174.6,387.6L175.3,388.3L175.4,389.2L172.9,391.6ZM127.9,301.8L128.4,303.5L133.2,305.2L132.2,308.6L133.0,309.3L134.7,308.0L136.5,309.6L142.2,311.2L144.7,314.0L148.6,313.5L152.2,316.2L155.6,315.6L161.6,316.2L162.5,313.1L171.6,316.2L173.0,321.3L176.5,319.9L179.6,321.5L180.4,322.8L183.4,321.6L189.7,323.2L189.9,322.1L193.0,320.9L197.5,321.4L198.8,324.2L196.8,324.9L198.0,331.1L194.6,334.7L184.9,340.7L181.8,344.2L167.2,348.8L162.8,353.5L165.2,355.6L161.1,357.7L148.3,379.6L150.0,388.8L152.3,392.2L155.0,393.5L155.6,394.8L145.6,403.6L141.5,414.6L142.8,417.4L141.4,418.4L134.4,418.8L130.0,422.3L123.5,434.5L122.4,435.1L120.8,433.6L118.7,433.4L114.1,435.7L109.1,434.8L105.1,435.8L99.6,434.9L92.1,435.6L87.9,439.9L84.3,440.0L81.0,441.5L78.3,447.3L77.2,447.0L76.9,448.5L74.7,449.5L68.9,446.2L66.3,441.5L65.7,438.1L64.1,437.3L63.7,435.4L66.5,431.7L65.0,431.8L64.0,433.4L62.6,430.9L57.2,426.1L57.5,424.4L55.9,426.0L49.9,426.4L48.6,418.3L49.4,415.5L53.0,409.9L55.3,409.1L56.2,406.3L54.1,406.4L50.8,400.9L51.7,395.7L54.9,391.9L55.6,388.9L53.2,387.3L50.9,380.7L48.1,376.8L53.9,376.4L55.9,374.0L57.0,369.6L55.1,366.6L58.2,363.1L57.9,354.4L56.6,349.8L65.4,340.9L66.4,338.8L65.2,337.2L61.9,336.6L60.9,331.2L53.5,330.4L52.7,332.1L50.0,333.3L42.8,332.3L39.6,333.8L38.6,332.1L39.8,329.2L38.0,327.3L29.9,331.5L29.4,327.9L32.1,324.5L30.4,324.3L31.6,321.8L30.4,320.6L30.4,317.2L27.3,318.1L28.8,314.0L27.2,313.7L24.5,310.5L25.3,306.5L29.6,303.3L34.2,303.3L38.2,301.2L38.1,298.4L45.9,294.7L48.6,295.2L51.9,298.1L54.7,298.9L68.4,298.1L71.6,297.1L90.0,301.7L102.7,299.6L110.5,302.6L112.9,300.9L120.3,303.4L125.1,303.1L127.9,301.8ZM-74.1,602.4L-75.3,607.0L-77.0,609.4L-78.6,609.8L-82.0,603.2L-81.2,602.5L-77.2,602.0L-73.9,598.8L-71.2,598.5L-71.1,599.4L-74.1,602.4ZM-37.7,591.8L-38.7,593.1L-39.7,592.6L-39.2,589.7L-35.2,587.1L-34.8,585.8L-34.2,585.3L-33.7,586.1L-34.4,589.9L-37.7,591.8ZM-44.4,606.6L-46.3,608.9L-48.5,608.0L-44.9,605.7L-41.7,595.9L-40.1,595.1L-39.3,596.2L-39.8,601.8L-40.7,604.9L-44.4,606.6ZM-61.1,607.0L-61.6,613.8L-63.4,615.1L-64.7,614.8L-66.8,612.2L-66.8,610.1L-65.1,606.9L-61.1,607.0ZM-85.9,609.6L-87.2,609.2L-87.9,607.7L-87.0,605.9L-84.8,607.8L-85.9,609.6ZM-95.7,613.8L-97.0,617.1L-99.5,614.8L-97.8,614.6L-96.2,613.0L-95.7,613.8ZM-94.9,600.1L-97.3,594.8L-96.3,593.1L-94.4,593.1L-93.7,594.3L-93.7,597.7L-94.9,600.1Z"],
+[0,"Slovakia","M465.9,188.6L462.6,196.3L460.4,198.6L460.0,202.1L454.6,203.1L450.8,199.0L445.5,199.9L442.7,199.1L437.5,199.5L435.3,204.1L430.0,207.1L424.6,205.7L423.3,207.8L413.9,210.0L413.0,214.2L404.9,214.7L399.6,214.6L393.4,210.2L391.1,209.9L387.1,202.3L388.8,196.5L390.9,193.2L395.7,193.5L399.5,192.2L404.1,188.7L405.1,184.8L411.2,180.2L415.9,180.0L416.3,182.1L418.9,182.0L420.3,179.8L422.9,178.0L425.5,181.9L427.5,182.5L427.3,185.9L427.9,186.2L429.5,185.6L431.5,186.4L432.9,183.7L435.7,182.3L439.2,182.2L443.8,183.7L445.7,181.6L449.4,181.4L456.9,183.1L458.7,185.8L465.9,188.6Z"],
+[0,"Slovenia","M382.3,240.0L379.6,239.3L378.4,240.3L378.3,242.5L376.0,242.6L374.2,244.5L370.1,246.0L369.5,247.2L370.5,249.0L370.3,252.8L365.1,255.4L366.2,257.1L365.2,258.4L365.9,260.7L364.6,261.2L360.6,260.0L358.4,260.4L355.2,256.8L352.5,260.4L347.2,259.8L345.7,261.4L342.0,260.5L341.5,259.7L345.6,257.7L342.7,254.2L341.4,253.3L341.8,250.4L340.1,249.8L342.2,246.5L339.3,245.7L338.7,244.8L343.2,239.6L355.0,242.0L359.7,237.9L367.3,237.4L371.8,235.8L374.5,236.4L374.8,234.0L376.4,232.7L379.1,232.9L382.3,240.0Z"],
+[0,"Serbia","M468.3,285.3L467.2,286.1L466.8,288.5L464.3,289.9L463.6,294.4L466.2,300.9L472.1,306.3L471.6,308.1L468.3,312.3L464.9,313.2L464.5,317.4L465.8,320.4L464.3,323.4L461.8,322.9L452.4,325.0L451.8,323.4L453.0,322.3L455.0,316.6L450.0,315.0L450.2,313.4L445.4,308.2L442.4,306.5L441.8,304.8L439.3,306.0L439.3,309.3L437.3,310.9L437.2,312.9L435.5,313.4L434.4,311.3L425.3,306.5L419.8,301.0L419.4,299.6L420.3,298.3L423.1,298.8L423.7,297.2L420.2,290.7L424.9,289.8L418.6,283.4L418.6,280.3L419.9,277.8L421.6,272.4L420.1,271.7L416.9,272.6L416.7,271.9L418.0,271.5L417.7,267.3L418.7,266.1L422.2,266.5L422.3,265.7L416.9,262.0L417.7,259.7L415.6,258.0L416.1,256.9L414.6,253.3L415.5,251.4L417.7,249.8L420.6,249.9L424.2,246.9L432.9,247.2L440.5,255.3L441.4,255.0L441.4,260.3L444.9,263.6L451.4,267.1L449.5,269.8L452.0,272.0L449.5,272.8L449.6,273.5L453.4,275.8L457.2,276.7L459.7,279.2L465.4,275.9L467.4,277.0L468.7,278.6L466.1,279.2L465.3,281.3L468.3,285.3Z"],
+[2,"Saudi Arabia","M665.5,662.3L663.0,659.3L660.4,658.0L660.4,656.2L666.3,661.7L665.5,662.3ZM843.5,750.0L698.5,750.0L696.0,743.8L696.7,739.6L694.5,732.4L696.0,722.1L695.5,718.1L687.2,695.7L679.7,686.3L674.4,684.2L669.4,673.6L670.6,670.8L669.0,664.2L665.8,657.2L663.6,655.0L662.4,649.2L660.2,647.9L656.5,638.1L641.6,609.3L635.2,607.4L633.9,608.7L638.4,582.9L653.9,586.0L659.6,580.1L663.5,572.7L673.4,570.1L675.7,563.7L680.5,560.0L673.5,549.9L666.3,540.2L694.1,530.1L696.7,527.5L713.7,531.2L737.4,548.4L773.7,586.0L796.9,588.7L799.3,588.1L811.8,590.2L815.1,599.3L825.9,599.2L828.4,607.3L830.9,612.1L830.8,615.5L832.3,617.4L836.9,620.2L836.0,621.2L837.5,623.8L839.2,626.4L841.1,627.0L843.5,630.9L843.5,750.0Z"],
+[1,"San Marino","M326.3,292.0L325.1,291.3L325.7,290.4L326.6,290.2L326.3,292.0Z"],
+[0,"Russia","M843.5,324.0L843.5,62.2L843.5,160.2L843.5,135.4L843.5,147.4L840.5,148.3L838.1,153.0L832.4,157.1L830.9,158.0L828.4,157.8L831.4,169.7L830.3,171.4L825.7,173.4L824.4,172.8L815.6,162.4L814.1,161.7L811.8,162.8L809.9,165.6L809.9,168.8L805.7,172.9L804.3,176.1L803.1,182.7L806.3,187.0L801.7,193.9L800.4,198.5L801.1,201.7L806.7,205.4L807.5,207.4L807.1,211.1L809.9,215.2L812.5,213.9L822.0,215.8L828.1,224.8L833.0,234.5L832.0,235.9L827.5,234.9L826.7,236.0L827.2,237.9L836.8,243.3L837.0,244.2L835.3,244.4L834.7,246.2L829.2,248.3L829.8,252.1L826.5,251.3L821.9,255.3L817.4,256.7L815.6,256.3L814.6,258.3L812.3,256.4L813.0,260.2L811.6,261.6L811.3,264.1L807.0,273.7L805.9,272.5L801.9,278.8L802.4,281.6L806.1,283.1L810.1,287.9L812.2,298.9L813.6,293.3L814.8,292.3L812.9,299.8L812.3,309.3L814.6,311.9L815.9,316.4L820.8,322.9L825.0,330.9L827.7,333.1L825.1,338.0L820.5,340.8L817.8,345.7L814.0,345.6L809.4,343.7L808.7,340.9L802.3,333.8L799.9,334.0L799.4,332.6L791.3,329.3L786.9,325.9L788.1,320.5L787.1,319.7L782.8,319.4L780.2,316.5L776.2,314.9L774.8,317.7L773.1,315.3L771.1,315.0L763.5,318.7L761.7,318.6L760.5,317.6L761.1,315.1L751.5,310.2L750.1,308.2L746.9,306.6L744.2,306.9L742.1,305.5L737.0,306.2L730.5,305.6L727.4,303.3L723.6,302.5L717.6,299.3L715.8,299.8L710.6,298.6L708.2,301.6L690.7,284.2L683.3,281.6L678.7,276.0L676.7,276.8L673.8,276.1L669.7,270.6L662.0,267.5L661.6,266.3L666.1,264.2L663.0,262.6L664.0,261.8L665.0,261.5L669.9,264.6L675.9,262.4L676.2,260.2L675.4,260.0L675.4,258.7L678.6,254.0L679.8,250.0L681.0,249.0L681.9,251.3L683.3,248.1L687.6,248.2L681.9,242.1L679.6,241.9L677.5,237.3L680.3,237.6L684.0,236.0L687.7,236.7L686.9,233.7L698.4,229.1L697.4,224.6L695.0,224.6L693.7,226.5L690.1,227.1L688.4,227.0L691.4,224.8L688.8,225.2L683.7,228.2L684.7,224.5L683.6,223.6L684.8,218.8L689.7,216.7L692.2,213.3L704.9,213.1L705.5,212.2L708.0,204.6L706.4,203.9L707.0,202.8L706.3,199.1L703.6,198.2L705.7,193.8L708.6,193.6L705.1,191.7L704.2,189.8L707.0,188.7L710.1,185.0L709.7,178.5L705.5,178.6L701.1,175.4L698.9,175.2L697.1,172.9L693.5,173.5L689.8,171.0L687.0,170.7L684.4,168.9L683.2,169.5L682.8,171.2L681.4,171.6L676.7,167.8L672.8,161.8L663.5,164.1L661.6,165.8L659.9,164.4L657.2,164.4L654.6,161.8L651.5,161.3L648.5,163.1L647.3,162.6L644.8,159.2L645.2,155.4L643.4,149.1L641.3,148.8L640.0,145.9L635.8,146.6L628.2,144.9L629.1,143.8L626.9,136.4L630.5,135.7L630.7,134.4L626.8,130.4L624.1,125.0L621.5,123.1L613.3,123.2L608.6,124.9L603.4,123.9L601.3,127.7L599.1,129.0L594.1,128.0L591.5,123.8L592.1,119.1L590.8,117.3L591.3,114.8L587.1,109.7L589.3,106.1L592.8,106.0L595.3,107.9L599.4,108.2L603.9,104.6L607.2,103.3L606.9,101.0L603.9,99.0L603.6,96.1L600.2,94.4L594.0,93.8L595.0,89.4L589.1,86.1L586.1,81.0L584.5,80.2L585.6,77.5L580.7,74.3L581.1,71.7L583.2,69.0L580.9,64.4L582.1,62.0L581.9,58.1L579.6,57.6L575.9,54.3L572.9,53.1L568.7,53.1L562.4,56.3L560.6,54.3L560.9,51.2L556.9,49.6L552.9,51.1L549.7,48.1L545.8,48.9L543.9,47.1L544.6,44.8L543.3,39.1L541.9,38.0L539.7,32.9L536.8,33.1L539.5,24.1L535.4,21.4L535.0,19.9L532.8,19.4L535.5,14.0L538.7,12.9L534.9,5.6L535.3,1.3L534.0,-5.7L538.5,-11.1L540.4,-15.6L543.9,-17.5L542.0,-19.7L542.6,-25.6L546.5,-23.9L549.0,-27.0L552.2,-26.1L555.0,-26.6L557.8,-30.0L571.3,-27.5L572.0,-29.1L565.7,-33.9L556.7,-33.8L550.8,-37.5L548.7,-40.8L550.5,-39.8L550.9,-42.2L549.0,-43.5L544.3,-41.4L539.0,-40.7L547.5,-47.9L559.2,-55.8L586.1,-79.6L591.0,-88.4L586.0,-94.2L575.4,-100.1L569.5,-104.7L572.5,-106.1L576.9,-111.5L576.4,-114.7L571.1,-117.3L569.4,-120.5L571.3,-122.9L571.1,-124.7L566.6,-126.1L564.1,-129.4L564.4,-130.8L567.2,-132.9L567.0,-134.1L564.2,-135.0L565.7,-136.7L565.8,-139.5L567.1,-141.4L565.7,-142.5L570.9,-143.6L570.8,-145.7L568.3,-151.8L556.6,-167.8L559.1,-171.9L568.8,-180.9L569.4,-183.4L560.5,-191.2L551.4,-193.8L548.4,-199.8L552.6,-206.8L547.6,-208.1L557.4,-211.0L561.1,-216.0L569.5,-217.8L571.9,-220.0L571.8,-222.6L578.2,-220.7L581.6,-220.8L582.4,-222.1L581.7,-225.7L591.1,-224.0L594.5,-226.3L597.4,-226.2L597.2,-229.1L611.4,-224.4L611.2,-222.5L610.1,-222.0L599.8,-223.5L598.7,-222.6L602.0,-221.1L602.6,-219.6L611.3,-219.4L611.0,-217.4L617.6,-218.6L615.8,-213.1L613.2,-211.4L617.3,-212.6L620.8,-216.2L628.4,-216.2L639.2,-214.4L643.1,-215.5L651.0,-213.9L677.0,-203.9L686.7,-197.1L692.3,-196.5L702.6,-191.4L706.1,-191.2L705.0,-193.3L705.9,-193.0L713.8,-186.6L722.0,-184.3L724.3,-175.3L727.4,-174.2L726.3,-168.3L725.1,-166.5L715.8,-158.9L710.0,-156.0L698.7,-152.6L689.9,-151.4L679.4,-151.9L666.7,-155.5L646.2,-157.9L636.7,-162.2L631.9,-161.0L630.7,-162.3L631.5,-163.0L623.7,-164.1L619.5,-165.7L618.0,-165.3L613.4,-166.9L609.2,-170.4L610.3,-171.7L595.9,-173.2L604.3,-170.1L603.8,-168.3L609.4,-164.4L613.8,-163.6L614.3,-160.6L620.4,-158.9L616.3,-156.6L626.8,-154.5L630.8,-152.6L634.8,-149.0L636.1,-147.3L636.0,-145.4L633.8,-140.2L630.9,-137.9L636.4,-129.7L636.8,-126.0L638.4,-125.1L637.1,-124.1L637.3,-121.2L639.6,-118.8L645.1,-116.9L648.1,-117.6L655.0,-113.8L658.1,-110.1L673.0,-106.3L680.3,-109.0L681.8,-110.5L681.6,-111.8L680.1,-116.4L677.2,-118.0L672.9,-117.5L669.4,-118.2L661.0,-125.8L660.4,-128.8L663.9,-129.8L665.3,-133.4L668.8,-133.9L674.2,-132.2L680.9,-127.6L686.5,-127.2L688.3,-125.8L695.4,-124.3L702.5,-121.4L705.2,-121.5L706.4,-123.8L709.4,-125.4L714.7,-125.6L712.5,-130.0L705.7,-137.0L705.1,-139.0L706.0,-141.9L713.1,-145.0L718.2,-149.3L729.0,-152.5L739.3,-160.4L744.7,-158.4L753.5,-158.3L759.3,-155.0L757.7,-152.5L761.9,-152.8L765.6,-150.2L765.5,-154.7L770.9,-163.4L770.1,-168.7L768.2,-172.0L762.1,-173.8L761.1,-175.1L767.2,-189.9L766.9,-195.1L766.5,-196.5L754.8,-203.5L756.8,-203.6L764.8,-201.0L779.1,-201.6L790.4,-199.6L801.4,-189.4L801.5,-187.0L785.4,-185.1L777.2,-179.5L776.6,-178.3L777.2,-177.0L785.9,-173.7L790.3,-167.8L798.8,-166.0L814.9,-169.5L816.5,-175.5L818.4,-179.1L818.0,-181.7L828.8,-183.9L831.3,-183.6L831.9,-184.6L829.4,-187.5L835.8,-187.4L843.5,-191.3L843.5,-210.1L843.5,-199.4L843.5,-260.0L843.5,-154.9L843.5,-260.0L843.5,-200.8L843.5,-232.1L843.5,-210.2L-260.0,-209.7L-260.0,-115.6L-260.0,-158.0L-260.0,-131.4L843.5,-130.7L843.5,-122.1L843.5,-131.6L843.5,324.0ZM650.4,-133.6L650.8,-130.0L649.9,-129.6L647.7,-131.2L646.5,-133.0L650.4,-133.6ZM746.2,-164.0L743.0,-164.7L742.8,-165.7L745.1,-165.7L746.2,-164.0ZM843.5,-213.7L843.5,-209.5L842.3,-207.2L836.1,-205.6L829.0,-204.6L825.8,-206.1L824.1,-208.9L824.2,-215.4L825.5,-216.9L831.4,-219.9L836.7,-220.2L843.5,-216.2L843.5,-213.7ZM444.0,64.4L438.9,70.4L443.0,71.8L447.2,71.3L447.8,64.7L450.0,64.5L459.5,68.7L466.3,68.8L467.2,70.6L470.0,72.6L468.0,78.7L468.7,83.0L425.2,80.8L428.7,77.3L430.3,71.6L437.9,70.1L443.2,64.3L444.0,64.4ZM619.5,248.1L620.4,245.6L622.5,245.8L625.6,247.9L630.1,248.8L631.5,250.7L634.8,250.5L636.2,252.2L636.3,254.2L639.1,255.3L645.5,263.7L650.7,262.0L653.2,262.6L655.4,260.9L661.0,262.1L658.5,268.7L651.2,269.9L649.7,268.6L645.7,268.0L640.3,273.9L635.2,273.9L631.7,275.6L626.3,281.5L623.9,282.3L620.4,281.3L617.5,278.9L619.8,271.8L619.0,268.1L616.7,266.3L613.9,266.1L610.1,263.0L605.9,263.4L604.4,261.9L613.3,255.0L615.2,254.7L620.5,251.1L619.5,248.1Z"],
+[3,"Romania","M544.8,261.0L546.2,263.1L552.4,265.3L552.7,263.8L554.3,264.2L561.3,261.6L563.6,262.6L565.5,264.8L563.5,273.1L556.4,274.8L557.0,270.5L555.5,270.1L554.2,271.6L554.7,273.8L553.0,278.7L554.2,278.5L550.8,284.1L551.0,290.3L550.0,295.1L544.9,294.6L542.5,293.5L540.2,290.3L538.2,290.9L533.9,289.6L529.2,286.6L517.1,289.9L511.5,294.7L507.1,296.6L475.5,292.5L471.3,293.3L470.6,291.0L472.8,288.4L468.3,285.3L465.3,281.3L466.1,279.2L468.2,278.9L468.5,277.9L465.4,275.9L459.7,279.2L457.2,276.7L453.4,275.8L449.6,273.5L449.5,272.8L452.0,272.0L449.5,269.8L451.4,267.1L443.8,262.7L441.4,260.3L441.3,258.1L441.4,255.0L440.5,255.3L434.0,247.8L437.7,246.7L439.2,247.3L441.2,245.1L445.1,245.1L446.7,243.9L448.2,241.7L449.0,237.9L451.5,235.9L453.8,229.1L458.4,222.1L458.4,219.9L462.5,215.4L466.9,214.7L474.3,208.2L478.1,210.2L481.7,210.2L488.7,211.9L494.3,211.4L498.7,215.6L499.9,215.5L506.6,211.8L516.3,210.2L518.3,205.9L524.0,204.7L527.7,206.9L536.5,223.2L542.8,230.4L545.2,237.2L543.2,250.5L544.1,257.1L542.9,258.0L544.8,261.0Z"],
+[1,"Portugal","M-86.0,512.6L-79.1,514.9L-81.1,517.0L-85.7,515.5L-86.7,513.8L-86.0,512.6ZM30.9,331.2L33.5,328.9L38.0,327.3L39.8,329.2L38.6,332.1L39.6,333.8L42.8,332.3L50.0,333.3L52.7,332.1L53.5,330.4L60.9,331.2L61.9,336.6L65.2,337.2L66.4,338.8L65.4,340.9L56.6,349.8L57.9,354.4L58.2,363.1L55.1,366.6L57.0,369.6L55.9,374.0L53.9,376.4L48.1,376.8L50.9,380.7L53.2,387.3L55.6,388.9L54.9,391.9L51.7,395.7L50.8,400.9L54.1,406.4L56.2,406.3L55.3,409.1L53.0,409.9L49.4,415.5L48.6,418.3L49.9,426.4L44.0,429.9L33.4,427.6L27.8,429.3L30.4,421.4L30.7,415.3L29.5,410.8L30.4,404.0L29.5,401.1L32.4,401.5L30.6,399.7L24.8,401.0L24.3,396.9L27.5,395.1L28.7,390.0L30.7,388.4L28.4,389.7L25.9,395.1L22.8,396.0L21.2,395.4L21.1,394.0L22.6,383.2L25.7,379.1L30.1,367.7L29.6,364.8L32.2,354.9L32.5,348.3L30.4,336.9L31.2,336.0L29.9,335.9L29.4,334.7L30.9,331.2ZM-194.9,430.8L-196.7,431.1L-197.3,430.1L-195.7,429.5L-194.9,430.8ZM-223.3,397.1L-226.5,396.8L-227.2,394.2L-224.1,394.2L-222.9,395.2L-223.3,397.1ZM-233.1,398.9L-238.8,396.9L-240.5,395.1L-233.1,398.9ZM-245.1,399.5L-246.5,399.5L-247.9,398.0L-245.3,397.7L-245.1,399.5ZM-238.2,400.9L-237.1,401.7L-239.4,402.3L-242.5,401.8L-243.6,400.8L-243.3,398.9L-238.2,400.9ZM-203.5,413.2L-197.0,413.2L-198.0,415.3L-200.6,415.7L-204.7,414.8L-206.3,412.1L-205.4,411.8L-203.5,413.2Z"],
+[2,"Poland","M480.8,139.6L481.6,143.8L487.6,152.6L486.0,154.3L487.5,159.4L485.9,161.8L482.3,162.4L478.1,166.5L467.5,179.2L468.7,184.1L468.3,186.6L470.3,188.4L469.7,189.6L458.7,185.8L456.9,183.1L453.4,181.8L445.7,181.6L444.6,183.2L442.7,183.7L439.2,182.2L435.7,182.3L432.9,183.7L431.5,186.4L427.3,185.9L427.5,182.5L425.5,181.9L422.9,178.0L420.3,179.8L418.9,182.0L416.3,182.1L415.9,180.0L414.5,179.8L414.1,177.7L411.2,174.8L410.7,172.4L407.1,171.7L403.3,169.3L401.2,170.6L397.7,167.7L397.2,166.9L399.2,165.4L398.8,163.9L394.8,164.9L391.1,162.4L387.3,161.5L388.9,165.3L384.0,168.0L378.0,161.5L380.4,159.7L380.9,158.5L380.1,157.6L379.0,156.9L375.2,157.8L371.4,155.2L366.2,153.8L364.8,150.8L361.1,149.7L361.0,152.3L358.6,152.8L361.5,144.9L359.9,140.7L357.4,139.5L357.6,137.4L355.7,133.4L357.8,128.4L355.0,122.8L355.9,119.4L349.1,112.4L352.5,107.9L353.1,105.7L350.9,95.4L355.4,97.2L355.1,93.5L350.3,92.6L350.1,91.6L377.7,84.2L382.9,78.9L387.4,78.1L392.6,75.4L400.7,73.7L407.4,73.2L413.4,76.3L414.0,77.3L409.0,75.1L411.1,79.7L412.2,81.4L416.5,83.0L422.4,82.3L425.2,80.8L460.8,82.8L468.7,83.0L469.9,82.1L477.5,86.0L479.1,88.4L480.7,98.0L485.0,111.9L484.9,115.9L478.1,119.7L474.8,124.3L481.5,129.2L481.1,133.8L480.0,135.8L480.8,139.6Z"],
+[1,"Norway","M439.3,-210.7L432.3,-210.4L435.5,-207.0L434.0,-203.5L430.2,-200.8L434.0,-199.5L430.3,-197.1L407.1,-201.1L405.2,-200.6L405.4,-194.0L401.7,-189.3L393.5,-192.1L386.0,-187.9L383.3,-182.6L381.5,-181.0L377.8,-180.1L376.9,-178.5L381.2,-173.1L380.7,-171.1L367.1,-159.8L368.0,-156.1L361.8,-153.3L354.9,-152.6L356.2,-145.9L354.0,-136.0L342.5,-121.6L348.4,-119.3L349.4,-115.2L348.2,-111.9L346.8,-110.3L336.3,-111.5L330.6,-110.0L322.0,-101.9L322.5,-99.8L319.6,-95.8L322.6,-90.0L321.1,-88.4L321.2,-81.8L323.8,-75.7L321.7,-64.4L327.8,-60.8L331.8,-57.1L329.4,-51.2L323.7,-50.0L327.7,-39.0L326.3,-32.1L321.9,-28.3L318.6,-27.3L317.3,-23.9L315.1,-21.8L316.8,-15.8L314.6,-8.5L312.2,-8.2L310.8,-12.1L303.3,-13.7L300.7,-17.8L300.0,-25.3L299.2,-23.9L299.6,-21.7L297.3,-20.4L297.7,-15.6L294.2,-10.2L292.9,-10.6L289.6,-9.2L286.7,-12.4L285.6,-12.3L287.5,-10.2L287.0,-9.4L282.2,-7.1L283.3,-6.1L282.3,-4.9L266.3,7.1L256.5,9.6L250.1,9.5L248.7,8.6L248.4,7.0L247.3,6.9L246.3,8.6L244.4,8.0L243.9,7.5L245.8,5.5L245.3,4.7L241.6,4.6L236.9,2.5L232.1,-0.5L229.5,-4.5L230.8,-10.3L237.6,-7.4L241.2,-10.0L237.6,-9.0L234.6,-12.0L235.7,-13.7L235.5,-16.0L241.8,-21.2L230.1,-15.8L227.3,-13.3L224.7,-13.2L224.1,-14.5L226.5,-22.9L228.9,-24.3L233.0,-23.2L234.3,-24.7L239.2,-26.4L233.9,-25.9L232.4,-27.3L237.2,-31.7L238.1,-34.7L243.4,-38.2L244.1,-37.2L243.5,-33.1L246.2,-38.4L250.0,-40.2L241.0,-38.4L238.3,-36.9L234.9,-33.0L234.5,-31.4L232.0,-30.2L229.2,-26.5L224.3,-22.8L223.9,-26.7L225.3,-29.6L225.2,-31.7L229.2,-31.4L231.9,-32.5L226.3,-34.1L224.2,-38.9L231.3,-43.8L225.7,-41.4L223.9,-42.7L223.0,-44.1L222.4,-50.8L236.0,-52.3L242.0,-51.7L247.0,-52.9L249.7,-51.1L250.6,-49.1L250.6,-51.8L258.5,-54.2L255.7,-54.5L254.9,-56.0L256.2,-58.7L254.7,-57.4L253.9,-53.6L252.5,-53.3L245.3,-54.1L244.5,-55.8L243.0,-53.1L241.5,-52.7L237.3,-53.3L226.8,-52.2L223.8,-53.8L222.6,-55.0L222.3,-58.7L227.0,-59.7L221.3,-64.2L221.3,-67.6L228.8,-67.9L236.4,-65.7L242.7,-66.2L246.3,-67.4L238.0,-67.1L226.0,-68.7L223.6,-70.5L224.3,-73.2L225.6,-73.8L227.3,-73.0L229.7,-76.2L234.9,-78.3L237.3,-77.0L244.2,-78.1L245.8,-79.3L238.1,-78.2L237.8,-78.9L241.1,-82.2L249.5,-82.5L256.9,-80.9L259.7,-81.7L257.4,-82.2L257.5,-83.4L265.3,-84.6L264.6,-85.4L255.7,-84.2L253.4,-85.0L246.4,-84.4L249.2,-88.6L258.0,-92.0L265.4,-91.8L266.9,-89.9L272.6,-86.9L266.2,-93.2L267.7,-95.7L272.8,-96.8L272.2,-98.5L269.3,-98.9L269.0,-100.0L272.0,-102.0L275.7,-102.9L279.7,-101.9L278.9,-100.0L280.0,-99.2L282.3,-101.4L287.5,-102.5L292.0,-97.8L294.4,-99.1L302.3,-99.2L301.1,-101.1L301.8,-102.5L310.8,-106.1L309.9,-107.5L308.1,-108.0L312.0,-110.1L309.9,-111.0L306.7,-109.8L304.4,-108.4L306.3,-106.9L304.7,-105.4L292.5,-100.2L290.7,-100.4L288.5,-104.0L286.1,-103.6L286.4,-105.9L289.9,-108.4L291.9,-111.7L295.0,-113.6L299.6,-118.4L308.8,-123.6L313.0,-124.9L314.5,-126.3L313.5,-126.4L309.7,-125.1L310.5,-128.1L312.5,-129.5L321.8,-133.6L323.8,-131.7L326.6,-132.0L332.3,-136.8L325.4,-133.7L321.4,-135.6L321.3,-137.3L323.4,-141.4L328.3,-146.1L329.1,-148.1L333.9,-149.1L330.5,-152.0L342.8,-153.6L347.8,-155.9L335.1,-154.6L334.4,-158.6L334.9,-160.8L336.1,-160.7L336.4,-162.8L342.1,-165.9L346.8,-165.9L343.2,-167.0L342.5,-168.2L345.7,-169.3L348.9,-172.4L352.1,-173.2L367.0,-174.1L367.3,-174.9L365.4,-175.1L353.5,-175.4L357.8,-180.0L360.7,-181.5L366.9,-179.5L369.5,-177.0L369.2,-178.9L370.8,-180.4L368.0,-180.3L364.7,-182.0L364.3,-183.1L366.0,-184.7L365.5,-185.3L359.2,-183.3L358.2,-183.5L358.4,-186.2L363.1,-189.4L366.8,-188.4L369.9,-189.0L369.6,-189.8L366.2,-190.1L365.6,-191.4L375.2,-194.6L376.8,-190.6L379.5,-187.6L378.7,-190.0L380.6,-191.8L378.7,-192.9L378.0,-196.4L380.5,-197.8L383.7,-198.1L388.3,-197.1L396.7,-198.5L394.9,-199.6L383.2,-199.3L382.3,-200.7L383.2,-201.8L387.4,-203.7L390.8,-203.9L394.4,-206.0L396.6,-210.0L398.8,-212.0L404.3,-213.1L404.0,-216.5L406.5,-219.4L411.9,-216.5L415.6,-216.7L411.6,-218.7L411.4,-219.8L416.7,-221.2L417.3,-223.2L419.5,-225.0L426.8,-225.6L425.7,-218.5L430.1,-226.5L435.2,-228.9L436.1,-227.4L435.4,-222.3L431.4,-216.7L437.4,-220.8L440.9,-220.4L438.1,-223.8L438.3,-227.0L439.3,-228.3L446.8,-227.8L448.1,-230.1L450.6,-230.3L457.5,-226.3L458.1,-226.7L455.7,-231.3L450.1,-233.5L449.5,-234.7L455.4,-234.6L461.5,-236.2L462.9,-235.3L464.3,-236.8L468.0,-237.5L471.6,-236.1L473.0,-232.0L477.3,-229.7L477.9,-230.4L476.4,-232.1L477.7,-235.0L481.6,-238.0L486.8,-239.7L492.1,-244.1L490.0,-245.4L489.9,-246.5L496.9,-250.2L503.8,-246.9L506.2,-248.2L510.1,-247.4L511.0,-246.3L504.0,-241.0L502.2,-236.5L500.1,-234.4L500.8,-232.2L506.0,-234.7L506.7,-236.8L521.1,-248.3L523.2,-248.8L524.3,-247.1L521.8,-243.4L523.0,-242.7L522.2,-238.2L527.8,-240.2L530.5,-244.9L532.2,-246.1L535.5,-246.1L531.2,-249.0L536.2,-251.8L543.8,-250.9L547.3,-249.5L546.4,-246.5L540.4,-243.6L544.8,-244.1L545.6,-243.4L544.7,-241.5L544.5,-235.0L550.3,-245.2L553.4,-247.3L557.1,-247.2L566.0,-242.9L570.5,-244.1L572.9,-242.5L572.6,-240.9L577.9,-240.5L582.5,-238.0L582.7,-235.5L573.3,-232.5L568.6,-231.9L552.7,-232.9L553.0,-231.8L564.1,-229.5L564.6,-225.6L566.7,-224.5L570.8,-224.3L572.9,-227.3L574.5,-226.7L575.6,-224.4L576.3,-225.9L581.7,-225.7L582.4,-222.1L581.6,-220.8L578.2,-220.7L571.8,-222.6L572.2,-220.9L570.8,-218.6L561.1,-216.0L558.1,-211.4L555.2,-210.4L553.4,-212.4L553.6,-213.5L560.4,-219.5L557.7,-223.4L547.6,-226.5L540.3,-231.2L538.3,-231.3L529.7,-228.1L521.4,-228.3L515.1,-223.8L510.8,-215.7L510.6,-209.8L508.2,-207.7L503.6,-206.4L501.4,-202.8L499.4,-201.9L486.2,-206.0L484.3,-206.1L482.2,-204.3L476.9,-203.0L464.2,-204.4L462.6,-207.1L452.8,-215.5L448.3,-215.5L445.5,-214.3L446.3,-211.6L445.5,-210.8L440.1,-211.4L439.3,-210.7ZM221.7,-51.7L219.5,-51.6L220.4,-53.9L221.9,-53.0L221.7,-51.7ZM223.5,-36.2L223.5,-33.8L222.3,-34.0L221.6,-36.8L221.3,-38.2L222.2,-39.0L223.5,-36.2ZM569.0,-225.9L566.4,-225.3L567.3,-228.1L570.4,-226.8L569.0,-225.9ZM319.1,-142.5L316.5,-142.1L316.8,-143.7L319.2,-144.0L319.1,-142.5ZM270.5,-103.3L267.9,-103.8L274.1,-106.0L275.2,-105.4L274.9,-104.1L270.5,-103.3ZM265.4,-96.7L261.4,-97.7L263.1,-99.0L265.0,-99.4L265.9,-98.6L265.4,-96.7ZM478.5,-246.3L473.3,-241.9L470.0,-240.8L467.6,-241.2L464.5,-240.2L460.8,-241.2L458.4,-243.2L471.9,-244.2L475.2,-246.3L478.5,-246.3ZM508.3,-252.8L516.1,-250.8L515.9,-249.9L511.2,-249.3L508.3,-249.2L504.5,-250.7L508.3,-252.8ZM480.9,-241.0L481.3,-239.3L477.2,-236.3L473.8,-235.9L473.6,-237.6L471.3,-237.7L472.7,-239.8L475.8,-240.1L480.0,-242.4L480.9,-241.0ZM486.5,-241.3L483.9,-240.6L481.7,-241.9L482.0,-244.4L483.2,-245.0L487.4,-243.0L486.5,-241.3ZM345.6,-195.3L349.0,-194.9L347.7,-193.7L339.1,-191.2L338.9,-190.4L336.6,-189.9L336.2,-191.7L337.6,-193.2L339.4,-193.3L340.9,-195.0L345.6,-195.3ZM333.1,-187.5L331.0,-186.4L332.9,-190.3L334.4,-191.4L335.2,-191.0L334.8,-189.1L333.1,-187.5ZM364.1,-208.9L366.7,-205.7L366.1,-203.4L364.3,-202.3L359.7,-202.2L357.7,-203.5L354.6,-202.7L352.5,-204.2L354.2,-205.4L355.0,-206.4L358.5,-205.8L359.5,-208.3L361.8,-207.9L361.8,-210.0L363.0,-210.1L364.1,-208.9ZM427.4,-234.3L431.8,-232.6L429.2,-231.4L427.6,-231.6L425.3,-234.4L425.1,-235.3L426.3,-235.5L427.4,-234.3ZM441.5,-231.8L439.6,-231.1L436.3,-232.4L437.5,-234.1L439.8,-234.6L442.1,-234.1L441.5,-231.8ZM420.3,-231.3L421.6,-230.2L423.7,-231.0L425.2,-230.4L425.0,-229.4L421.4,-226.4L416.9,-225.2L413.8,-221.6L404.7,-221.1L403.8,-222.0L406.1,-222.7L406.1,-223.5L408.5,-225.6L411.6,-226.2L412.3,-225.6L412.4,-227.8L415.2,-230.2L417.5,-230.8L418.6,-234.9L419.7,-235.0L420.3,-231.3ZM326.6,-148.1L325.5,-148.0L326.2,-149.5L328.5,-150.2L330.4,-149.8L326.6,-148.1ZM325.4,-150.9L324.1,-150.7L326.0,-153.7L328.2,-153.5L328.2,-152.5L325.4,-150.9ZM308.8,-127.3L303.3,-126.9L302.0,-127.4L303.0,-128.5L307.5,-129.5L309.0,-128.2L308.8,-127.3ZM396.0,-221.9L397.7,-220.8L399.9,-221.2L403.0,-220.1L404.0,-217.9L402.1,-216.6L402.2,-214.0L396.9,-213.2L395.8,-213.9L390.2,-210.3L388.5,-211.4L386.4,-211.4L388.6,-212.8L389.0,-217.3L390.2,-218.0L394.0,-217.6L394.2,-218.8L392.2,-219.5L395.3,-220.6L396.0,-221.9ZM371.8,-201.2L375.9,-203.6L377.2,-206.8L379.7,-207.5L381.8,-206.1L382.7,-204.3L382.3,-202.7L377.8,-200.8L374.8,-198.1L371.8,-198.2L367.3,-196.2L365.1,-197.5L361.8,-195.7L360.2,-196.1L356.1,-194.0L352.2,-193.6L350.9,-193.8L350.9,-195.1L355.5,-198.0L362.6,-198.8L367.0,-202.3L369.1,-207.5L367.4,-208.4L367.9,-210.9L373.6,-215.6L376.9,-215.5L375.0,-212.3L372.5,-210.5L373.8,-208.2L374.1,-204.6L371.8,-201.2ZM28.4,-246.8L26.4,-247.1L34.5,-250.6L36.9,-252.8L41.7,-253.6L41.7,-250.8L32.9,-248.8L28.4,-246.8Z"],
+[2,"Niger","M341.9,750.0L167.0,750.0L256.8,750.0L261.5,748.5L319.1,699.6L340.1,706.4L350.3,717.6L360.9,710.1L363.6,731.5L363.8,739.5L369.7,750.0L368.7,750.0L374.6,750.0L341.9,750.0Z"],
+[1,"Netherlands","M236.1,155.0L232.7,154.8L231.2,153.1L232.7,151.0L233.4,146.9L228.9,144.3L225.3,144.4L222.7,140.6L220.2,141.9L218.9,140.2L217.2,141.6L215.4,140.5L213.7,141.4L213.6,142.9L208.5,141.1L205.9,141.8L202.7,140.9L200.8,139.2L204.8,138.1L210.4,140.9L212.2,140.6L208.5,138.1L210.9,137.8L207.7,133.8L209.6,130.1L215.1,123.8L219.1,111.2L220.7,111.8L223.1,110.8L227.3,108.1L229.7,104.6L237.0,101.9L247.5,101.2L249.6,103.5L252.8,104.4L252.7,110.0L250.5,117.0L246.0,118.0L246.6,120.7L249.6,121.1L250.6,122.4L249.8,125.9L246.2,128.4L247.3,130.6L243.4,132.9L241.1,133.5L238.5,132.4L235.5,133.9L238.9,141.0L237.2,145.5L238.0,147.1L234.2,149.4L236.9,151.9L236.1,155.0ZM211.5,142.3L210.8,143.9L207.0,145.8L202.6,144.3L201.1,145.2L199.4,142.4L200.4,142.1L206.8,142.9L211.5,142.3ZM226.8,102.3L224.9,102.2L228.1,101.4L230.4,101.2L226.8,102.3ZM220.7,108.6L219.3,110.0L218.3,109.3L220.7,106.3L220.7,108.6ZM207.7,135.2L209.4,137.0L207.7,137.4L205.9,136.1L204.7,136.4L204.2,135.4L207.7,135.2Z"],
+[2,"Morocco","M122.0,467.9L123.2,470.6L127.9,475.0L127.1,477.8L128.7,480.7L127.9,482.6L129.1,486.5L129.0,494.4L130.1,498.7L129.5,503.6L132.7,514.3L138.0,520.6L135.6,523.3L135.8,527.8L118.8,527.4L113.0,528.5L110.9,533.3L105.0,535.9L99.7,536.8L99.6,546.0L102.5,548.7L101.9,550.7L97.4,551.7L92.8,556.0L83.8,560.7L80.9,566.7L77.1,570.9L69.4,573.4L62.8,573.6L62.2,576.8L60.6,578.6L53.4,577.7L48.8,582.1L46.1,583.0L32.5,595.6L32.2,616.9L30.3,616.9L30.7,627.6L22.1,628.2L16.4,633.0L13.5,631.8L10.4,632.8L6.3,630.2L3.4,629.6L-5.5,632.3L-4.4,635.1L-4.7,637.3L-8.9,644.1L-10.0,647.9L-14.3,649.4L-15.0,651.6L-19.9,673.4L-28.7,682.0L-32.1,690.4L-38.5,694.2L-40.2,696.2L-42.3,703.2L-44.8,723.8L-50.5,732.8L-50.2,735.0L-52.1,740.0L-55.2,741.2L-70.0,740.0L-83.4,741.6L-82.4,732.0L-80.5,726.8L-79.0,724.5L-76.6,723.3L-74.5,718.1L-73.7,713.3L-71.8,709.4L-72.4,708.0L-66.5,694.1L-66.7,693.1L-69.2,696.6L-68.1,693.1L-63.7,688.6L-58.2,680.4L-56.1,679.0L-54.3,675.6L-52.7,661.9L-49.0,651.5L-48.2,646.8L-44.0,641.7L-41.0,640.2L-35.8,635.3L-30.3,617.0L-27.1,611.7L-13.7,607.4L-7.7,603.8L-1.1,595.7L7.2,588.7L11.1,582.4L18.5,567.8L18.7,561.0L15.6,555.7L16.6,541.5L18.4,535.8L23.0,528.3L24.4,518.5L34.6,505.0L57.0,490.6L64.6,474.5L70.5,454.3L74.7,453.4L77.8,451.4L79.5,451.9L78.7,455.1L79.8,457.7L85.6,464.4L88.5,465.9L92.7,466.8L101.5,464.4L105.7,465.8L108.3,465.2L111.5,461.9L113.4,467.4L122.0,467.9Z"],
+[1,"W. Sahara","M32.2,616.9L32.2,650.1L-14.1,650.1L-14.2,700.6L-19.1,703.6L-22.5,704.6L-28.2,710.0L-29.9,713.6L-28.0,743.3L-82.9,743.4L-83.9,749.8L-84.7,750.0L-83.4,741.6L-70.0,740.0L-53.4,741.0L-51.0,738.0L-49.8,731.8L-44.8,723.8L-42.3,703.2L-40.2,696.2L-38.5,694.2L-32.1,690.4L-28.7,682.0L-19.9,673.4L-14.8,650.2L-10.0,647.9L-8.9,644.1L-4.7,637.3L-4.4,635.1L-5.5,632.3L3.4,629.6L6.3,630.2L10.4,632.8L13.5,631.8L16.4,633.0L22.1,628.2L30.7,627.6L30.3,616.9L32.2,616.9Z"],
+[1,"Montenegro","M419.5,299.3L419.8,301.0L425.3,306.5L429.9,308.4L434.4,311.3L435.5,313.0L433.3,314.9L431.4,314.8L431.6,319.1L427.7,320.5L426.9,317.3L425.9,317.4L420.7,326.5L421.8,328.6L421.6,331.6L421.5,332.6L419.4,331.0L415.3,325.0L411.7,322.4L411.9,321.2L410.1,321.3L409.0,319.6L410.5,317.2L409.4,314.5L409.3,310.0L411.6,309.5L412.3,305.4L414.7,303.1L417.2,304.1L416.1,299.5L419.5,299.3Z"],
+[0,"Moldova","M522.7,204.8L525.8,202.3L531.1,202.6L535.6,200.4L539.3,201.7L543.1,204.9L545.9,205.2L546.6,207.1L547.7,207.1L548.3,208.2L549.2,207.0L552.6,207.6L554.7,211.0L557.5,210.7L558.7,214.5L557.6,220.2L563.2,224.6L562.9,228.2L563.7,230.7L567.9,233.4L568.8,235.5L568.6,239.2L571.4,241.5L567.4,243.0L565.5,241.0L563.4,241.9L560.0,240.7L558.6,242.4L558.5,239.9L557.8,239.5L555.1,240.8L554.9,244.2L555.8,246.5L555.0,249.0L552.1,251.3L552.0,253.0L548.7,256.7L548.8,259.7L544.8,261.0L542.9,258.0L544.1,257.1L543.2,250.5L545.2,237.2L542.8,230.4L536.5,223.2L527.7,206.9L525.0,204.9L522.7,204.8Z"],
+[2,"Mauritania","M-17.8,750.0L-79.6,750.0L-82.4,747.7L-84.2,750.0L-82.9,743.4L-28.0,743.3L-29.9,713.6L-28.2,710.0L-22.5,704.6L-19.1,703.6L-14.2,700.6L-14.1,677.0L-14.1,650.1L32.2,650.1L32.2,624.3L85.8,670.1L61.2,670.1L67.5,749.2L67.9,750.0L78.4,750.0L-17.8,750.0Z"],
+[0,"Malta","M355.2,452.9L353.4,453.6L352.2,452.6L352.2,450.4L355.2,452.9Z"],
+[1,"Mali","M-5.4,750.0L78.4,750.0L67.9,750.0L67.5,749.2L61.2,670.1L65.5,670.1L85.8,670.1L168.8,748.0L169.0,750.0L211.7,750.0L170.9,750.0L-5.4,750.0Z"],
+[1,"Macedonia","M452.4,325.0L462.3,323.0L466.5,327.9L470.1,330.1L472.5,335.7L471.4,342.9L469.0,343.8L468.6,346.4L465.3,347.6L461.0,346.8L458.4,347.4L455.4,351.0L452.6,352.6L450.2,351.8L444.1,353.0L442.8,351.6L441.0,351.9L437.5,344.6L436.9,339.6L437.8,338.5L438.4,332.7L440.7,332.5L441.5,328.6L445.4,326.6L448.5,328.0L450.0,325.6L452.4,325.0Z"],
+[3,"Luxembourg","M237.8,167.6L238.1,170.5L240.7,173.2L243.0,174.0L242.9,175.8L241.4,178.0L241.0,181.0L238.7,180.0L236.3,181.1L235.2,180.5L233.3,179.3L234.5,177.1L232.4,173.8L232.6,171.6L235.9,166.6L237.8,167.6Z"],
+[1,"Lithuania","M444.0,64.4L443.2,64.3L446.2,57.7L446.0,60.2L444.0,64.4ZM469.1,82.9L468.0,78.7L470.0,72.6L467.2,70.6L466.3,68.8L459.5,68.7L450.0,64.5L447.8,64.7L447.9,60.9L445.4,53.7L445.2,48.6L453.6,43.7L459.6,41.9L470.7,42.1L473.0,43.5L475.1,42.7L488.0,44.7L492.9,44.3L496.0,42.4L498.8,42.0L501.1,46.0L509.4,47.9L518.0,55.0L522.3,56.7L520.4,63.1L524.6,64.1L522.4,67.4L518.1,67.2L516.5,70.0L512.1,71.6L510.2,75.6L510.2,78.7L507.8,83.4L510.6,84.8L510.8,86.4L509.6,87.2L507.3,86.8L506.6,84.2L500.8,87.3L498.4,87.1L496.9,90.5L494.9,90.4L490.7,92.1L488.9,91.0L480.2,91.6L479.1,91.2L479.1,88.4L477.5,86.0L470.9,82.2L469.1,82.9Z"],
+[0,"Liechtenstein","M285.9,228.9L284.6,228.8L285.4,225.3L285.9,228.9Z"],
+[1,"Libya","M285.1,565.4L290.3,562.2L294.7,554.3L295.3,551.2L293.3,540.7L295.6,536.3L298.3,535.3L300.2,531.4L303.2,528.4L312.7,521.7L313.1,519.5L312.0,517.1L312.7,506.3L317.0,508.1L323.5,512.8L330.0,514.0L337.4,511.7L349.5,515.8L354.5,519.8L363.7,522.2L366.2,526.8L366.3,530.6L368.1,536.9L371.0,541.5L376.8,544.7L386.0,545.7L400.5,551.4L405.5,554.5L412.2,561.7L415.9,564.2L418.5,564.7L420.8,564.2L426.7,560.2L432.2,550.7L432.6,546.1L430.1,538.9L429.7,533.6L432.4,525.6L439.3,518.4L445.4,514.5L450.5,514.0L453.4,511.2L454.6,511.1L461.1,511.6L473.6,517.6L473.9,523.4L476.4,525.7L483.5,526.8L488.1,529.8L498.5,530.3L500.5,532.3L502.3,536.9L498.1,543.3L499.8,554.5L498.5,560.9L496.0,566.0L497.5,573.8L499.9,586.4L499.9,750.0L446.0,750.0L439.4,747.0L374.9,701.1L350.3,717.6L340.1,706.4L319.1,699.6L312.7,683.7L301.3,679.0L297.8,680.4L296.3,679.4L293.4,674.2L291.7,663.4L283.7,647.1L284.7,643.3L289.8,638.9L290.3,633.0L288.2,623.4L290.6,614.3L289.2,598.8L289.2,587.7L286.7,577.3L282.2,567.7L285.1,565.4Z"],
+[0,"Lebanon","M652.7,477.4L658.3,476.8L659.0,477.7L657.6,480.0L660.0,481.3L661.1,485.6L657.1,490.8L656.9,492.1L658.1,493.2L654.3,493.4L652.6,495.3L652.6,497.5L653.3,498.7L647.5,505.2L646.5,505.0L646.0,507.6L644.8,508.5L640.6,508.3L647.6,489.4L648.1,485.0L652.7,479.1L652.7,477.4Z"],
+[2,"Latvia","M522.3,56.7L518.0,55.0L509.4,47.9L501.1,46.0L498.0,41.8L492.9,44.3L488.0,44.7L475.1,42.7L473.0,43.5L470.7,42.1L459.6,41.9L453.6,43.7L445.2,48.6L445.6,33.5L449.4,29.6L450.9,23.6L454.7,18.6L466.2,15.5L467.5,18.1L474.3,23.5L476.4,28.2L481.4,30.6L485.3,29.8L491.6,25.0L490.8,12.6L501.7,8.7L503.3,10.1L504.9,9.2L513.9,13.3L518.2,18.0L520.5,19.1L527.5,17.8L530.5,19.2L534.5,19.5L535.4,21.4L539.5,24.1L536.8,33.1L539.7,32.9L541.9,38.0L543.3,39.1L544.6,44.8L543.9,47.1L540.4,48.5L536.9,51.8L536.0,54.0L528.7,53.4L525.5,55.8L522.3,56.7Z"],
+[0,"Kuwait","M823.5,577.5L822.2,577.8L821.7,576.7L820.8,574.0L821.6,572.1L822.3,570.4L824.5,574.3L823.5,577.5ZM825.9,599.2L815.1,599.3L811.8,590.2L799.3,588.1L804.5,579.3L807.9,570.0L810.4,568.4L815.2,568.1L819.4,570.3L821.7,578.6L819.3,577.7L815.9,582.1L820.4,582.9L822.3,590.4L825.9,599.2Z"],
+[2,"Kosovo","M435.5,313.4L437.2,312.9L437.3,310.9L439.3,309.3L439.3,306.0L441.8,304.8L442.4,306.5L445.4,308.2L450.2,313.4L450.0,315.0L455.0,316.6L453.0,322.3L451.9,323.0L452.1,324.4L452.4,325.0L449.2,326.3L448.5,328.0L445.4,326.6L441.5,328.6L440.7,332.5L438.7,332.7L437.4,325.5L434.0,323.2L431.6,319.1L431.4,314.8L433.3,314.9L435.5,313.4Z"],
+[1,"Kazakhstan","M843.5,325.0L843.5,227.8L843.5,238.6L838.4,239.6L838.6,241.8L837.6,241.3L836.5,242.3L836.8,243.3L827.8,238.4L826.7,236.0L827.5,234.9L832.0,235.9L833.0,234.5L827.4,223.6L821.2,215.1L812.5,213.9L809.9,215.2L808.6,214.1L807.1,211.1L807.5,207.4L806.7,205.4L801.1,201.7L800.4,198.5L801.7,193.9L806.3,187.0L803.1,182.7L804.3,176.1L805.7,172.9L809.9,168.8L809.9,165.6L811.8,162.8L814.1,161.7L815.6,162.4L824.4,172.8L825.7,173.4L830.3,171.4L831.4,169.7L828.4,157.8L830.9,158.0L832.4,157.1L838.1,153.0L840.5,148.3L843.5,147.4L843.5,135.4L843.5,160.2L843.5,118.6L843.5,325.0Z"],
+[0,"Jordan","M650.0,515.3L651.5,515.7L653.8,519.3L658.2,522.2L664.4,523.6L691.5,502.6L695.5,520.1L694.4,520.5L695.2,523.9L698.1,523.0L698.7,525.1L694.1,530.1L666.3,540.2L680.5,560.0L675.7,563.7L673.7,569.8L663.5,572.7L659.6,580.1L653.9,586.0L638.4,582.9L641.1,567.2L641.1,561.6L645.2,547.4L644.7,545.4L646.9,534.7L647.1,517.2L650.0,515.3Z"],
+[0,"Italy","M250.4,251.5L251.9,252.4L257.6,250.4L261.0,251.6L263.9,249.7L265.7,246.8L265.3,244.6L269.8,241.1L270.3,245.1L272.9,247.8L275.3,248.4L274.8,250.1L277.2,253.4L278.5,252.5L277.9,249.7L281.3,244.3L282.1,240.1L283.8,240.4L285.2,243.9L290.9,242.8L292.9,245.4L293.8,244.9L292.3,240.3L292.9,238.0L294.5,237.6L297.7,239.0L298.0,232.7L305.5,234.5L307.5,231.3L309.0,230.5L316.4,230.3L321.9,228.3L321.7,231.3L325.0,235.9L343.2,239.6L338.7,244.8L339.3,245.7L342.2,246.5L340.2,250.3L341.8,250.4L341.6,253.8L343.5,254.8L345.6,257.7L343.5,258.2L344.3,257.4L342.2,254.6L339.9,255.8L336.3,254.6L333.9,257.3L326.5,260.8L325.6,260.6L326.4,259.1L323.4,261.1L322.7,265.2L326.8,270.6L324.9,274.0L323.4,273.3L323.0,275.6L325.1,285.5L329.2,290.1L341.3,298.6L347.5,316.2L354.9,325.1L363.6,331.3L374.6,331.2L377.4,332.1L377.2,334.8L373.9,337.6L373.7,339.8L382.8,345.4L390.4,348.8L395.6,353.2L402.3,356.9L407.5,362.6L409.6,367.9L407.7,373.6L404.0,371.3L401.0,364.4L395.6,363.7L392.6,362.0L391.5,359.9L389.4,359.7L388.0,360.8L384.4,367.3L382.4,375.0L383.4,377.2L386.6,378.4L390.6,382.4L391.4,390.0L390.4,391.6L388.3,391.2L383.7,394.0L382.7,401.8L379.0,405.0L375.9,411.2L371.3,411.2L370.2,406.5L371.0,404.8L372.7,403.9L374.1,396.6L377.9,394.8L378.0,391.2L376.6,389.5L375.4,382.9L370.9,370.2L369.4,368.9L365.3,368.6L360.5,365.2L360.5,360.6L358.0,356.6L352.1,358.0L353.7,355.4L351.6,353.8L348.0,353.8L343.6,345.3L336.9,344.2L334.0,344.7L331.4,341.8L328.3,340.6L320.6,331.2L316.9,328.4L314.5,324.2L309.7,321.5L307.6,322.2L308.0,319.3L302.9,313.9L301.6,311.3L298.9,310.7L299.0,305.9L296.2,299.7L295.2,293.0L292.4,289.6L288.0,288.0L281.9,283.6L274.6,281.6L271.6,283.1L264.0,292.5L256.9,294.7L256.8,292.7L259.5,288.3L258.9,286.7L254.5,287.2L248.7,283.3L247.9,279.8L250.5,275.7L250.0,273.4L246.4,271.6L245.0,268.6L245.8,267.1L247.9,267.3L251.2,265.2L252.1,262.4L247.2,255.2L247.4,253.7L250.4,251.5ZM326.3,292.0L326.6,290.2L325.7,290.4L325.1,291.3L326.3,292.0ZM297.2,312.9L297.6,315.7L296.4,314.8L293.6,315.1L293.5,313.8L297.2,312.9ZM369.2,405.6L364.5,414.3L362.6,420.8L362.9,423.3L364.4,425.1L363.6,425.8L365.3,428.9L362.8,433.2L362.8,436.2L358.1,435.8L355.1,434.5L349.3,427.9L344.6,427.3L335.8,420.4L332.4,418.6L330.1,418.6L326.9,416.6L325.6,413.6L327.2,409.0L329.8,406.4L332.1,409.3L335.7,406.2L338.3,406.4L338.8,407.5L344.4,410.4L348.0,409.2L354.4,409.1L358.3,406.7L362.9,406.9L368.2,404.2L370.0,404.7L369.2,405.6ZM286.6,352.4L289.0,360.0L286.8,364.6L287.7,369.7L285.7,386.7L284.6,387.2L278.6,385.2L277.4,390.7L276.2,391.7L273.0,391.5L269.8,385.9L269.5,380.4L270.2,375.6L271.5,375.4L271.6,373.2L269.6,371.7L270.5,364.1L266.6,357.0L267.1,351.7L269.0,353.1L271.9,353.0L275.4,351.0L281.0,344.9L286.4,349.7L285.5,351.4L286.6,352.4ZM270.6,388.6L269.8,390.6L268.9,388.0L270.6,388.6ZM267.9,349.2L266.8,350.0L267.7,348.0L268.7,348.0L267.9,349.2Z"],
+[1,"Israel","M651.2,501.3L650.7,504.4L651.8,511.0L650.0,515.3L647.1,517.2L646.8,522.1L644.1,519.9L641.8,519.3L640.0,520.8L638.5,526.8L638.6,533.5L640.9,533.7L641.9,535.0L638.4,537.9L637.4,542.6L640.5,542.7L644.8,540.3L645.0,543.5L645.2,547.4L641.5,559.5L641.1,567.2L637.8,580.4L628.6,545.8L632.5,539.5L631.8,538.3L634.6,532.1L640.6,508.3L644.8,508.5L646.0,507.6L646.5,505.0L647.5,505.2L651.2,501.3Z"],
+[2,"Palestine","M631.8,538.3L632.5,539.5L628.6,545.8L628.0,543.5L631.8,538.3ZM646.8,522.1L646.9,534.7L645.4,540.4L640.5,542.7L637.4,542.6L638.4,537.9L641.9,535.0L640.9,533.7L638.5,533.2L638.5,526.8L640.0,520.8L641.8,519.3L644.1,519.9L646.8,522.1Z"],
+[1,"Ireland","M14.6,91.7L10.2,90.4L11.4,89.7L14.0,89.9L14.6,91.7ZM52.5,68.1L50.3,69.4L47.9,74.6L42.9,76.0L45.1,78.1L39.7,80.9L43.7,85.7L47.2,87.1L51.1,87.3L53.4,85.2L52.8,84.0L55.5,81.9L58.3,85.7L60.5,86.7L60.4,88.8L65.3,88.1L67.0,88.9L67.3,89.7L65.2,89.8L64.6,91.2L67.5,98.5L67.4,102.7L69.1,111.4L67.1,115.2L66.5,119.1L63.0,123.1L65.0,125.1L61.7,126.2L58.6,125.8L57.1,126.8L56.1,125.0L55.5,126.7L48.3,128.0L46.9,130.1L43.9,131.0L40.9,133.5L36.0,132.2L36.9,133.0L36.8,135.2L30.4,138.3L17.6,140.5L16.2,140.3L20.5,136.4L12.2,138.0L19.5,132.5L12.7,134.6L9.2,134.0L8.7,132.6L15.2,127.6L8.5,127.3L8.6,126.6L11.0,124.6L17.1,125.0L15.2,121.9L19.0,119.0L30.8,116.4L27.9,114.9L25.4,117.3L20.0,116.9L15.1,118.6L20.6,114.4L22.3,112.1L21.4,111.1L23.6,108.0L28.8,105.9L25.9,105.0L20.7,105.2L19.1,103.3L15.6,103.1L16.8,102.1L12.6,101.8L13.2,100.4L12.3,99.0L17.8,97.9L15.2,96.9L15.3,95.5L19.8,93.9L19.8,92.4L15.1,92.7L15.9,88.1L14.8,88.5L14.2,86.3L12.6,86.9L13.1,84.8L20.0,83.8L23.4,84.0L25.8,85.8L27.8,84.3L34.1,85.2L33.0,83.1L38.5,79.8L39.8,77.2L35.3,77.8L31.1,76.4L36.4,72.2L36.2,69.6L37.9,67.1L45.2,66.3L45.0,65.0L46.3,64.9L47.8,67.6L46.4,70.6L48.9,69.0L48.4,65.1L51.4,64.0L50.5,62.8L51.3,62.7L56.1,65.2L52.5,68.1Z"],
+[1,"Iraq","M741.3,427.8L742.7,427.4L747.1,422.6L749.3,423.5L751.5,422.6L759.6,425.5L765.7,424.0L766.8,425.0L766.9,429.0L768.0,430.4L772.5,426.5L774.3,426.7L776.3,434.0L778.3,436.0L778.7,440.6L781.3,442.9L783.1,449.7L785.8,450.4L788.8,453.6L794.3,453.6L795.7,454.5L792.5,456.5L791.9,457.8L791.6,460.4L793.5,463.6L793.8,467.5L790.8,469.4L787.5,474.0L786.9,478.5L785.0,478.4L784.1,481.7L785.6,485.7L783.6,490.6L788.3,497.9L790.3,497.8L790.2,500.2L792.2,501.7L794.0,505.4L793.1,508.3L793.5,510.9L797.2,511.4L807.5,520.7L810.4,520.9L812.9,527.0L817.3,534.1L815.3,542.0L815.3,550.0L819.9,550.2L819.9,560.7L824.3,564.3L825.7,569.3L827.3,570.8L826.0,571.2L820.7,569.1L819.4,570.3L815.2,568.1L808.9,569.2L807.2,571.2L801.6,584.8L799.3,588.1L796.9,588.7L773.7,586.0L737.4,548.4L713.7,531.2L696.7,527.5L698.7,525.1L698.1,523.0L695.2,523.9L694.4,520.5L695.5,520.1L691.5,502.6L718.1,483.4L722.3,481.4L725.1,474.6L725.4,464.2L727.4,457.2L725.8,448.5L726.5,442.3L728.2,439.7L733.4,438.1L741.3,427.8Z"],
+[2,"Iran","M843.5,423.1L843.5,587.1L843.5,565.8L841.3,569.4L834.0,563.3L834.3,562.0L836.2,562.5L837.0,561.8L836.7,560.5L833.6,559.9L834.1,561.0L832.4,562.0L832.1,563.5L832.5,567.6L831.8,568.7L827.3,570.8L825.7,569.3L824.3,564.3L819.9,560.7L819.9,550.2L815.3,550.0L815.3,542.0L817.3,534.1L812.9,527.0L811.0,521.5L809.8,520.5L807.5,520.7L797.2,511.4L793.5,510.9L793.1,508.3L794.0,505.4L792.2,501.7L790.2,500.2L790.3,497.8L788.3,497.9L783.6,490.6L785.6,485.7L784.1,481.7L785.0,478.4L786.9,478.5L787.5,474.0L790.8,469.4L793.8,467.5L793.5,463.6L791.6,460.4L791.9,457.8L792.5,456.5L795.7,454.5L794.3,453.6L788.8,453.6L785.8,450.4L783.1,449.7L781.3,442.9L778.7,440.6L778.3,436.0L776.3,434.0L774.7,427.3L775.1,424.2L772.1,421.3L772.3,415.8L767.0,411.8L770.4,403.3L768.3,402.3L767.9,393.3L766.5,391.3L766.6,387.1L764.4,382.5L769.5,381.6L770.4,376.7L772.3,374.6L775.5,377.0L780.0,384.9L784.7,389.9L794.3,392.6L799.6,391.9L803.8,387.0L805.7,386.4L812.4,380.0L816.6,377.0L819.7,376.3L824.2,382.0L821.6,383.8L821.2,385.2L823.8,389.6L820.4,391.3L819.6,392.3L820.0,393.6L824.0,397.7L825.5,398.3L827.9,401.8L831.8,401.3L833.0,412.2L834.7,416.6L838.8,419.6L843.5,420.4L843.5,437.7L843.5,423.1Z"],
+[0,"Iceland","M-63.1,-154.6L-58.9,-155.2L-53.6,-157.6L-50.0,-157.6L-54.4,-155.7L-57.2,-152.0L-51.4,-150.4L-51.3,-148.0L-53.2,-145.3L-47.1,-145.8L-46.1,-143.7L-48.3,-141.5L-44.0,-142.8L-36.4,-140.4L-37.1,-138.0L-39.0,-137.1L-36.7,-135.5L-38.3,-133.9L-35.6,-132.5L-36.1,-130.7L-39.7,-129.9L-39.6,-127.3L-42.3,-124.8L-47.0,-124.9L-46.9,-123.5L-48.2,-122.7L-47.7,-120.8L-50.4,-118.3L-55.9,-115.9L-59.1,-115.9L-67.1,-113.5L-78.4,-107.3L-94.7,-104.3L-96.5,-100.7L-98.4,-99.9L-100.8,-100.6L-100.3,-99.4L-101.5,-99.1L-106.3,-98.1L-127.8,-101.1L-131.9,-103.8L-131.6,-105.0L-130.1,-105.3L-130.8,-106.1L-134.1,-104.8L-140.8,-107.7L-140.2,-108.7L-141.0,-108.9L-145.1,-107.2L-161.9,-106.6L-163.2,-110.4L-162.6,-111.7L-159.9,-109.8L-153.6,-111.4L-148.2,-117.0L-145.3,-117.6L-147.9,-118.0L-153.5,-116.3L-151.4,-117.8L-152.8,-118.3L-152.1,-120.3L-147.1,-122.5L-148.3,-123.0L-155.0,-120.8L-157.3,-122.5L-156.2,-124.6L-159.3,-125.9L-171.6,-126.5L-178.1,-124.8L-181.0,-127.3L-179.6,-128.3L-169.5,-130.0L-168.3,-129.3L-163.8,-130.9L-151.3,-131.0L-149.7,-133.8L-153.4,-132.5L-158.4,-133.2L-159.9,-133.9L-159.4,-134.5L-150.7,-138.4L-152.9,-139.9L-157.1,-139.6L-158.2,-140.7L-165.4,-141.6L-179.2,-138.2L-187.2,-140.5L-184.1,-142.3L-178.6,-140.8L-180.8,-142.3L-181.9,-145.5L-175.3,-143.6L-170.7,-145.0L-176.5,-145.6L-178.3,-147.0L-174.0,-147.6L-177.5,-150.3L-177.0,-151.4L-172.8,-150.5L-175.1,-152.2L-173.0,-153.6L-167.6,-151.7L-167.0,-149.7L-162.0,-150.5L-161.4,-147.4L-158.9,-148.2L-159.0,-151.4L-166.0,-154.3L-159.5,-155.3L-162.4,-156.8L-168.4,-156.8L-165.2,-158.8L-158.7,-158.6L-144.6,-150.5L-146.1,-149.3L-143.2,-147.9L-144.1,-144.8L-145.3,-144.0L-148.1,-144.5L-145.4,-142.7L-145.2,-141.7L-144.0,-141.6L-144.9,-139.5L-142.1,-138.4L-140.7,-135.3L-138.1,-141.3L-136.2,-142.7L-134.5,-143.3L-131.3,-141.4L-130.0,-144.4L-130.0,-150.7L-127.9,-152.0L-125.4,-151.0L-120.1,-146.0L-117.9,-145.3L-116.5,-151.5L-109.0,-153.7L-101.1,-147.7L-99.2,-144.7L-98.6,-146.6L-101.6,-151.9L-101.4,-153.2L-96.0,-152.9L-91.0,-149.3L-85.5,-154.1L-81.1,-152.5L-76.2,-153.9L-75.4,-155.6L-77.0,-158.9L-72.9,-160.5L-69.3,-160.3L-65.5,-157.2L-65.3,-155.7L-63.1,-154.6Z"],
+[2,"Hungary","M460.3,201.9L462.0,201.9L463.3,204.9L465.7,205.9L466.5,207.3L469.2,207.8L470.7,211.1L466.9,214.7L462.5,215.4L458.4,219.9L458.4,222.1L453.8,229.1L451.5,235.9L449.0,237.9L448.2,241.7L446.3,244.4L445.1,245.1L441.2,245.1L439.2,247.3L437.7,246.7L434.0,247.8L429.8,246.8L424.2,246.9L420.6,249.9L418.0,249.7L415.8,251.4L412.1,251.8L410.3,254.1L407.9,254.9L400.2,254.2L397.4,251.7L393.3,250.1L387.2,243.2L382.3,240.0L379.1,232.9L376.4,232.7L378.6,230.6L381.4,229.9L381.3,222.0L383.8,221.1L384.5,219.3L384.0,217.8L381.1,216.9L382.8,215.0L386.0,216.4L389.9,215.8L389.6,212.5L391.4,209.8L393.4,210.2L399.6,214.6L413.0,214.2L413.9,210.0L415.6,209.0L423.3,207.8L425.5,205.5L429.3,207.4L435.3,204.1L437.5,199.5L439.6,199.0L445.5,199.9L450.8,199.0L455.2,203.2L460.3,201.9Z"],
+[3,"Greece","M439.2,402.3L439.4,404.7L441.6,407.2L441.5,408.2L437.9,407.9L437.0,405.3L435.6,406.4L436.4,403.3L437.9,403.4L438.5,400.5L439.2,402.3ZM443.0,413.9L444.5,415.8L443.3,415.3L442.0,416.7L439.5,413.5L440.3,411.4L443.0,413.9ZM440.2,397.8L438.4,398.3L438.9,394.8L440.3,393.1L440.2,397.8ZM441.2,403.4L440.5,403.6L439.7,401.7L439.3,400.4L440.0,400.5L441.2,403.4ZM431.8,381.4L432.1,382.5L429.1,380.8L425.8,375.5L426.6,374.0L428.4,373.6L429.6,374.5L428.5,376.6L430.1,380.6L431.8,381.4ZM478.2,390.8L479.7,393.7L484.6,396.3L488.1,397.0L490.1,405.6L494.5,407.5L494.3,409.6L493.3,410.6L489.2,407.6L486.8,402.2L481.4,401.1L481.0,399.0L474.4,393.1L470.7,393.1L476.0,389.4L478.2,390.8ZM483.2,387.7L482.6,388.4L481.6,388.1L480.6,385.8L483.2,387.7ZM484.7,386.8L484.1,387.1L484.7,385.5L485.9,384.7L485.4,386.0L484.7,386.8ZM495.7,393.8L493.8,394.2L494.1,393.4L492.7,392.2L493.0,390.4L495.7,393.8ZM497.0,357.7L495.3,358.4L493.4,357.1L494.9,354.1L497.0,355.4L497.0,357.7ZM480.0,411.5L478.9,411.9L478.5,411.2L479.1,410.2L480.0,411.5ZM473.1,446.2L473.0,447.1L471.6,446.5L471.5,442.6L473.7,445.1L473.1,446.2ZM530.4,460.7L529.9,461.8L529.3,460.9L528.9,458.1L530.1,454.2L531.0,453.6L530.1,457.4L531.2,460.4L530.4,460.7ZM528.2,430.8L526.8,431.1L526.4,428.3L527.5,429.0L528.5,430.0L528.2,430.8ZM527.2,435.4L528.8,433.2L531.6,431.9L532.8,432.6L527.2,435.4ZM507.8,430.7L506.5,431.4L505.2,428.6L507.5,426.1L508.3,426.9L507.8,430.7ZM504.0,428.6L502.9,430.2L502.0,430.0L502.2,427.8L504.0,427.3L504.0,428.6ZM506.9,442.2L506.2,443.2L505.3,442.8L505.9,441.1L506.9,442.2ZM505.5,436.5L503.8,434.8L504.3,434.2L505.8,435.7L505.5,436.5ZM525.5,413.8L528.5,414.6L528.7,415.8L525.0,416.9L522.1,415.5L522.9,414.4L525.5,413.8ZM514.5,419.4L514.0,418.7L515.3,417.3L518.6,416.5L516.9,418.6L514.5,419.4ZM512.1,434.2L510.5,434.2L512.0,433.1L514.1,431.2L515.0,431.9L512.1,434.2ZM520.5,438.3L518.7,439.8L517.8,438.1L518.7,438.4L519.2,437.2L520.5,438.3ZM491.2,418.5L490.3,419.4L490.7,416.5L491.8,417.0L491.2,418.5ZM492.3,423.1L491.5,423.7L491.8,421.0L492.3,420.5L493.0,421.8L492.3,423.1ZM493.7,434.7L493.7,436.3L490.8,436.9L491.2,435.1L492.2,435.7L493.7,434.7ZM500.1,414.8L499.6,416.1L496.2,412.0L496.0,410.8L496.9,410.2L499.6,411.9L500.1,414.8ZM503.7,418.0L503.2,419.3L502.3,419.1L500.1,416.5L503.7,418.0ZM515.4,405.6L514.0,406.8L512.3,404.6L513.9,402.9L511.9,398.5L514.2,398.0L516.3,399.2L516.2,404.0L515.4,405.6ZM519.8,383.4L519.5,384.6L522.1,387.8L522.2,389.4L520.8,388.5L521.7,390.1L519.5,390.5L516.3,389.5L515.6,388.4L517.5,386.7L517.9,386.0L516.5,386.1L515.1,388.1L512.8,387.2L511.9,386.0L512.8,384.2L515.3,383.9L516.4,382.5L518.9,382.3L519.8,383.4ZM509.7,361.5L508.1,362.0L506.4,360.4L508.1,359.7L509.7,361.5ZM506.2,370.3L505.1,373.8L503.8,373.5L503.6,372.1L501.9,373.5L501.0,373.0L501.0,370.0L503.4,369.9L504.1,370.9L506.4,369.3L506.2,370.3ZM505.8,421.6L504.4,421.7L505.0,419.8L506.6,420.6L505.8,421.6ZM539.7,451.4L538.3,451.8L537.9,450.9L538.5,448.6L537.9,446.6L540.6,443.1L545.1,441.3L545.0,442.6L542.8,447.4L543.1,448.7L541.4,449.1L539.7,451.4ZM484.2,459.3L486.5,459.4L488.6,458.1L489.0,459.3L487.8,460.1L489.8,460.6L490.6,462.7L496.3,461.5L506.8,463.9L510.3,463.0L511.2,467.5L514.4,465.7L516.4,465.7L518.0,463.8L517.5,469.1L516.4,469.6L497.4,471.3L496.1,468.2L492.7,466.8L480.6,464.9L480.3,459.3L480.8,458.7L481.7,459.7L482.6,456.9L484.2,459.3ZM518.5,335.7L522.1,338.0L522.7,341.9L518.7,345.2L519.0,350.1L515.6,355.0L514.6,355.5L512.1,353.1L503.6,351.4L501.6,350.1L497.3,352.9L492.9,351.0L487.4,355.5L483.0,355.0L482.7,356.5L484.6,359.1L484.4,361.6L486.7,361.8L489.2,363.4L491.0,367.1L488.5,364.4L485.1,362.8L482.5,363.4L482.4,364.3L485.8,367.7L486.3,369.5L485.5,370.7L481.6,365.5L478.3,364.7L477.8,365.6L478.9,368.5L481.8,370.8L481.1,371.5L477.9,370.2L476.7,365.7L471.0,362.0L470.3,360.2L471.3,358.2L467.2,360.1L466.7,369.3L470.1,374.0L472.1,378.7L475.6,382.8L476.9,386.5L474.5,388.0L474.6,384.8L472.3,383.4L471.3,383.9L470.2,384.8L470.8,386.6L471.9,389.4L473.3,389.2L469.7,392.0L466.4,392.6L475.9,396.8L477.5,399.5L480.3,400.2L481.9,403.0L485.8,404.5L487.0,415.8L485.9,416.5L479.4,409.3L472.9,412.4L474.4,414.1L475.1,417.6L477.9,418.4L479.2,421.2L474.6,423.3L473.7,421.2L471.6,419.7L469.3,418.3L468.6,419.2L473.2,432.9L473.0,437.1L474.6,441.0L472.2,439.4L469.3,434.3L468.5,434.1L466.9,434.4L465.2,438.6L465.3,441.1L463.7,439.7L463.7,436.0L459.6,429.4L457.8,430.2L457.6,432.2L457.0,435.2L454.8,432.7L452.7,428.4L454.0,422.3L452.5,419.2L449.1,416.6L448.6,414.5L446.5,412.9L450.2,406.1L453.7,406.5L456.0,403.4L457.8,403.6L471.3,410.8L470.9,409.0L474.1,408.5L474.9,407.3L473.7,406.1L470.1,405.3L464.3,401.2L462.9,402.8L458.0,401.7L451.1,403.6L449.2,400.2L448.8,402.5L447.1,403.1L446.1,402.3L444.5,396.9L441.5,393.9L441.3,392.5L441.5,391.5L443.1,391.2L446.1,392.1L446.2,389.4L441.5,389.8L434.9,383.5L433.3,379.1L430.7,375.8L432.5,376.8L434.1,376.4L434.9,374.1L436.0,374.0L435.0,370.4L439.8,367.6L441.9,361.1L443.9,360.1L445.0,357.5L444.1,353.0L450.2,351.8L452.6,352.6L455.4,351.0L458.4,347.4L461.0,346.8L465.3,347.6L468.6,346.4L469.4,343.4L474.6,343.5L475.7,342.3L481.2,342.3L486.4,340.8L487.1,339.4L493.5,339.0L494.6,341.1L497.0,342.9L498.0,342.1L500.1,342.7L503.7,345.1L511.1,343.4L513.0,343.8L515.9,342.3L516.2,341.3L515.2,335.9L516.8,335.1L518.5,335.7Z"],
+[0,"Germany","M285.1,219.5L280.4,216.6L276.2,216.9L271.9,214.5L269.6,216.2L271.7,217.5L269.9,218.2L262.9,218.7L257.9,217.9L258.6,206.9L261.7,197.3L265.9,192.3L265.8,190.5L258.6,188.8L256.3,187.0L250.6,187.8L250.1,186.4L248.6,185.8L246.4,186.8L243.6,182.1L241.0,181.0L243.0,174.0L239.7,172.5L237.7,168.1L238.6,165.4L241.2,163.7L240.9,161.0L238.7,159.6L239.5,158.1L236.1,155.0L236.9,151.9L234.2,149.4L238.0,147.1L237.2,145.5L238.9,141.8L238.9,140.2L235.5,133.9L238.5,132.4L241.1,133.5L246.5,131.8L247.3,130.4L246.2,128.4L249.8,125.9L250.6,122.4L249.6,121.1L246.6,120.7L245.8,119.4L246.6,117.3L250.3,117.3L252.6,110.7L252.8,104.4L250.8,102.5L252.9,96.9L264.1,96.2L266.3,99.1L265.5,100.6L267.4,101.1L268.6,97.9L270.8,99.7L270.8,102.1L271.3,94.4L272.6,92.5L276.4,93.3L280.7,92.9L286.0,98.0L288.7,98.9L286.6,98.0L282.2,92.8L277.5,91.5L276.5,90.0L276.6,84.8L274.8,83.7L272.9,84.1L273.0,82.0L277.2,80.6L277.3,79.2L273.4,74.2L273.3,71.9L276.5,72.1L281.4,73.8L286.4,72.9L288.1,73.5L292.0,76.5L292.1,78.4L289.9,80.5L293.7,80.2L294.7,81.8L296.7,81.2L301.9,83.7L305.8,82.4L306.5,84.4L305.7,86.4L303.0,88.5L303.6,89.8L311.2,91.1L316.7,87.1L321.1,86.6L327.6,80.6L333.9,81.8L335.5,84.4L339.7,87.2L343.5,86.9L345.5,92.9L347.7,94.6L350.9,95.4L353.1,105.7L352.5,107.9L349.1,112.4L355.9,119.4L355.0,122.8L357.8,128.4L355.7,133.4L357.6,137.4L357.4,139.5L359.9,140.7L361.5,144.9L358.0,153.6L355.9,152.9L354.9,150.1L351.8,149.3L350.9,149.9L352.5,152.0L341.2,155.9L339.5,158.0L338.7,157.6L336.0,159.8L333.7,160.2L332.7,161.9L330.2,161.4L327.2,162.1L323.4,166.4L322.0,164.2L320.8,164.0L322.5,168.0L326.7,172.1L325.0,175.2L329.0,181.7L330.9,183.4L332.3,183.4L339.0,190.5L341.1,190.8L344.8,194.7L343.5,199.1L340.2,198.3L338.7,202.8L332.0,205.9L330.1,207.9L332.8,212.2L332.0,215.6L334.2,216.9L333.7,220.4L330.8,219.1L330.3,217.2L329.1,216.6L326.3,217.3L322.5,215.6L322.1,217.6L315.6,218.3L309.8,221.5L306.2,222.1L303.9,219.6L297.8,219.0L296.9,222.7L294.3,224.4L294.5,222.7L292.7,222.1L291.3,219.9L288.3,218.5L285.1,219.5ZM343.3,82.3L343.3,84.4L340.1,83.2L338.5,85.1L335.7,82.7L336.7,78.4L336.8,77.2L339.3,76.0L340.3,77.7L342.6,78.8L341.5,80.7L343.3,82.3ZM350.3,91.0L350.3,92.6L346.3,92.4L346.3,90.1L344.9,88.8L344.9,87.5L350.3,91.0ZM309.6,81.7L307.4,81.7L305.8,80.7L306.2,79.7L308.9,80.0L309.6,81.7ZM268.2,74.3L268.1,71.8L269.6,68.8L270.2,68.9L269.4,70.3L269.2,72.0L272.7,72.2L268.8,73.0L268.2,74.3ZM272.1,75.7L270.3,76.2L269.8,75.2L271.0,74.8L272.1,75.7Z"],
+[2,"Georgia","M756.3,347.9L755.8,346.5L752.3,345.3L752.3,343.9L746.8,338.4L744.5,338.6L742.8,341.2L735.3,340.1L733.9,341.4L729.5,339.7L732.2,335.9L733.0,330.6L729.2,316.8L728.3,315.2L724.2,313.4L723.3,311.4L720.2,308.7L715.0,307.1L708.2,301.6L710.6,298.6L715.8,299.8L717.6,299.3L723.6,302.5L727.4,303.3L730.5,305.6L737.0,306.2L742.1,305.5L744.2,306.9L746.9,306.6L750.1,308.2L751.5,310.2L761.1,315.1L760.8,318.1L764.2,318.1L771.1,315.0L773.1,315.3L774.8,317.7L776.2,314.9L780.2,316.5L782.8,319.4L787.8,320.0L786.9,325.9L791.3,329.3L797.9,332.2L796.1,334.9L794.7,335.2L794.6,337.5L800.5,343.1L801.1,345.1L800.6,346.8L798.3,348.6L794.3,346.0L792.4,346.7L789.1,345.5L787.7,344.2L788.0,343.2L781.9,341.0L777.7,344.4L775.4,344.8L775.8,345.8L767.3,345.7L756.3,347.9Z"],
+[1,"France","M284.5,313.9L285.6,326.8L283.4,331.5L283.0,336.4L280.4,342.3L275.2,338.2L276.3,336.0L273.9,334.8L274.2,331.5L272.6,331.4L273.7,329.1L271.8,325.6L273.3,324.3L271.8,322.9L273.9,319.0L279.8,315.4L282.2,315.7L282.9,309.7L284.3,310.4L284.5,313.9ZM258.6,218.1L254.8,221.3L252.9,221.3L252.0,220.2L249.6,220.9L248.7,222.1L250.1,223.6L245.4,229.5L242.5,231.0L241.9,234.9L238.4,237.8L237.1,240.8L237.5,244.4L235.8,245.7L236.3,247.2L239.0,246.2L240.0,244.9L239.4,243.3L242.1,241.4L247.0,241.9L246.9,246.7L250.4,251.5L247.4,253.7L247.2,255.2L252.2,262.0L251.2,265.2L247.9,267.3L244.9,267.6L246.4,271.6L250.0,273.4L250.5,275.7L247.9,279.8L248.3,282.2L249.6,284.4L252.1,286.0L255.2,287.4L258.9,286.7L259.5,288.3L256.8,292.7L256.9,294.7L252.6,296.8L246.1,302.5L245.3,304.8L243.0,306.6L237.8,308.5L233.5,308.0L231.6,306.4L227.9,305.4L226.7,303.1L223.3,302.7L223.1,301.1L218.3,302.5L211.5,300.4L209.1,298.1L207.2,298.7L198.1,306.2L195.2,311.7L195.8,318.2L197.5,321.4L193.0,320.9L189.9,322.1L189.7,323.2L183.4,321.6L180.4,322.8L179.6,321.5L176.5,319.9L176.6,317.9L173.7,317.2L172.7,318.1L171.6,316.2L163.5,313.2L162.2,313.3L161.6,316.2L155.6,315.6L152.2,316.2L148.6,313.5L144.7,314.0L142.2,311.2L136.5,309.6L134.7,308.0L133.0,309.3L132.2,308.6L133.2,305.2L128.4,303.5L127.9,301.8L130.1,301.3L132.2,298.7L135.5,278.8L137.8,276.2L136.8,274.7L135.5,276.7L137.8,259.3L141.3,262.4L143.2,268.1L145.2,270.0L143.9,268.2L142.6,262.3L140.6,259.2L136.2,255.7L136.0,254.6L138.5,255.2L136.9,243.8L133.5,243.0L128.0,239.7L123.7,232.7L124.8,229.2L122.3,226.7L123.5,224.7L128.6,225.7L125.4,223.8L120.1,224.4L118.0,223.8L117.7,222.4L119.1,220.6L117.3,219.5L114.3,219.7L114.8,218.0L114.1,217.5L110.2,217.6L108.9,216.1L105.0,215.8L98.6,213.2L92.9,213.6L91.3,210.6L87.8,209.2L92.7,206.6L89.2,204.2L93.9,203.9L91.8,202.7L87.3,202.7L87.2,199.2L89.9,197.6L96.4,195.8L101.2,195.8L104.6,193.7L107.9,193.2L111.1,194.2L115.4,199.2L118.8,197.0L123.9,197.1L125.0,198.3L126.3,196.1L127.5,197.4L133.7,197.0L131.1,193.9L130.8,186.0L127.6,180.2L127.0,176.3L135.3,176.4L135.7,180.1L137.0,182.2L150.5,184.1L158.6,181.0L154.6,179.8L155.4,176.0L161.4,172.8L170.1,170.0L172.4,168.2L175.0,164.9L174.4,164.1L175.2,153.6L179.4,150.2L187.9,148.1L188.9,152.5L191.2,155.0L192.3,155.8L196.0,154.4L197.8,156.8L198.3,159.4L202.8,160.5L204.1,163.9L207.7,163.3L210.8,165.1L210.9,170.8L216.0,170.8L217.5,169.9L219.1,167.2L220.4,167.3L219.4,170.8L220.5,174.3L226.2,176.4L229.3,179.8L233.3,179.3L236.3,181.1L239.5,180.1L243.6,182.1L246.4,186.8L248.6,185.8L250.1,186.4L250.6,187.8L256.3,187.0L258.6,188.8L265.8,190.5L265.9,192.3L261.7,197.3L258.6,206.9L257.4,216.5L258.6,218.1ZM136.4,251.9L135.9,253.7L133.5,249.4L136.4,251.9Z"],
+[0,"Åland","M430.5,-37.0L434.0,-35.7L433.4,-33.9L431.3,-33.6L431.1,-31.9L427.1,-32.0L426.3,-35.4L427.6,-35.7L427.7,-34.3L428.6,-34.4L428.2,-37.8L430.5,-37.0ZM426.0,-33.8L424.2,-32.9L424.4,-34.9L425.5,-34.9L426.0,-33.8Z"],
+[2,"Finland","M488.4,-146.1L486.2,-151.2L482.1,-155.1L482.1,-159.6L484.4,-161.5L486.1,-166.2L481.3,-172.6L481.1,-174.7L483.2,-176.6L482.6,-178.5L478.7,-179.2L479.9,-182.3L479.4,-187.5L481.3,-189.1L476.8,-192.6L474.9,-192.7L473.8,-195.1L470.4,-197.4L458.4,-200.4L443.4,-208.1L443.1,-209.6L439.3,-210.7L440.1,-211.4L445.5,-210.8L446.3,-211.6L445.5,-214.3L448.3,-215.5L452.8,-215.5L462.6,-207.1L464.2,-204.4L476.9,-203.0L482.2,-204.3L484.3,-206.1L486.2,-206.0L499.4,-201.9L501.4,-202.8L503.6,-206.4L508.2,-207.7L510.6,-209.8L510.8,-215.7L514.2,-223.1L521.4,-228.3L529.7,-228.1L536.2,-230.8L540.3,-231.2L547.6,-226.5L557.7,-223.4L560.4,-219.5L553.6,-213.5L553.4,-212.4L555.2,-210.4L547.6,-208.1L552.6,-206.8L548.4,-199.8L551.4,-193.8L560.5,-191.2L569.3,-183.8L568.8,-180.9L559.1,-171.9L556.6,-167.8L568.3,-151.8L570.8,-145.7L570.9,-143.6L565.7,-142.5L567.1,-141.4L565.8,-139.5L565.7,-136.7L564.2,-135.0L567.0,-134.1L567.2,-132.9L564.1,-130.0L565.5,-126.9L571.1,-124.7L571.3,-122.9L569.4,-121.1L571.1,-117.3L576.7,-114.0L576.6,-110.4L572.5,-106.1L569.7,-104.9L570.4,-103.8L586.0,-94.2L590.9,-87.7L586.1,-79.6L559.2,-55.8L537.2,-40.0L534.4,-39.3L530.8,-40.9L521.5,-38.3L522.0,-42.5L519.3,-38.5L516.9,-38.1L513.4,-39.5L514.6,-36.8L510.7,-35.4L509.3,-36.7L502.3,-33.9L494.6,-32.3L492.5,-30.4L478.8,-29.7L474.9,-26.9L471.9,-26.5L475.1,-30.4L473.5,-30.9L470.5,-34.3L469.5,-31.5L464.9,-30.6L464.6,-33.1L466.6,-34.6L465.6,-35.6L466.6,-37.6L462.0,-38.0L456.4,-40.1L455.7,-41.9L453.1,-40.6L450.6,-41.9L449.6,-49.3L451.7,-55.6L451.6,-59.7L452.4,-59.7L451.5,-61.0L453.0,-61.8L449.9,-68.3L448.1,-69.8L449.3,-75.6L449.1,-76.8L446.9,-78.3L446.0,-82.5L446.6,-84.8L450.9,-89.0L451.1,-90.7L453.6,-90.8L452.1,-94.1L457.0,-94.2L462.9,-96.2L461.8,-98.8L463.3,-98.9L462.9,-100.1L464.0,-99.8L465.8,-101.6L465.8,-103.0L469.0,-103.7L479.3,-110.7L480.7,-110.8L481.5,-112.7L490.1,-120.3L494.0,-126.0L499.4,-127.7L504.2,-127.2L503.3,-129.0L505.3,-130.2L503.7,-132.8L505.0,-139.6L503.5,-140.9L495.7,-143.4L494.4,-145.1L495.0,-147.2L491.9,-145.6L488.4,-146.1ZM458.4,-36.7L455.9,-37.6L456.1,-39.4L458.4,-36.7ZM447.6,-94.8L450.4,-94.9L450.3,-94.0L449.0,-93.6L448.1,-93.0L446.6,-94.0L445.7,-95.6L447.8,-95.6L447.6,-94.8ZM460.9,-37.4L463.4,-37.1L464.2,-36.1L462.8,-35.4L463.5,-33.3L462.0,-33.3L459.5,-35.7L460.9,-37.4ZM450.8,-40.6L450.6,-39.7L448.7,-39.6L447.5,-42.1L448.3,-42.7L450.8,-40.6ZM456.1,-32.8L454.2,-32.3L454.4,-33.4L456.6,-34.0L456.1,-32.8ZM453.3,-32.2L451.3,-32.5L452.5,-33.4L453.4,-33.4L453.3,-32.2ZM498.1,-129.8L494.3,-129.6L494.3,-130.9L497.2,-131.7L500.1,-130.8L498.1,-129.8Z"],
+[1,"Estonia","M532.8,19.4L527.5,17.8L520.5,19.1L518.2,18.0L513.9,13.3L504.1,9.0L503.8,10.1L501.7,8.7L490.8,12.6L493.6,2.9L491.0,2.4L489.6,4.2L487.9,4.7L483.1,2.8L479.5,-3.2L481.8,-5.7L479.4,-5.8L478.4,-8.4L479.5,-10.0L478.9,-10.6L479.6,-12.2L479.3,-13.9L483.3,-15.5L487.4,-15.8L487.0,-17.4L488.7,-17.5L491.6,-19.5L506.3,-20.4L507.4,-21.2L507.2,-22.8L522.7,-21.1L527.6,-19.0L540.3,-18.3L542.0,-19.7L543.9,-17.5L540.4,-15.6L538.5,-11.1L534.0,-5.7L535.3,1.3L534.9,5.6L537.3,11.3L538.8,12.6L535.5,14.0L532.8,19.4ZM467.0,-2.4L471.9,-2.1L476.9,1.0L474.2,1.3L468.6,5.4L463.6,5.6L462.2,6.8L460.6,10.6L458.4,11.4L458.3,10.1L461.1,6.9L456.8,4.7L456.4,4.0L458.2,2.3L456.5,0.1L462.2,-0.1L463.0,-1.6L467.0,-2.4ZM471.3,-6.5L470.2,-5.6L469.2,-6.4L467.6,-4.2L466.0,-3.8L465.0,-4.2L464.2,-7.3L459.2,-8.9L464.9,-9.5L467.5,-11.7L468.6,-10.3L471.1,-9.8L472.5,-6.7L471.3,-6.5ZM477.2,-1.0L473.3,-2.2L474.7,-3.6L477.0,-3.0L477.2,-1.0Z"],
+[0,"Egypt","M665.1,730.0L589.5,730.1L590.3,727.0L589.1,726.0L586.4,730.1L499.9,730.1L499.9,586.4L496.0,566.0L498.5,560.9L499.8,554.5L498.1,543.3L502.3,536.9L503.3,539.3L505.5,539.7L512.6,537.6L531.4,542.5L535.4,545.8L539.5,546.1L541.4,548.0L549.0,549.0L556.7,553.4L561.7,551.4L568.6,545.4L572.7,544.8L575.1,540.9L582.4,538.7L577.4,541.7L581.3,541.2L583.5,540.8L584.7,537.9L590.8,540.8L595.8,539.2L599.3,543.2L595.9,540.3L594.2,544.2L597.5,545.6L598.8,548.2L601.3,546.0L600.9,544.1L605.8,548.6L613.1,546.6L614.0,548.3L620.5,547.4L623.8,546.4L628.0,543.5L637.8,580.4L635.4,584.6L631.4,602.9L630.8,609.7L628.3,614.7L625.8,613.4L621.8,609.1L614.7,598.6L613.1,590.4L607.4,579.6L605.2,570.5L604.0,571.5L602.4,577.4L605.7,583.6L606.5,591.4L609.9,598.7L618.9,612.0L618.9,617.9L623.1,626.3L624.6,637.0L633.1,656.2L641.8,680.5L645.7,686.9L650.0,691.2L646.6,691.6L646.1,694.4L646.4,701.2L648.8,711.1L651.8,715.2L656.2,717.4L658.8,722.1L664.5,728.0L665.1,730.0Z"],
+[0,"Greenland","M-260.0,-260.0L-5.9,-260.0L-230.1,-260.0L-152.2,-260.0L-159.8,-260.0L-158.6,-255.0L-157.0,-258.6L-152.3,-260.0L-149.4,-259.6L-148.2,-254.1L-148.3,-247.1L-146.2,-240.5L-147.6,-239.4L-152.0,-238.9L-158.1,-239.2L-158.9,-247.2L-160.1,-246.1L-161.3,-239.9L-162.4,-238.7L-171.3,-239.0L-177.7,-241.1L-180.2,-243.0L-185.9,-252.9L-200.7,-259.4L-224.6,-260.0L-206.2,-259.6L-204.2,-257.4L-203.8,-255.3L-204.8,-253.7L-210.6,-251.0L-218.4,-249.0L-241.7,-249.9L-236.1,-247.9L-237.2,-244.0L-242.0,-241.5L-251.1,-238.9L-243.7,-239.5L-236.4,-238.1L-217.0,-239.3L-215.5,-237.9L-216.4,-237.1L-225.1,-235.1L-230.1,-232.5L-231.0,-230.6L-227.6,-229.8L-222.7,-234.0L-210.6,-234.9L-201.9,-237.1L-191.0,-235.9L-176.0,-232.8L-155.7,-232.1L-158.8,-229.7L-168.0,-227.7L-167.4,-225.9L-178.8,-224.7L-176.6,-222.5L-177.0,-221.8L-184.8,-221.7L-183.7,-219.6L-184.7,-218.8L-197.1,-215.2L-195.8,-213.3L-202.1,-210.9L-204.2,-207.8L-213.1,-204.1L-253.5,-196.0L-260.0,-196.2L-260.0,-191.2L-260.0,-198.7L-260.0,-53.4L-260.0,-260.0ZM-200.5,-248.4L-200.0,-246.7L-201.0,-245.6L-199.3,-243.9L-200.1,-243.0L-207.2,-241.5L-211.4,-239.1L-216.8,-241.1L-236.2,-239.3L-236.7,-240.3L-235.7,-241.9L-232.2,-244.3L-232.1,-247.9L-230.9,-248.3L-225.6,-247.4L-217.0,-247.5L-205.9,-250.9L-200.5,-248.4Z"],
+[0,"Faeroe Is.","M60.8,-66.1L60.2,-65.4L57.2,-68.0L60.3,-67.2L60.8,-66.1ZM59.8,-58.9L57.1,-60.7L56.9,-62.6L59.2,-61.4L59.8,-58.9ZM53.0,-72.8L54.7,-71.5L52.0,-70.9L50.3,-71.5L49.7,-72.8L53.0,-72.8ZM60.7,-74.6L60.4,-71.9L57.8,-72.4L59.4,-69.8L59.4,-69.0L58.2,-69.6L55.4,-71.9L53.2,-75.7L56.2,-76.3L60.7,-74.6ZM63.8,-75.2L63.2,-73.7L61.7,-74.5L61.8,-77.1L63.8,-75.2Z"],
+[1,"Denmark","M327.5,54.3L327.1,56.9L324.0,58.3L322.6,60.7L324.9,62.3L325.3,64.3L320.8,66.2L320.3,73.7L317.7,74.5L316.0,71.7L314.8,66.3L309.6,65.9L308.0,63.4L308.3,60.7L306.6,57.4L305.3,55.6L310.1,55.0L312.3,51.1L314.4,50.9L315.3,51.8L315.3,55.4L317.1,56.1L318.7,52.1L317.7,50.6L322.6,47.6L327.6,48.7L326.9,51.6L327.5,54.3ZM288.1,73.5L286.4,72.9L281.4,73.8L276.5,72.1L273.3,71.9L271.9,67.3L273.3,66.9L272.5,61.6L265.8,58.0L266.8,50.4L265.6,47.2L266.2,37.9L271.6,38.8L273.3,40.1L274.2,37.5L276.3,35.3L278.8,34.1L280.6,36.0L281.4,29.8L279.4,29.1L277.7,29.7L274.7,35.5L270.5,36.7L267.7,34.9L267.9,32.9L272.6,27.8L282.0,27.1L285.5,25.3L291.2,18.4L295.3,17.7L300.2,15.3L298.1,17.7L299.2,21.0L299.0,25.1L295.8,30.0L295.7,37.6L298.5,39.6L303.5,39.6L304.6,41.1L303.6,44.1L302.2,45.2L299.2,46.0L297.7,44.5L296.9,45.0L294.3,52.7L290.4,53.1L292.1,54.8L286.1,60.1L287.2,64.7L284.2,69.2L287.4,70.0L288.1,73.5ZM300.7,57.8L303.1,63.6L302.6,67.3L300.4,68.9L297.9,69.0L291.6,66.7L291.3,65.9L289.8,62.9L289.8,59.7L295.7,57.8L298.8,58.8L300.7,57.8ZM310.7,72.2L315.9,73.8L316.3,76.4L313.8,76.8L312.0,77.4L306.1,74.5L306.4,71.2L309.2,71.0L310.7,72.2ZM301.9,75.0L300.4,73.0L303.6,68.9L304.6,66.8L304.5,68.8L301.9,75.0ZM327.2,70.7L324.5,70.8L322.1,72.1L321.2,71.7L322.6,70.1L323.4,68.7L327.2,70.7ZM328.8,58.1L327.2,58.9L326.8,57.7L327.5,57.0L328.2,56.4L328.8,58.1ZM298.5,73.0L296.5,72.8L294.7,71.2L295.4,71.0L298.5,73.0ZM292.6,72.3L289.0,71.9L288.7,68.6L291.7,70.3L292.6,72.3ZM300.2,54.3L299.1,54.3L298.9,50.8L299.3,50.2L300.9,52.5L300.2,54.3ZM306.4,25.0L303.9,24.7L306.8,23.4L308.0,23.5L306.4,25.0ZM362.4,69.6L356.8,67.9L357.3,65.2L358.0,64.0L363.1,67.1L362.4,69.6Z"],
+[3,"Czechia","M414.5,179.8L411.2,180.2L405.1,184.8L404.1,188.7L399.5,192.2L395.7,193.5L390.9,193.2L388.4,198.0L387.4,195.9L382.7,194.1L380.2,195.2L375.9,194.9L372.7,192.7L361.1,190.0L360.2,194.6L358.3,195.0L356.9,198.0L348.0,198.0L347.2,196.2L341.1,190.8L339.6,190.9L332.3,183.4L330.0,182.7L325.0,175.2L326.7,172.1L322.5,168.0L320.9,163.8L323.4,166.4L327.2,162.1L330.2,161.4L332.7,161.9L333.4,160.9L338.2,157.8L340.0,157.7L341.2,155.9L352.5,152.0L351.3,149.4L354.9,150.1L355.9,152.9L357.4,153.7L361.0,152.3L361.1,149.7L364.8,150.8L366.2,153.8L371.4,155.2L375.2,157.8L379.0,156.9L380.1,157.6L380.9,158.5L380.4,159.7L378.0,161.5L384.0,168.0L388.9,165.3L387.3,161.5L391.1,162.4L394.8,164.9L398.8,163.9L399.2,165.4L397.2,166.9L397.7,167.7L401.2,170.6L403.3,169.3L407.1,171.7L410.7,172.4L411.2,174.8L414.1,177.7L414.5,179.8Z"],
+[0,"N. Cyprus","M625.3,468.7L623.3,468.1L617.9,470.0L617.2,467.2L613.9,466.5L609.5,468.2L607.3,466.6L609.6,466.4L610.5,462.2L619.7,462.9L632.9,456.8L624.4,464.2L623.9,466.0L625.3,468.7Z"],
+[1,"Cyprus","M607.3,466.6L610.2,468.3L613.9,466.5L616.6,466.7L617.9,470.0L623.3,468.1L625.5,469.1L625.9,470.2L624.3,470.6L621.0,470.6L617.0,475.0L612.9,476.1L611.4,478.6L610.5,478.5L609.4,476.8L607.0,477.0L603.6,475.4L601.8,470.9L601.6,468.3L602.8,469.0L605.1,466.9L607.3,466.6Z"],
+[3,"Croatia","M341.5,259.7L345.7,261.4L347.2,259.8L352.5,260.4L355.2,256.8L358.4,260.4L365.9,260.7L365.2,258.4L366.2,257.1L365.1,255.4L370.3,252.8L370.5,249.0L369.5,247.2L370.1,246.0L374.2,244.5L376.0,242.6L378.3,242.5L378.7,239.8L381.1,239.5L385.5,241.7L393.3,250.1L397.4,251.7L400.2,254.2L407.9,254.9L410.3,254.1L412.1,251.8L415.5,251.4L414.6,253.3L416.1,256.9L415.6,258.0L417.7,259.7L416.9,262.0L421.4,264.6L422.4,266.2L418.7,266.1L417.7,267.3L418.0,271.5L416.9,271.6L416.9,272.6L414.5,272.3L412.1,268.4L402.8,267.2L400.3,268.4L398.1,266.7L396.0,267.6L390.8,266.6L387.9,264.5L386.1,266.1L382.5,265.7L379.2,269.8L374.6,265.8L372.2,266.4L371.5,274.7L376.6,279.6L379.3,287.5L390.2,299.7L392.8,301.1L393.1,303.9L398.0,309.9L397.1,311.2L387.7,302.2L380.6,299.1L374.9,299.6L374.3,296.9L368.2,291.8L363.8,286.6L362.9,284.9L367.8,284.6L361.0,277.9L359.8,275.9L359.2,268.4L355.0,264.0L351.7,263.2L346.9,273.3L345.4,273.2L342.2,267.8L340.6,260.4L341.5,259.7ZM384.2,310.1L390.3,310.7L391.6,311.7L390.2,311.7L385.4,311.7L384.2,310.1ZM391.7,307.5L384.6,307.5L380.3,305.7L382.4,305.4L391.7,307.5ZM386.0,304.6L381.9,304.3L381.0,303.7L381.4,302.3L386.7,303.0L387.5,303.7L386.0,304.6ZM358.6,270.5L356.9,270.9L353.4,268.0L355.3,265.5L358.6,270.5ZM358.9,274.8L359.2,275.7L356.8,274.6L356.7,273.5L357.8,273.1L358.9,274.8ZM363.8,283.3L363.5,283.8L360.0,280.3L357.6,276.0L364.6,283.0L363.8,283.3ZM363.9,291.6L363.1,291.8L359.4,286.6L363.9,291.6ZM366.4,290.5L367.3,292.0L365.5,290.8L365.0,289.8L366.4,290.5ZM354.1,276.8L354.0,277.6L353.2,276.6L351.7,272.0L351.9,266.7L353.8,270.6L354.1,276.8ZM397.5,314.6L399.3,316.0L394.4,314.0L395.0,314.0L397.5,314.6ZM409.0,318.8L410.1,321.3L400.5,314.1L389.6,309.7L392.1,309.5L399.1,313.0L398.3,312.1L400.1,312.0L409.0,318.8Z"],
+[0,"Chad","M486.0,750.0L412.2,750.0L339.7,750.0L374.6,750.0L368.7,750.0L369.7,750.0L363.8,739.5L363.6,731.5L360.9,710.1L374.9,701.1L439.4,747.0L446.0,750.0L486.0,750.0Z"],
+[2,"Bulgaria","M542.0,330.6L540.2,330.3L535.4,331.6L531.3,328.1L522.6,330.7L521.2,333.5L519.1,334.0L518.5,335.7L515.5,335.5L515.0,336.5L515.9,342.3L513.0,343.8L511.1,343.4L503.7,345.1L500.1,342.7L498.0,342.1L497.0,342.9L493.1,338.9L487.1,339.4L486.4,340.8L481.2,342.3L475.7,342.3L474.6,343.5L471.2,343.3L472.4,335.2L470.1,330.1L466.5,327.9L463.2,323.7L465.7,321.2L465.0,319.1L464.9,313.2L468.3,312.3L472.1,306.3L466.2,300.9L463.6,294.4L464.3,289.9L466.8,288.5L467.2,286.1L468.3,285.3L472.8,288.4L470.6,291.0L471.3,293.3L475.5,292.5L507.1,296.6L511.5,294.7L517.1,289.9L529.2,286.6L533.9,289.6L538.2,290.9L540.2,290.3L542.5,293.5L544.9,294.6L550.0,295.1L549.6,300.0L548.3,302.2L546.3,301.5L543.7,302.1L540.8,306.3L540.3,315.0L538.4,315.9L534.7,320.6L537.8,323.0L542.0,330.6Z"],
+[2,"Bosnia and Herz.","M419.5,299.3L416.1,299.5L417.2,304.1L414.7,303.1L412.3,305.4L411.6,309.5L409.3,310.0L409.4,314.5L410.5,317.2L409.2,318.7L404.6,316.2L400.1,312.0L397.1,311.2L398.0,309.9L393.1,303.9L392.8,301.1L390.2,299.7L379.3,287.5L376.6,279.6L371.5,274.7L372.2,266.4L374.6,265.8L377.3,268.6L379.2,269.8L382.5,265.7L386.1,266.1L387.9,264.5L390.8,266.6L396.0,267.6L398.1,266.7L400.3,268.4L402.8,267.2L412.1,268.4L414.5,272.3L420.1,271.7L421.6,272.4L418.4,282.8L424.9,289.8L420.2,290.7L423.7,297.2L423.1,298.8L421.0,298.2L419.5,299.3Z"],
+[2,"Belgium","M211.5,142.3L213.6,142.9L213.7,141.4L215.4,140.5L217.2,141.6L218.9,140.2L220.2,141.9L222.7,140.6L225.3,144.4L228.9,144.3L233.4,146.9L232.7,151.0L231.2,153.1L232.7,154.8L236.1,155.0L239.5,158.1L238.5,159.1L239.0,160.0L240.9,161.0L241.2,163.7L238.6,165.4L237.8,167.6L235.9,166.6L232.6,171.6L232.4,173.8L234.5,177.1L233.6,178.9L229.3,179.8L226.2,176.4L220.5,174.3L219.4,170.8L220.4,167.3L219.1,167.2L217.5,169.9L216.0,170.8L210.9,170.8L210.8,165.1L209.0,163.6L205.5,163.1L204.1,163.9L202.8,160.5L198.3,159.4L197.8,156.8L196.0,154.4L192.3,155.8L188.9,152.5L187.9,148.1L197.6,143.0L199.4,142.4L200.5,145.1L202.6,144.3L207.0,145.8L210.8,143.9L211.5,142.3Z"],
+[3,"Belarus","M594.1,128.0L588.3,127.9L586.5,129.0L584.6,128.5L580.1,132.1L577.0,138.1L578.4,142.9L577.2,144.7L574.2,143.5L573.9,142.0L571.8,140.4L560.5,142.3L557.1,137.4L553.6,139.2L552.0,141.3L550.8,140.9L550.2,139.1L544.4,137.8L542.0,138.8L539.9,138.1L537.7,140.4L537.5,138.6L532.1,138.0L529.9,134.9L511.1,131.5L503.9,131.2L491.3,132.7L486.0,138.2L482.2,137.2L480.8,137.8L480.8,139.6L480.0,135.8L481.1,133.8L481.5,129.2L474.8,124.3L478.1,119.7L484.1,116.7L485.1,114.6L484.3,107.8L479.1,91.2L482.6,91.8L488.9,91.0L490.7,92.1L494.9,90.4L496.9,90.5L498.4,87.1L500.8,87.3L506.6,84.2L507.3,86.8L509.6,87.2L510.8,85.6L509.9,84.2L507.9,83.8L508.8,80.8L510.2,78.7L510.2,75.6L512.1,71.6L516.5,70.0L518.1,67.2L522.4,67.4L524.8,64.5L520.4,63.1L522.3,56.7L525.5,55.8L528.7,53.4L536.0,54.0L536.9,51.8L542.3,47.3L543.9,47.1L546.2,48.9L549.7,48.1L552.9,51.1L556.2,49.6L559.7,50.6L561.2,51.8L560.6,54.3L562.4,56.3L568.7,53.1L572.9,53.1L575.9,54.3L578.3,56.7L582.2,58.6L582.1,62.0L580.9,64.4L583.2,69.0L580.6,73.9L585.6,77.5L584.5,80.2L586.1,81.0L589.1,86.1L595.0,89.4L594.0,93.8L600.2,94.4L603.6,96.1L603.9,99.0L607.2,101.6L607.2,103.3L603.9,104.6L599.4,108.2L595.3,107.9L592.8,106.0L589.3,106.1L587.1,109.7L591.3,114.8L590.8,117.3L592.1,119.1L591.5,123.8L594.1,128.0Z"],
+[1,"Azerbaijan","M775.5,377.0L774.8,375.9L778.4,374.7L780.4,378.6L781.5,378.1L784.4,380.1L788.5,378.8L788.7,382.4L791.6,385.1L791.3,386.4L793.5,392.4L786.0,390.6L780.0,384.9L775.5,377.0ZM831.8,401.3L827.9,401.8L825.5,398.3L823.3,397.2L819.7,392.9L820.4,391.3L823.8,389.6L821.2,385.2L821.6,383.8L824.2,382.0L819.7,376.3L816.6,377.0L812.4,380.0L805.7,386.4L803.8,387.0L799.6,391.9L798.7,391.9L798.7,388.6L797.5,386.1L800.1,385.5L797.0,381.9L798.6,380.5L798.6,378.9L796.4,377.6L794.7,378.1L786.1,370.5L790.3,369.5L791.4,365.3L786.0,361.7L783.3,357.2L786.2,353.1L783.9,350.3L779.0,348.5L780.6,347.1L778.0,344.2L781.0,341.5L783.9,341.5L788.0,343.2L788.1,344.8L790.8,346.3L794.3,346.0L797.9,348.5L799.4,348.2L801.3,344.3L796.2,339.8L794.5,336.8L794.7,335.2L796.1,334.9L797.9,332.2L799.4,332.6L799.9,334.0L802.3,333.8L807.8,339.7L810.2,344.3L816.8,346.0L817.8,345.7L820.5,340.8L825.1,338.0L827.7,333.1L828.9,334.3L835.1,344.0L836.7,349.5L843.5,357.9L843.5,364.4L843.5,363.5L841.3,366.1L840.2,368.3L838.1,377.8L838.6,383.0L837.3,384.3L835.9,389.4L835.3,389.9L835.1,388.3L833.8,387.3L831.6,393.2L831.8,401.3Z"],
+[1,"Austria","M285.2,224.6L286.5,220.7L285.1,219.5L288.3,218.5L294.5,222.7L294.3,224.4L296.9,222.7L297.8,219.0L303.9,219.6L306.2,222.1L309.8,221.5L315.6,218.3L322.1,217.6L322.5,215.6L326.3,217.3L329.1,216.6L330.3,217.2L330.8,219.1L333.7,220.4L334.2,216.9L332.0,215.6L332.8,212.2L330.1,208.5L330.9,206.8L338.7,202.8L340.2,198.3L343.5,199.1L344.8,194.7L347.2,196.2L348.0,198.0L356.9,198.0L358.3,195.0L360.2,194.6L361.1,190.0L372.7,192.7L375.9,194.9L380.2,195.2L382.7,194.1L387.4,195.9L388.3,198.2L387.1,202.3L391.1,209.9L389.4,213.2L389.9,215.8L386.0,216.4L383.3,215.0L381.0,216.5L384.0,217.8L384.5,219.3L383.8,221.1L381.3,222.0L381.4,229.9L379.7,229.9L375.6,233.1L374.5,236.4L371.8,235.8L367.3,237.4L359.7,237.9L355.0,242.0L326.2,236.5L321.7,231.3L321.9,228.3L316.4,230.3L309.0,230.5L307.5,231.3L305.5,234.5L298.4,232.9L296.6,230.3L293.6,233.0L290.0,231.3L289.6,229.8L285.9,228.9L285.2,224.6Z"],
+[3,"Armenia","M774.8,375.9L768.1,369.2L763.3,369.6L759.5,367.5L760.1,366.7L758.1,360.4L760.3,355.6L759.0,351.4L756.3,347.9L767.3,345.7L775.8,345.8L775.4,344.8L778.0,344.2L780.6,347.1L779.0,348.5L783.9,350.3L786.2,353.1L783.3,356.5L784.4,359.3L786.0,361.7L791.4,365.3L790.3,369.5L786.1,370.5L794.7,378.1L796.4,377.6L798.6,378.9L798.6,380.5L797.0,381.9L800.1,385.5L797.5,386.1L798.7,388.6L798.7,391.9L793.5,392.4L791.3,386.4L791.6,385.1L788.7,382.4L788.5,378.8L784.4,380.1L781.5,378.1L780.4,378.6L778.4,374.7L774.8,375.9Z"],
+[2,"Andorra","M176.5,319.9L173.0,321.3L172.5,319.0L173.1,317.6L174.6,317.3L177.0,318.5L176.5,319.9Z"],
+[0,"Algeria","M272.0,431.2L272.3,433.3L270.1,434.8L266.8,439.6L268.8,442.6L267.4,454.0L269.4,465.9L268.3,468.3L267.4,475.3L265.7,478.7L261.7,481.8L260.5,484.9L257.2,488.4L257.0,493.4L260.2,504.6L265.5,508.9L268.6,519.1L278.5,528.6L285.1,565.4L282.2,567.7L286.7,577.3L289.0,586.4L290.6,614.3L288.2,623.4L290.3,633.0L290.1,637.4L289.8,638.9L284.7,643.3L283.7,647.1L291.7,663.4L292.1,669.0L295.3,678.2L297.2,680.3L301.3,679.0L312.7,683.7L319.1,699.6L261.5,748.5L256.8,750.0L169.0,750.0L168.8,748.0L82.7,667.3L32.2,624.3L32.3,596.2L46.1,583.0L48.8,582.1L53.4,577.7L60.6,578.6L62.2,576.8L62.8,573.6L69.4,573.4L77.1,570.9L80.9,566.7L83.8,560.7L92.8,556.0L97.4,551.7L101.9,550.7L102.5,548.7L99.6,546.0L100.2,542.8L99.4,537.6L100.5,536.2L105.0,535.9L110.9,533.3L113.0,528.5L118.8,527.4L135.8,527.8L135.6,523.3L138.0,520.6L132.7,514.3L129.5,503.6L130.1,498.7L129.0,494.4L129.1,486.5L127.9,482.6L128.7,480.7L127.1,477.8L127.9,475.0L123.2,470.6L122.0,467.9L126.2,468.1L129.6,466.4L134.2,462.7L137.7,458.4L146.9,452.8L152.1,453.3L157.2,446.8L170.3,439.6L188.9,438.0L194.1,434.3L201.7,434.1L205.3,432.1L218.9,432.1L226.4,437.0L237.1,432.7L239.6,431.2L240.7,429.1L242.9,428.3L244.2,429.9L249.1,431.6L253.4,430.6L252.9,428.2L256.1,428.8L262.7,432.9L272.0,431.2Z"],
+[0,"Albania","M421.5,332.6L421.8,328.6L420.7,326.5L426.6,317.1L427.7,320.5L431.6,319.1L434.0,323.2L437.4,325.5L438.8,331.6L437.8,338.5L436.9,339.6L437.5,344.6L440.5,351.4L444.0,352.6L445.0,357.5L443.9,360.1L441.9,361.1L439.8,367.6L435.0,370.4L436.0,374.0L434.9,374.1L434.1,376.4L432.5,376.8L430.7,375.8L428.6,369.1L423.5,365.8L421.3,361.8L422.9,362.5L423.2,361.9L421.5,356.7L423.2,351.3L422.9,341.5L424.8,337.2L424.8,334.2L421.5,332.6Z"]];
+/* nombres en castellano y dónde va la etiqueta de cada país [lon, lat] */
+const ES={Spain:'España',Portugal:'Portugal',France:'Francia','United Kingdom':'Reino Unido',Ireland:'Irlanda',Italy:'Italia',Greece:'Grecia',Turkey:'Turquía',
+  Germany:'Alemania',Austria:'Austria',Czechia:'Chequia',Netherlands:'Países Bajos',Switzerland:'Suiza',Belgium:'Bélgica',Poland:'Polonia',Hungary:'Hungría',
+  Romania:'Rumania',Bulgaria:'Bulgaria',Serbia:'Serbia',Denmark:'Dinamarca',Sweden:'Suecia',Norway:'Noruega',Morocco:'Marruecos',Algeria:'Argelia',Tunisia:'Túnez',
+  Ukraine:'Ucrania',Belarus:'Bielorrusia',Slovakia:'Eslovaquia',Croatia:'Croacia',Slovenia:'Eslovenia','Bosnia and Herz.':'Bosnia y Herzegovina',Montenegro:'Montenegro',
+  Albania:'Albania',Macedonia:'Macedonia del Norte',Kosovo:'Kosovo',Moldova:'Moldavia',Lithuania:'Lituania',Latvia:'Letonia',Estonia:'Estonia',Russia:'Rusia',
+  Luxembourg:'Luxemburgo',Liechtenstein:'Liechtenstein',Andorra:'Andorra',Malta:'Malta','Isle of Man':'Isla de Man',Jersey:'Jersey'};
+const CLB=[['España',-5.2,39.3],['Portugal',-7.9,41.3],['Francia',2.4,46.9],['Reino Unido',-1.5,52.8],['Irlanda',-8.2,52.05],['Italia',13.6,42.95],['Grecia',21.9,39.9],
+  ['Turquía',29.2,38.7],['Alemania',10.2,51],['Austria',13.6,47.3],['Chequia',16.4,49.4],['Países Bajos',6,52.9],['Suiza',8.1,46.75],['Bélgica',4.5,50.45],
+  ['Polonia',19.3,52.1],['Hungría',19.3,47.1],['Rumania',24.8,45.8],['Bulgaria',25.3,42.7],['Serbia',20.8,43.9],['Dinamarca',9.2,56.1],['Suecia',14.6,57.4],
+  ['Marruecos',-6,34.5],['Argelia',3,35.4],['Túnez',9.6,34.6],['Ucrania',28.2,49],['Bielorrusia',27.6,53.4],['Eslovaquia',19.6,48.75]];
+
+/* posición de cada etiqueta para que no se pisen las ciudades cercanas */
+const LB={madrid:[-9,4,'end'],roma:[-9,4,'end'],atenas:[-9,4,'end'],estambul:[-9,-6,'end'],cardiff:[-9,4,'end'],dublin:[-9,4,'end'],florencia:[-9,4,'end'],
+  sevilla:[-9,-3,'end'],ronda:[-5,15,'end'],malaga:[5,16,'start'],granada:[9,-3,'start'],napoles:[9,8,'start']};
+function drawMap(){
+  const s=S,dests=visDests(),ph=phase(s.t),shown=KEYS.filter(k=>k===s.city||s.path.includes(k)||dests.includes(k));
+  let g='';
+  for(let x=-30;x<=50;x+=5){const a=px(x,75),b=px(x,20);g+=`<path class="grid" d="M${a}L${b}"/>`}
+  for(let y=25;y<=70;y+=5){const a=px(-30,y),b=px(50,y);g+=`<path class="grid" d="M${a}L${b}"/>`}
+  const cur=C[s.city].c;
+  g+=GEO.map(([t,n,d])=>`<path class="land t${t}${ES[n]===cur?' cur':''}" d="${d}"><title>${ES[n]||n}</title></path>`).join('');
+  g+=CLB.map(([n,lo,la])=>{const [x,y]=px(lo,la);return `<text class="cty${n===cur?' cur':''}" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
+  g+=`<rect class="night" x="-400" y="-400" width="${+W+800}" height="${+HH+800}" opacity="${ph==='Madrugada'?.45:ph==='Noche'?.32:ph==='Tarde'?.06:0}"/>`;
+  if(s.path.length>1)g+=`<polyline class="route" points="${s.path.map(k=>px(C[k].lon,C[k].lat).join(',')).join(' ')}"/>`;
+  g+=shown.map(k=>{const [x,y]=px(C[k].lon,C[k].lat),cls=k===s.city?'here':dests.includes(k)?'dest':'';
+    const [dx,dy,an]=LB[k]||[9,4,'start'];
+    return `<g class="city ${cls}" data-k="${k}">${k===s.city?`<circle class="pulse" cx="${x}" cy="${y}" r="7"/>`:''}<circle cx="${x}" cy="${y}" r="5"/><text x="${+x+dx}" y="${+y+dy}" text-anchor="${an}">${C[k].n}</text></g>`}).join('');
+  {const [x,y]=px(...LYON);g+=`<g class="hqm"><rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2"/><text x="${+x+9}" y="${+y+14}">Interpol</text></g>`}
+  g+=`<circle id="mover" r="7" fill="#fff" stroke="#e63946" stroke-width="3" style="display:none"/>`;
+  const m=$('map');m.setAttribute('viewBox',`0 0 ${W} ${HH}`);m.innerHTML=g;
+}
+function animateTravel(a,b,ms){
+  return new Promise(res=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return res();
+    const ll=k=>typeof k==='string'?[C[k].lon,C[k].lat]:k;
+    const [x1,y1]=px(...ll(a)).map(Number),[x2,y2]=px(...ll(b)).map(Number);
+    const cx=(x1+x2)/2,cy=Math.min(y1,y2)-Math.hypot(x2-x1,y2-y1)*.3,mv=$('mover');
+    mv.style.display='';const t0=performance.now();
+    const step=now=>{const t=Math.min(1,(now-t0)/ms),u=1-t;
+      mv.setAttribute('cx',u*u*x1+2*u*t*cx+t*t*x2);mv.setAttribute('cy',u*u*y1+2*u*t*cy+t*t*y2);
+      t<1?requestAnimationFrame(step):res()};
+    requestAnimationFrame(step)});
+}
+function skyline(k,night){
+  let seed=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
+  const r=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+  let x=0,s='';
+  if(night)for(let i=0;i<26;i++)s+=`<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*40).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff" opacity=".8"/>`;
+  while(x<600){const w=18+r()*46,h=30+r()*80,t=r();
+    s+=`<rect x="${x.toFixed(0)}" y="${120-h}" width="${w.toFixed(0)}" height="${h}" fill="rgba(0,0,0,${(.18+r()*.2).toFixed(2)})"/>`;
+    if(t>.8)s+=`<path d="M${x} ${120-h}L${x+w/2} ${120-h-24}L${x+w} ${120-h}Z" fill="rgba(0,0,0,.25)"/>`;
+    else if(t>.65)s+=`<circle cx="${x+w/2}" cy="${120-h}" r="${w/2.4}" fill="rgba(0,0,0,.25)"/>`;
+    if(night)for(let wy=120-h+8;wy<114;wy+=12)for(let wx=x+5;wx<x+w-6;wx+=10)if(r()>.55)s+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="5" fill="#ffd77a" opacity=".85"/>`;
+    x+=w+2}
+  return s;
+}
+
+/* ---------- ESTADO ---------- */
+let S,tab='inv',busy=false,lastHeat=0,lastPh='';
+/* agenda del ladrón: en cada ciudad se queda unas horas, duerme de noche y viaja; la última es su escondite */
+const hr=t=>((t%24)+24)%24,q4=x=>Math.round(x*4)/4;
+/* horas de ventaja con las que arranca: el robo fue el domingo al mediodía y el aviso llegó a la noche */
+const HEAD=12;
+/* el ladrón no siempre vuela: a veces toma tren o bus para no dejar rastro en los aeropuertos */
+function thiefTrip(a,b){const d=dist(a,b),fly=d>1400||(d>650&&Math.random()<.65);return q4(fly?2.5+d/750+(C[b].noAir?1.75:0)+2:1+d/80+1)}
+function thiefRoute(order){
+  const r=[];let dep=0;
+  order.forEach((k,i)=>{
+    if(i===0){r.push({k,arr:-HEAD-0.5,dep:q4(-HEAD+2+Math.random()*2)});dep=r[0].dep;return}
+    const arr=dep+thiefTrip(order[i-1],k);
+    let L=arr+9+Math.random()*5;
+    if(hr(L)>=23||hr(L)<7)L=Math.floor(L/24)*24+(hr(L)>=23?24:0)+7.5+Math.random()*2;
+    if(i===order.length-1)L=arr+16;
+    r.push({k,arr:q4(arr),dep:q4(L)});dep=q4(L);
+  });
+  return r;
+}
+const lastP=()=>S.trail.length-1;
+function newCase(){
+  const order=shuf(KEYS).slice(0,STOPS);
+  const LAST=STOPS-1;
+  const culprit=rnd(SUS),traits=shuf(Object.keys(TR));
+  const cl=[];
+  for(let p=0;p<LAST;p++){
+    const nx=C[order[p+1]],cc=CC[nx.c],pool=shuf(nx.cl),t1=traits[p%4],t2=traits[(p+1)%4];
+    const first=cc?rnd(cc):pool.pop();
+    cl.push([
+      {cat:first[0],txt:first[1]},
+      {cat:pool[1][0],txt:pool[1][1]},
+      {cat:'Sospechoso',txt:`${rnd(DIS)}. ${TRS[t1](culprit[t1])}`},
+      {cat:pool[2][0],txt:`Un cheque falso se cobró en esta sucursal. El cajero recuerda: «${pool[2][1]}» Y un dato más: ${TRS[t2](culprit[t2]).toLowerCase()}`}
+    ]);
+  }
+  S={t:8,awake:0,money:1600+RANKS.findIndex(r=>r[1]===rank())*100,city:order[0],trail:order,route:thiefRoute(order),p:0,path:[order[0]],
+     culprit,cl,visits:{},seen:{},dcache:{},unl:{},heat:{},spot:{},warrant:null,called:false,info:false,funds:false,
+     story:{place:CRIME[order[0]][0],loot:CRIME[order[0]][1],modus:rnd(MODUS),note:rnd(NOTE),file:1000+Math.floor(Math.random()*9000)},
+     notes:[],log:[`Caso abierto: robaron ${CRIME[order[0]][1]} en ${CRIME[order[0]][0]}, ${C[order[0]].n}.`],f:{cabello:'',aficion:'',sena:'',vehiculo:''},sel:null,over:false};
+  S.start=S.money;lastHeat=0;tab='inv';render();
+}
+const onTrail=()=>S.city===S.trail[S.p];
+const heatNow=()=>{const k=S.city+'-'+S.p;return S.heat[k]===undefined?null:S.heat[k]};
+function destsFor(){
+  const key=S.city+'-'+S.p+'-'+onTrail();
+  if(S.dcache[key])return S.dcache[key];
+  let must=[];
+  if(onTrail()){if(S.p<lastP())must.push(S.trail[S.p+1]);if(S.p>0)must.push(S.trail[S.p-1])}
+  else must.push(S.trail[S.p]);
+  const free=KEYS.filter(k=>k!==S.city&&!must.includes(k));
+  /* trampas: ciudades del mismo país que el destino correcto (Ronda o Málaga, York o Edimburgo) */
+  const same=shuf(free.filter(k=>C[k].c===C[must[0]].c)).slice(0,2);
+  const others=shuf(free.filter(k=>!same.includes(k)));
+  const list=[...must,...same,...others].slice(0,4);
+  /* orden en que los testigos las van nombrando: el destino correcto aparece entre los 3 primeros */
+  const rest=shuf(list.filter(k=>k!==must[0])),pos=Math.floor(Math.random()*3);rest.splice(pos,0,must[0]);
+  return S.dcache[key]=rest;
+}
+const back=()=>S.path.length>1?S.path[S.path.length-2]:null;
+const vkey=()=>S.city+'-'+S.p+'-'+onTrail();
+function visDests(){
+  const v=[...destsFor()],b=back();
+  if(b&&b!==S.city&&!v.includes(b))v.push(b);
+  return v;
+}
+function nextSlot(slots){const d=Math.floor(S.t/24),h=S.t-d*24;for(const s of slots)if(s>=h+.5)return d*24+s;return (d+1)*24+slots[0]}
+function hub(a,b){let best=null,bv=1e9;for(const k of KEYS){if(k===a||k===b||ISL.includes(k)||C[k].noAir)continue;const v=dist(a,k)+dist(k,b);if(v<bv){bv=v;best=k}}return C[best].n}
+/* horas de la noche (23 a 7) que caen dentro de un tramo */
+const ISL=['santorini','dublin'];
+const nightOverlap=(a,b)=>{let m=0;for(let n=-1;n<9;n++){const ws=24*n+23,we=ws+8;m=Math.max(m,Math.min(b,we)-Math.max(a,ws))}return m};
+function options(a,b){
+  const d=dist(a,b),o=[],fm=has('card')?.85:1,ff=has('fast')?1:0,isl=ISL.includes(a)||ISL.includes(b);
+  /* ciudades sin aeropuerto: el vuelo llega a la ciudad vecina y seguís en bus o tren */
+  const na=[a,b].filter(k=>C[k].noAir),apx=na.length*1.75,apl=na.length?' + bus/tren desde '+na.map(k=>C[k].noAir).join(' y '):'';
+  const slow=(a==='londres'||b==='londres'?1:0)+(a==='estambul'||b==='estambul'?d/300:0);
+  if(d>250)o.push({l:'Vuelo directo'+apl,dep:nextSlot([7,9,11,13,15,17,19,21]),dur:q(2.5+d/750-ff+apx),c:Math.round((75+d*.165)*fm+na.length*15)});
+  if(d>600)o.push({l:'Vuelo con escala en '+hub(a,b)+apl,dep:nextSlot([6,12,18]),dur:q(5.5+d/650-ff+apx),c:Math.round((30+d*.065)*fm+na.length*15)});
+  if(!isl&&d<=2000)o.push({l:'Tren de día',dep:nextSlot([7,12,17]),dur:q(.5+d/120+slow),c:Math.round(15+d*.085)});
+  if(!isl&&d>=600&&d<=2600)o.push({l:'Tren nocturno con litera',dep:nextSlot([21.5]),dur:q(Math.max(d/85,9.5)),c:Math.round(30+d*.1)});
+  if(!isl&&d<=2600)o.push({l:'Autobús',dep:nextSlot([8,15,22]),dur:q(1+d/65+slow),c:Math.round(8+d*.045)});
+  (FERRY[a+'-'+b]||FERRY[b+'-'+a]||[]).forEach(f=>o.push({l:f.l,dep:nextSlot(f.s),dur:f.d,c:f.c}));
+  o.forEach(x=>{x.arr=x.dep+x.dur;x.sleep=nightOverlap(x.dep,x.arr)>=5;
+    /* si la salida es a la mañana siguiente, dormís antes en un hotel de esta ciudad */
+    const wn=nightOverlap(S.t,x.dep)>=5;x.hotelBefore=wn&&!roomOk(a,x.dep-4)?C[a].hotel:0;
+    const awDep=wn?Math.max(0,x.dep%24-7):S.awake+(x.dep-S.t),hr=x.arr%24;
+    x.total=x.c+x.hotelBefore;
+    x.awakeArr=x.sleep?(hr<7||hr>=23?0:hr-7):awDep+x.dur;
+    /* estimación: ¿vas a necesitar hotel al llegar? (agotado, o llegás de noche sin haber dormido) */
+    x.forced=!x.sleep&&x.awakeArr>=AWAKE;
+    x.hotelAfter=x.forced||(!x.sleep&&(hr>=21||hr<6)&&x.awakeArr>=8)||(!x.sleep&&x.awakeArr>=AWAKE-4)?C[b].hotel:0;
+    x.est=x.total+x.hotelAfter});
+  return o.sort((x,y)=>x.arr-y.arr);
+}
+
+/* ---------- TIEMPO Y CANSANCIO ---------- */
+function pass(h){S.t+=h;S.awake+=h;tired()}
+/* hotel: una noche pagada vale hasta el checkout de las 11:00; mientras tanto, volver a la habitación es gratis */
+const CHECKOUT=11,MINSLEEP=6;
+const nextCheckout=t=>{let c=Math.floor(t/24)*24+CHECKOUT;if(c<t)c+=24;return c};
+const roomOk=(k=S.city,t=S.t)=>S.room&&S.room.city===k&&t<S.room.until;
+function hotelStay(){
+  const c=C[S.city],free=roomOk(),cost=free?0:c.hotel;
+  S.money-=cost;S.t+=SLEEP;S.awake=0;
+  if(!free)S.room={city:S.city,until:nextCheckout(S.t)};
+  return cost;
+}
+function tired(){
+  if(S.awake>=AWAKE){const c=C[S.city],cost=hotelStay();
+    S.log.unshift(`Te venció el cansancio: hotel obligado en ${c.n}, ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}.`);
+    toast(`Llevabas ${AWAKE} h despierto: dormiste en un hotel de ${c.n} (${cost?'−'+eur(cost):'ya estaba pagado'}).`)}
+}
+function sleep(){if(busy||S.over||S.awake<MINSLEEP)return;FX.desk();const c=C[S.city],cost=hotelStay();S.log.unshift(`Dormiste en un hotel de ${c.n}: ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}. Checkout ${fmt(S.room.until)}.`);if(!checkEnd())render()}
+function waitFor(i){const p=i===3?BANK:C[S.city].pl[i],t=nextOpen(p);if(t===null)return;const h=t-S.t;S.log.unshift(`Esperaste ${dur(h)} a que abra ${p[0]}.`);pass(h);if(!checkEnd())render()}
+/* rumbo aproximado entre dos ciudades */
+function compass(a,b){a=C[a];b=C[b];const ang=Math.atan2(b.lat-a.lat,(b.lon-a.lon)*Math.cos(46*Math.PI/180))*180/Math.PI;
+  return ['este','noreste','norte','noroeste','oeste','suroeste','sur','sureste'][((Math.round(ang/45)%8)+8)%8]}
+/* dónde está el ladrón respecto de la ciudad del rastro en la que estás */
+function thiefState(){const r=S.route[S.p];if(!onTrail())return{s:'no'};if(S.t<r.arr)return{s:'pronto',arr:r.arr};if(S.t<r.dep)return{s:'aqui'};return{s:'fue',ago:S.t-r.dep}}
+function checkEnd(){if(S.over)return true;
+  const L=S.route[S.route.length-1];
+  if(S.t>=L.dep&&L.dep<=DEAD){end(false,`Llegaste tarde: ${S.culprit.n}, alias «${S.culprit.a}», llegó a su escondite en ${C[L.k].n}, esperó a su contacto y desapareció.`);return true}
+  if(S.t>DEAD){end(false,'Se acabó el tiempo. El sospechoso cruzó la frontera y desapareció.');return true}return false}
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4200)}
+
+/* ---------- ACCIONES ---------- */
+function investigate(i){
+  if(busy||S.over)return;
+  const key=S.city+'-'+S.p+'-'+onTrail()+'-'+i,pl=i===3?BANK:C[S.city].pl[i];
+  const again=S.seen[key]&&S.seen[key].retry&&thiefState().s!=='pronto';
+  if((S.seen[key]&&!again)||!isOpen(pl,S.t))return;
+  const vk=S.city+'-'+S.p,n=S.visits[vk]||0;S.visits[vk]=n+1;
+  const hrs=i===3?3:[1,2,3,3][Math.min(n,3)];
+  const first=heatNow()===null;
+  S.heat[vk]=onTrail()?S.p:-1;
+  S.log.unshift(`${pl[0]}: ${hrs} h.`);
+  S.t+=hrs;S.awake+=hrs;
+  if(checkEnd())return;
+  const ts=thiefState();let r,alarm=false;
+  if(ts.s==='no'){
+    const from=S.route[S.p],nx=S.trail[S.p+1];
+    if(n>0||!nx)r={cat:'',txt:rnd(NADA)};
+    else if(S.t<from.dep)r={cat:'Pista',txt:`Por acá no pasó nadie así. Un colega me contó que todavía anda por ${C[from.k].n}.`};
+    else r={cat:'Pista',txt:`Por acá no vino. Pero en la terminal escuché que desde ${C[from.k].n} siguió hacia el ${compass(from.k,nx)}, ${C[nx].c===C[from.k].c?'sin salir del país':'a otro país'}.`};
+  }
+  else if(ts.s==='aqui'){
+    /* primer testigo que lo vio: alarma; el siguiente lugar es el encuentro */
+    if(S.spot[vk]){S.seen[key]={cat:'',txt:''};capture();return}
+    S.spot[vk]=true;alarm=true;
+    const tr=shuf(Object.keys(TR))[0];
+    r={cat:'Sospechoso',txt:`¡Agente! Hace menos de una hora vi a alguien sospechoso. ${TRS[tr](S.culprit[tr])} Tenga cuidado, anda cerca.`};
+  }
+  else if(ts.s==='pronto')r={retry:true,cat:'Pista',txt:`Todavía no llegó nadie así, pero hay una reserva a nombre de un viajero que encaja con la descripción: llega ${fmt(ts.arr)}.`};
+  else{
+    const c=S.cl[S.p][i];
+    /* un rastro viejo deja testigos que se acuerdan menos */
+    const vague=ts.ago>36&&i===2;
+    r={cat:vague?'':c.cat,txt:`Pasó por aquí ${ago(ts.ago)}. `+(vague?'No me acuerdo bien de su cara, pasó hace mucho.':c.txt)};
+  }
+  const vk2=vkey(),before=visDests();
+  S.unl[vk2]=(S.unl[vk2]||0)+(n===0?2:1);
+  const nuevos=visDests().filter(k=>!before.includes(k));
+  r={...r,u:nuevos};
+  if(nuevos.length)S.log.unshift(`Nuevas conexiones desde ${C[S.city].n}: ${nuevos.map(k=>C[k].n).join(', ')}.`);
+  S.seen[key]=r;
+  onTrail()?FX.clue():FX.nada();
+  if(r.cat)S.notes.unshift({city:C[S.city].n,place:pl[0],...r});
+  tired();
+  if(checkEnd())return;
+  render();
+  if(alarm)radar();
+  else if(first&&ts.s==='fue'){toast(`${HEATN[heatOf(ts.ago)]}: se fue ${ago(ts.ago)}.`);FX.up()}
+}
+function informant(){
+  if(S.info||busy)return;
+  S.info=true;S.log.unshift(onTrail()?'Informante: «Sí, pasó por aquí. Vas bien.»':'Informante: «Por aquí no pasó. Volvé sobre tus pasos.»');
+  S.heat[S.city+'-'+S.p]=onTrail()?S.p:-1;pass(1);if(!checkEnd())render();
+}
+async function travel(to,o){
+  if(busy||S.over||S.money<o.total)return;
+  busy=true;const from=S.city;
+  S.money-=o.total;
+  if(o.hotelBefore)S.log.unshift(`Dormiste en un hotel de ${C[from].n} antes de salir: −${eur(o.hotelBefore)}.`);
+  S.log.unshift(`${o.l} a ${C[to].n}: −${eur(o.c)}, salida ${fmt(o.dep)}, llegada ${fmt(o.arr)}.${o.sleep?' Dormiste a bordo.':''}`);
+  FX.coin();setMusic(null);setTimeout(()=>FX.travel(o.l),200);
+  await animateTravel(from,to,1500);
+  S.t=o.arr;S.awake=o.awakeArr;
+  if(onTrail()&&S.p<lastP()&&to===S.trail[S.p+1]&&S.t>=S.route[S.p].dep)S.p++;
+  S.city=to;S.path.push(to);S.sel=null;tab='inv';busy=false;$('panel').scrollTop=0;$('scene').classList.remove('compact');
+  tired();
+  if(checkEnd())return;
+  render();
+  arrival(()=>{if(S.p===2&&onTrail()&&!S.called){S.called=true;call()}});
+}
+function emergency(){if(S.funds)return;S.funds=true;S.money+=400;S.log.unshift('La central te giró €400 de emergencia. Va a quedar en tu legajo.');render()}
+function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emitida contra ${SUS[id].n} (1 h de trámite).`);pass(1);if(!checkEnd())render()}
+
+/* ---------- SUPERPOSICIONES ---------- */
+function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html;$('ov').hidden=false;const b=$('ovbox').querySelector('button');b&&b.focus()}
+function hide(){$('ov').hidden=true}
+function arrival(after){
+  const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c);
+  if(isNew){P.flags.push(c.c);saveP()}
+  FX.chime();setMusic(mus(S.city));
+  show(`<div class="hd" style="background:${c.col}"><p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
+  <div class="bd">${flag(c.c,'bigflag')}
+  <div class="facts"><div><small>Capital</small>${co.cap}</div><div><small>Idioma</small>${co.id}</div><div><small>Moneda</small>${co.mon}</div></div>
+  <p style="margin:0">${co.dato}${c.dato?' '+c.dato:''}</p>
+  <p class="foot" style="margin:0">Suena: ${MUSNAME[mus(S.city)]} · Hotel en ${c.n}: ${eur(c.hotel)} la noche · llevás ${dur(S.awake)} despierto</p>
+  <button id="ok" class="red">Empezar a investigar</button></div>`);
+  $('ok').onclick=()=>{hide();after&&after()};
+}
+function radar(){
+  FX.radar();
+  show(`<div class="hd" style="background:var(--red)"><h2>¡Está en esta ciudad!</h2><p>El rastro es fresco: el sospechoso anda a pocas cuadras.</p></div>
+  <div class="bd"><div class="radar"><i></i><i></i><i></i><b></b></div>
+  <p style="margin:0">Asegurate de tener la orden de arresto en el Archivo antes de seguir investigando: el próximo paso puede ser el encuentro.</p>
+  <button id="ok" class="red">Seguir</button></div>`);
+  $('ok').onclick=hide;
+}
+function call(){
+  const c=rnd(C[S.trail[3]].cl);
+  FX.phone();
+  show(`<div class="hd"><h2>Llamada entrante</h2><p>Número oculto · ${fmt(S.t)}</p></div><div class="bd">
+  <p class="say">«¿Ya me extrañás, agente? Te dejo un regalito, porque me caés bien: ${c[1].charAt(0).toLowerCase()+c[1].slice(1)} ¡Atrápame si puedes!»</p>
+  <button id="ok" class="red">Colgar y anotar la pista</button></div>`,'box phone');
+  S.notes.unshift({city:C[S.city].n,place:'Llamada anónima',cat:c[0],txt:c[1]});
+  $('ok').onclick=()=>{hide();render()};
+}
+function capture(){
+  const ok=S.warrant===S.culprit.id;
+  if(ok)end(true,`Acorralaste a ${S.culprit.n}, alias «${S.culprit.a}», en ${C[S.city].n}. Con la orden en mano, el arresto es tuyo.`);
+  else if(S.warrant!==null)end(false,`Encontraste al sospechoso, pero tu orden era contra ${SUS[S.warrant].n}. Era ${S.culprit.n}, y se te escapó entre la multitud.`);
+  else end(false,`Encontraste a ${S.culprit.n}, alias «${S.culprit.a}», pero no tenías orden de arresto. Tuviste que dejarlo ir.`);
+}
+function end(win,msg){
+  S.over=true;heart=0;setMusic(null);
+  setTimeout(()=>win?FX.win():FX.lose(),400);
+  let lines='';
+  if(win){
+    const left=Math.max(0,DEAD-S.t),save=Math.max(0,S.money)*.5,bonus=left*10,base=S.funds?0:300,rew=Math.round(base+save+bonus);
+    lines=`<p>Recompensa: ${eur(base)} base${S.funds?' (perdida por pedir fondos)':''} + ${eur(save)} (50% del presupuesto que ahorraste) + ${eur(bonus)} (${Math.floor(left)} h de margen) = <b>${eur(rew)}</b>.</p>`;
+    P.solved++;P.sav+=rew;saveP();
+  }
+  show(`<div class="hd" style="background:${win?'var(--sea)':'var(--red)'}"><h2>${win?'¡Caso resuelto!':'Caso perdido'}</h2></div><div class="bd">
+  ${win?'<div class="radar"><i></i><i></i><i></i><b></b></div>':''}
+  <p>${msg}</p>${lines}
+  <p class="foot">Ruta del sospechoso: ${S.route.map((r,i)=>`${C[r.k].n}${i===S.route.length-1?' (escondite)':''}`).join(' → ')}</p>
+  <button id="ok">Volver a la central</button></div>`);
+  $('ok').onclick=hq;
+}
+function briefing(){
+  const s=S.story,c=C[S.city];
+  show(`<div class="hd"><small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
+  <div class="bd">
+  <p class="story">El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.</p>
+  <p class="say">Comisaria Duval, jefa de la central: «Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»</p>
+  <div class="facts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
+  <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
+  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);FX.travel('Vuelo');await animateTravel(LYON,S.city,1600);busy=false;arrival()};
+}
+function hq(){
+  setMusic('hq');
+  const r=rank(),ri=RANKS.findIndex(x=>x[1]===r),nx=RANKS[ri+1];
+  const pct=nx?Math.round((P.solved-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100;
+  show(`<div class="hd"><h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
+  <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} casos)`:'Rango máximo del prototipo'}</p></div>
+  <p style="margin:0">Cada caso empieza el lunes a las 08:00 y tenés hasta el domingo a las 20:00. El ladrón no te espera: se queda unas horas en cada ciudad, duerme de noche y sigue viaje hacia su escondite. Si sos rápido lo alcanzás antes; si llega al escondite, se te escapa. Los lugares tienen horario: el aeropuerto está abierto 24 h, un museo cierra a la tarde y el banco abre de 8 a 13 de lunes a viernes. Podés seguir de noche si algo está abierto, pero después de ${AWAKE} h despierto tenés que dormir: en un hotel (se paga) o a bordo de un viaje nocturno (gratis). Antes del arresto, emití la orden en el Archivo.</p>
+  <h3 class="big" style="font-size:24px">Tienda</h3>
+  <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>
+  <button id="ok" class="red">Aceptar caso nuevo</button>
+  <button id="reset" class="ghost">Reiniciar carrera</button></div>`);
+  $('ok').onclick=()=>{newCase();briefing()};
+  $('reset').onclick=()=>{P={sav:0,solved:0,items:[],flags:[]};saveP();hq()};
+  $('ovbox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(s=>s[0]===b.dataset.buy);if(P.sav>=it[3]){P.sav-=it[3];P.items.push(it[0]);saveP();hq()}});
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  const c=C[S.city],ph=phase(S.t),night=ph==='Noche'||ph==='Madrugada';
+  $('sRank').textContent=rank();
+  $('sPhase').textContent=ph;
+  $('sTime').innerHTML=(night?MOON:SUN)+fmt(S.t);
+  const left=DEAD-S.t;$('sLeft').textContent=`${Math.max(0,Math.floor(left))} h`;$('sLeft').className=left<24?'warn':'';
+  $('sMoney').textContent=eur(S.money);$('sMoney').className=S.money<200?'warn':'';
+  $('top').style.background=TOPC[ph]||'';
+  $('scene').style.background=c.col;$('tint').style.background=TINT[ph];$('sky').innerHTML=skyline(S.city,night);
+  $('cName').innerHTML=flag(c.c)+c.n;$('cBlurb').textContent=`${c.c} · ${c.b}`;
+  /* rastro */
+  const h=heatNow(),ts=thiefState();
+  const lvl=h===null?null:h<0?0:ts.s==='aqui'?6:ts.s==='pronto'?3:heatOf(ts.ago);
+  const label=lvl===null?'¿Pasó por acá? Hablá con un testigo':lvl===0?'Rastro perdido: no pasó por acá':ts.s==='aqui'?'¡Está en esta ciudad!':ts.s==='pronto'?`Todavía no llegó · llega ${fmt(ts.arr)}`:`${HEATN[lvl]} · se fue ${ago(ts.ago)}`;
+  const ra=$('rastro');
+  ra.style.setProperty('--beat',lvl?`${(2.2-lvl*.3).toFixed(2)}s`:'3s');
+  ra.innerHTML=`<b><span class="dot"></span>${label}</b><div class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${lvl&&i<=lvl?'on':''}"></i>`).join('')}</div>`;
+  if(lvl!==null&&lvl>lastHeat){ra.classList.remove('up');void ra.offsetWidth;ra.classList.add('up')}
+  if(lvl!==null)lastHeat=lvl;
+  heart=S.over?0:lvl||0;
+  if(ph!==lastPh){lastPh=ph;musVol()}
+  ['inv','via','arc','not'].forEach(t=>$('tb-'+t).setAttribute('aria-selected',t===tab));
+  const pn=$('panel');
+  if(tab==='inv'){
+    const vk=S.city+'-'+S.p,n=S.visits[vk]||0,pct=Math.min(100,S.awake/AWAKE*100);
+    const room=roomOk(),sleepy=S.awake>=MINSLEEP;
+    pn.innerHTML=`<div class="hotel"><div class="m"><b>Hotel en ${c.n}: ${eur(c.hotel)} la noche</b>
+      ${room?`<span>Habitación pagada hasta el checkout: ${fmt(S.room.until)}</span>`:''}
+      <span>Despierto ${dur(S.awake)} de ${AWAKE} h${S.awake>=AWAKE-4?' · te queda poco antes de tener que dormir':''}</span>
+      <div class="tired"><i class="${pct>75?'hi':''}" style="width:${pct}%"></i></div></div>
+      <button class="ghost" id="slp" ${sleepy?'':'disabled'}>${sleepy?`Dormir ${SLEEP} h · ${room?'ya pagado':eur(c.hotel)}`:`Sin sueño todavía (desde ${MINSLEEP} h despierto)`}</button></div>`
+      +c.pl.map((p,i)=>placeHTML(i,p,[1,2,3,3][Math.min(n,3)])).join('')+placeHTML(3,BANK,3)
+      +(has('info')&&!S.info?`<button class="ghost" id="inf">Llamar a tu informante (1 h, una vez por caso)</button>`:'')
+      +`<div id="log">${S.log.slice(0,6).map(l=>`<p>${l}</p>`).join('')}</div>`;
+    pn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>investigate(+b.dataset.i));
+    pn.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>waitFor(+b.dataset.w));
+    $('slp').onclick=sleep;
+    $('inf')&&($('inf').onclick=informant);
+  }else if(tab==='via'){
+    const ds=visDests(),hidden=destsFor().filter(k=>!ds.includes(k)).length;
+    let x=`<p style="margin:0">${ds.length?`Desde ${c.n} podés viajar a estas ciudades. Elegí destino y después cómo viajar.`:'Todavía no sabés a dónde se puede ir desde aquí.'}${hidden?` Investigá más lugares para descubrir ${hidden===1?'otro destino':'más destinos'}.`:''}</p><div class="dests">${ds.map(k=>`<button data-d="${k}" class="${S.sel===k?'on':''}"><span>${C[k].n}</span></button>`).join('')}</div>`;
+    if(S.sel){
+      const os=options(S.city,S.sel);
+      x+=`<div class="board"><h3>Salidas a ${C[S.sel].n}</h3>
+      <div class="binfo"><span>${Math.round(dist(S.city,S.sel))} km</span><span>Ahora ${fmt(S.t)}, ${ph.toLowerCase()}</span><span>Hotel en ${C[S.sel].n}: ${eur(C[S.sel].hotel)}</span><span>Hotel aquí: ${eur(c.hotel)}</span></div>
+      <div class="bhead"><span>Transporte</span><span class="hide">Llega</span><span class="hide">Duración</span><span class="r">Pasaje</span></div>
+      ${os.map((o,i)=>`<button class="dep" data-o="${i}" ${S.money<o.total?'disabled':''}>
+        <span><b>${o.l}</b><small>Sale ${fmt(o.dep)} · ${phase(o.dep).toLowerCase()}</small><small class="mob">Llega ${fmt(o.arr)} · ${dur(o.dur)}</small></span>
+        <span class="hide"><b>${fmt(o.arr)}</b><small>${phase(o.arr).toLowerCase()}</small></span>
+        <span class="hide"><b>${dur(o.dur)}</b></span>
+        <span class="r"><span class="cost">${eur(o.c)}</span></span>
+        <span class="dfoot">${o.sleep?'<span class="pill ok">Dormís a bordo, sin hotel</span>':o.forced?`<span class="pill bad">Llegás agotado: hotel obligado ${eur(o.hotelAfter)}</span>`:o.hotelAfter?`<span class="pill bad">Hotel al llegar: ${eur(o.hotelAfter)}</span>`:'<span class="pill ok">Llegás con energía</span>'}${o.hotelBefore?`<span class="pill bad">Hotel antes de salir: ${eur(o.hotelBefore)}</span>`:''}<span class="tot">Total aprox. <b>${eur(o.est)}</b></span></span></button>`).join('')}</div>`;
+      if(os.every(o=>S.money<o.total)&&!S.funds)x+=`<button class="red" id="emg">Pedir fondos de emergencia a la central (+€400)</button>`;
+    }
+    pn.innerHTML=x;
+    pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.d;render()});
+    if(S.sel){const os=options(S.city,S.sel),to=S.sel;pn.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>travel(to,os[+b.dataset.o]))}
+    $('emg')&&($('emg').onclick=emergency);
+  }else if(tab==='arc'){
+    const f=S.f,m=SUS.filter(s=>Object.keys(f).every(k=>!f[k]||s[k]===f[k]));
+    pn.innerHTML=`<p style="margin:0">Marcá lo que sabés del sospechoso. Con un único candidato podés emitir la orden de arresto.</p>
+    <div class="filters">${Object.keys(TR).map(k=>`<label>${TRL[k]}<select data-f="${k}"><option value="">No sé</option>${TR[k].map(v=>`<option ${f[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="sus">${SUS.map(s=>`<div class="s ${m.includes(s)?'':'out'} ${S.warrant===s.id?'war':''}"><span class="av" style="background:${s.col}">${s.n.split(' ').map(w=>w[0]).join('')}</span><span><b>${s.n}</b><br><small>«${s.a}»</small></span></div>`).join('')}</div>
+    ${S.warrant!==null?`<p class="say">Orden vigente contra <b>${SUS[S.warrant].n}</b>.</p>`:''}
+    <button class="red" id="war" ${m.length!==1||S.warrant===m[0]?.id?'disabled':''}>${m.length===1?`Emitir orden contra ${m[0].n} (1 h)`:`${m.length} candidatos: necesitás más pistas`}</button>`;
+    pn.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{S.f[s.dataset.f]=s.value;render()});
+    $('war').onclick=()=>m.length===1&&warrant(m[0].id);
+  }else{
+    pn.innerHTML=`<p class="say"><small>Expediente #${S.story.file}</small><br>Robaron ${S.story.loot} ${del(S.story.place)}, en ${C[S.trail[0]].n}. ${S.story.modus} Nota en la vitrina: «${S.story.note}»</p>`+(S.notes.length?S.notes.map(n=>`<p class="say"><small>${n.city} · ${n.place}</small><br>${has('guide')&&n.cat?`<span class="chip">${n.cat}</span>`:''}${n.txt}</p>`).join(''):'<p style="margin:0">Todavía no anotaste pistas. Investigá lugares de la ciudad.</p>')
+      +`<h3 class="big" style="font-size:24px;margin-top:8px">Banderas que conociste (${P.flags.length} de ${Object.keys(CO).length})</h3><div class="flags">${P.flags.map(f=>`<figure>${flag(f)}<figcaption>${f}</figcaption></figure>`).join('')}</div>`;
+  }
+  drawMap();
+}
+function placeHTML(i,p,hrs){
+  const key=S.city+'-'+S.p+'-'+onTrail()+'-'+i,r=S.seen[key],open=isOpen(p,S.t),no=!open&&nextOpen(p);
+  /* si el testigo dijo que todavía no llegó, cuando llegue se le puede volver a preguntar */
+  const again=r&&r.retry&&thiefState().s!=='pronto';
+  return `<div class="place"><span><h3>${p[0]}</h3><small>${i===3?p[1]:'Testigo: '+p[1]}</small>
+    <small>${hoursTxt(p)} · ${open?'<span class="open">Abierto ahora</span>':`<span class="closed">Cerrado${no?', abre '+fmt(no):''}</span>`}</small></span>
+  ${r&&!again?'':open?`<button class="ghost" data-i="${i}" ${busy?'disabled':''}>${again?'Volver a preguntar':'Ir'} · ${hrs} h</button>`:no?`<button class="ghost" data-w="${i}">Esperar ${dur(no-S.t)}</button>`:''}
+  ${r&&r.txt?`<p class="say">${has('guide')&&r.cat?`<span class="chip">${r.cat}</span>`:''}${r.txt}${r.u&&r.u.length?`<br><small>Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:''}</p>`:''}</div>`;
+}
+
+['inv','via','arc','not'].forEach(t=>$('tb-'+t).onclick=()=>{if(!busy){tab=t;render();$('panel').scrollTop=0}});
+/* al bajar, la escena se achica; al volver arriba, se muestra entera */
+$('panel').addEventListener('scroll',e=>{const y=e.target.scrollTop,sc=$('scene');if(y>40)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
+$('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';render()}});
+
+$('bMus').onclick=()=>{A.music=!A.music;saveA();sndBtns();ac();musVol()};
+$('bFx').onclick=()=>{A.fx=!A.fx;saveA();sndBtns();if(ac())fG.gain.value=A.fx?.6:0};
+document.addEventListener('pointerdown',()=>ac(),{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest('button'))FX.tick()},{capture:true});
+sndBtns();
+newCase();hq();
+}
+</script>
+</body>
+</html>
