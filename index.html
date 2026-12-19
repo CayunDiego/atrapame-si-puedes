@@ -244,6 +244,44 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
 .story{font-size:17px;margin:0}
 #map .hqm rect{fill:#fff;stroke:var(--red);stroke-width:2}
 #map .hqm text{font:700 11px var(--ui);fill:light-dark(#14222a,#e9f0f2);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+/* ---------- CELULAR: pantallas que se alternan, datos fijos arriba y navegación fija abajo ---------- */
+.hcity,.htrail{display:none}
+@media(max-width:900px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  #top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px 7px}
+  .logo,.st-rank{display:none}
+  .stat{padding:3px 7px 3px 3px;gap:5px;border-radius:11px}
+  .stat .ic{width:26px;height:26px;border-radius:8px}.stat .ic svg{width:18px;height:18px}
+  .stat small{font-size:9.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b{font-size:15px}
+  .snd{grid-row:1/3;grid-column:4;flex-direction:column;gap:5px}
+  .snd button{min-height:0;height:calc(50% - 2.5px);padding:0 9px}.snd .lbl{display:none}
+  .hcity{display:flex;grid-column:1/3;align-items:center;gap:7px;background:rgba(0,0,0,.26);border:2px solid rgba(0,0,0,.4);border-radius:11px;padding:3px 9px;min-height:34px;overflow:hidden}
+  .hcity svg{width:26px;height:auto;flex:none;border-radius:3px;border:1.5px solid var(--edge)}
+  .hcity b{font:400 16px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .htrail{display:flex;grid-column:3;align-items:center;gap:6px;background:rgba(0,0,0,.26);border:2px solid rgba(0,0,0,.4);border-radius:11px;padding:3px 8px;font-size:11.5px;font-weight:700;line-height:1.1;min-height:34px}
+  .htrail .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;animation:beat var(--beat,2s) infinite}
+  .htrail.cold .dot{background:#9fb2ba;animation:none}
+  .htrail.hot{background:var(--red);border-color:var(--edge)}.htrail.hot .dot{background:#fff}
+  #game{flex:1;min-height:0;display:block;position:relative;overflow:hidden}
+  #mapwrap,#side{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.3,1),opacity .3s,visibility 0s}
+  #mapwrap{display:flex;align-items:center;justify-content:center;padding:8px 8px calc(84px + env(safe-area-inset-bottom))}
+  #map{max-height:100%;width:100%}
+  #maptag{bottom:calc(80px + env(safe-area-inset-bottom));font-size:10.5px}
+  #side{border-left:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  [data-screen=map] #side{transform:translateX(35%);opacity:0;visibility:hidden;pointer-events:none;transition-delay:0s,0s,.38s}
+  body:not([data-screen=map]) #mapwrap{transform:translateX(-35%);opacity:0;visibility:hidden;pointer-events:none;transition-delay:0s,0s,.38s}
+  #scene{min-height:150px;padding:14px 16px 12px}
+  #scene h2{font-size:32px}#scene h2 svg{width:38px}
+  #scene p{font-size:14px}
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;gap:5px;padding:7px 7px calc(8px + env(safe-area-inset-bottom));border-top:3px solid var(--edge);border-bottom:0;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  #tabs button{min-height:54px;font-size:11.5px;padding:4px 2px;border-radius:11px}
+  #tb-map{display:flex!important}
+  #panel{padding:12px 10px 20px}
+  #toast{top:112px}
+  #trip{top:8px;padding:6px 10px}#trip b{font-size:15px}
+  .box .hd{padding:18px}.box .hd h2{font-size:28px}.box .bd{padding:14px 16px 18px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
 </style>
 </head>
@@ -254,6 +292,7 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
   <div class="stat st-time"><span class="ic" id="sTimeIc"></span><span><small id="sPhase">Mañana</small><b id="sTime">Lun 08:00</b></span></div>
   <div class="stat st-left"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 20h6l-3-3z" fill="#f4b63f"/></svg></span><span><small>Te quedan</small><b id="sLeft">156 h</b></span></div>
   <div class="stat st-money"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4b63f" stroke="#1b2329" stroke-width="1.5"/><path d="M15.5 8.2a4.5 4.5 0 1 0 0 7.6M7 10.5h6M7 13.5h6" fill="none" stroke="#1b2329" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><small>Presupuesto</small><b id="sMoney">€0</b></span></div>
+  <div class="hcity" id="hCity"></div><div class="htrail" id="hTrail"></div>
   <div class="snd"><button id="bMus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg><span class="lbl">Música</span></button><button id="bFx" aria-pressed="true" aria-label="Efectos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Efectos</span></button></div>
 </header>
 <main id="game">
@@ -856,6 +895,14 @@ function skyline(k,night){
 }
 
 /* ---------- ESTADO ---------- */
+/* en el celular se ve una pantalla por vez: el mapa o el panel de la pestaña activa */
+const MOB=matchMedia('(max-width:900px)');let mapView=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function screen(){const m=MOB.matches&&mapView,tb=$('tabs');
+  /* la barra de navegación vive fuera del panel en el celular, para quedar fija aunque el panel se oculte */
+  if(MOB.matches&&tb.parentNode!==document.body)document.body.insertBefore(tb,$('ov'));
+  else if(!MOB.matches&&tb.parentNode===document.body)$('side').insertBefore(tb,$('panel'));
+  document.body.dataset.screen=m?'map':tab;$('tb-map').setAttribute('aria-selected',m);['inv','via','arc','not'].forEach(t=>$('tb-'+t).setAttribute('aria-selected',!m&&t===tab))}
 let S,tab='inv',busy=false,lastHeat=0,lastPh='',lastTab='',lastCity='';
 /* agenda del ladrón: en cada ciudad se queda unas horas, duerme de noche y viaja; la última es su escondite */
 const hr=t=>((t%24)+24)%24,q4=x=>Math.round(x*4)/4;
@@ -1040,10 +1087,12 @@ async function travel(to,o){
   if(o.hotelBefore)S.log.unshift(`Dormiste en un hotel de ${C[from].n} antes de salir: −${eur(o.hotelBefore)}.`);
   S.log.unshift(`${o.l} a ${C[to].n}: −${eur(o.c)}, salida ${fmt(o.dep)}, llegada ${fmt(o.arr)}.${o.sleep?' Dormiste a bordo.':''}`);
   FX.coin();setMusic(null);
+  /* en el celular el viaje se ve en el mapa */
+  if(MOB.matches){mapView=true;screen();await wait(420)}
   await animateTravel(from,to,0,o.l,{t0:S.t,t1:o.arr});
   S.t=o.arr;S.awake=o.awakeArr;
   if(onTrail()&&S.p<lastP()&&to===S.trail[S.p+1]&&S.t>=S.route[S.p].dep)S.p++;
-  S.city=to;S.path.push(to);S.sel=null;tab='inv';busy=false;$('panel').scrollTop=0;$('scene').classList.remove('compact');
+  S.city=to;S.path.push(to);S.sel=null;tab='inv';mapView=false;busy=false;$('panel').scrollTop=0;$('side').scrollTop=0;$('scene').classList.remove('compact');
   tired();
   if(checkEnd())return;
   render();
@@ -1114,7 +1163,7 @@ function briefing(){
   <p class="say">Comisaria Duval, jefa de la central: «Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»</p>
   <div class="facts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
   <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
-  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;arrival()};
+  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);if(MOB.matches){mapView=true;screen();await wait(420)}await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;mapView=false;render();arrival()};
 }
 function hq(){
   setMusic('hq');
@@ -1154,7 +1203,9 @@ function render(){
   if(lvl!==null)lastHeat=lvl;
   heart=S.over?0:lvl||0;
   if(ph!==lastPh){lastPh=ph;musVol()}
-  ['inv','via','arc','not'].forEach(t=>$('tb-'+t).setAttribute('aria-selected',t===tab));
+  screen();
+  {const hc=$('hTrail'),short=lvl===null?'¿Pasó por acá?':lvl===0?'Rastro perdido':ts.s==='aqui'?'¡Está acá!':ts.s==='pronto'?'Llega '+fmt(ts.arr):HEATN[lvl];
+   $('hCity').innerHTML=flag(c.c)+'<b>'+c.n+'</b>';hc.innerHTML='<span class="dot"></span><span>'+short+'</span>';hc.className='htrail'+(lvl===null||lvl===0?' cold':lvl>=5?' hot':'');hc.style.setProperty('--beat',lvl?(2.2-lvl*.3).toFixed(2)+'s':'3s')}
   const pn=$('panel');
   if(tab!==lastTab){lastTab=tab;pn.classList.remove('swap');void pn.offsetWidth;pn.classList.add('swap')}
   if(S.city!==lastCity){lastCity=S.city;const st=$('scene').querySelector('.t');st.classList.remove('enter');void st.offsetWidth;st.classList.add('enter')}
@@ -1218,10 +1269,13 @@ function placeHTML(i,p,hrs){
   ${r&&r.txt?`<p class="say">${has('guide')&&r.cat?`<span class="chip">${r.cat}</span>`:''}${r.txt}${r.u&&r.u.length?`<br><small>Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:''}</p>`:''}</div>`;
 }
 
-['inv','via','arc','not'].forEach(t=>$('tb-'+t).onclick=()=>{if(!busy){tab=t;render();$('panel').scrollTop=0}});
+['inv','via','arc','not'].forEach(t=>$('tb-'+t).onclick=()=>{if(!busy){const same=t===tab&&!mapView;tab=t;mapView=false;render();if(!same){$('panel').scrollTop=0;$('side').scrollTop=0}}});
+$('tb-map').onclick=()=>{if(!busy){mapView=true;render()}};
+MOB.addEventListener('change',()=>{if(S)render()});
 /* al bajar, la escena se achica; al volver arriba, se muestra entera */
+$('side').addEventListener('scroll',e=>{if(!MOB.matches)return;const y=e.target.scrollTop,sc=$('scene');if(y>60)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
 $('panel').addEventListener('scroll',e=>{const y=e.target.scrollTop,sc=$('scene');if(y>40)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
-$('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';render()}});
+$('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';mapView=false;render();$('side').scrollTop=0}});
 
 $('bMus').onclick=()=>{A.music=!A.music;saveA();sndBtns();ac();musVol()};
 $('bFx').onclick=()=>{A.fx=!A.fx;saveA();sndBtns();if(ac())fG.gain.value=A.fx?.6:0};
