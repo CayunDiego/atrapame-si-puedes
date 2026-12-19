@@ -309,30 +309,45 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 @media(max-width:600px){#scn{padding:8px}.scard{padding:8px 8px 0}.talk{padding:12px 4px 6px}.wit{width:52px;height:60px}.acts{padding:6px 4px 10px}.acts button{width:100%}}
 
 /* ---------- CELULAR ---------- */
-.hcity,.htrail{display:none}
+.hcity,.htrail,.hclip,#bCfg{display:none}.cfgw{display:contents}
 @media(max-width:900px){
   body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  #top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:7px 6px;padding:max(7px,env(safe-area-inset-top)) 8px 10px}
+  #top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.15fr) auto;gap:6px;padding:max(7px,env(safe-area-inset-top)) 8px 10px}
   .logo,.st-rank{display:none}
-  .stat{padding:3px 6px 3px 15px;gap:4px;transform:none!important}
-  .stat::before{left:4px;width:7px;height:7px;margin-top:-3.5px}
-  .stat .ic{width:17px;height:17px}.stat .ic svg{width:16px;height:16px}
-  .stat small{font-size:9.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stat b{font-size:15px;letter-spacing:.01em}
-  .snd{grid-row:1/3;grid-column:4;flex-direction:column;gap:5px}
-  .snd button{min-height:0;height:calc(50% - 2.5px);padding:0 9px}.snd .lbl{display:none}
-  .hcity{display:flex;grid-column:1/3;align-items:center;gap:8px;color:var(--onDesk);border:1.5px dashed rgba(244,234,212,.3);border-radius:4px;padding:3px 9px;min-height:34px;overflow:hidden}
-  .hcity svg{width:26px;height:auto;flex:none;border:2px solid var(--photo)}
-  .hcity b{font:400 19px var(--disp);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .htrail{display:flex;grid-column:3;align-items:center;gap:6px;background:var(--grain),var(--paper);color:var(--ink);border-radius:3px;padding:3px 7px;font:400 11px/1.1 var(--type);min-height:34px}
+  .stat{padding:5px 6px;gap:5px;transform:none!important;border-radius:6px;justify-content:center}
+  .stat::before{display:none}
+  .stat small{display:none}
+  .stat .ic{width:20px;height:20px}.stat .ic svg{width:19px;height:19px}
+  .stat b{font-size:17px;letter-spacing:.02em}
+  /* rueda de configuración: música y efectos en un menú */
+  #bCfg{display:grid;place-items:center;width:44px;min-height:42px;padding:0;background:var(--leather2);color:var(--onDesk);border-color:#000;box-shadow:0 3px 0 #000}
+  #bCfg svg{width:22px;height:22px;transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+  .cfgw.open #bCfg svg{transform:rotate(90deg)}
+  .cfgw{position:relative}
+  .cfgw .snd{position:absolute;right:0;top:calc(100% + 10px);z-index:7;flex-direction:column;gap:8px;width:190px;padding:12px;background:var(--grain),var(--paper);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.5);transform-origin:top right;transform:scale(.85) translateY(-8px);opacity:0;visibility:hidden;transition:transform .22s cubic-bezier(.2,1.3,.4,1),opacity .18s,visibility 0s .22s}
+  .cfgw .snd::before{content:"Ajustes";font:400 12px var(--type);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+  .cfgw.open .snd{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+  .cfgw .snd button{background:var(--paper2);color:var(--ink);border-color:var(--edge);box-shadow:0 3px 0 var(--edge);min-height:46px;justify-content:flex-start;padding:0 12px}
+  .cfgw .snd button svg *{stroke:currentColor}.cfgw .snd button svg [fill="#fff"]{fill:currentColor}
+  .cfgw .snd button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+  .cfgw .snd .lbl{display:inline}
+  /* franja de la ciudad: aparece de abajo de la barra a medida que la tarjeta grande se va */
+  .hclip{display:block;position:absolute;left:0;right:0;top:100%;height:62px;overflow:hidden;pointer-events:none}
+  .hbar{position:relative;display:flex;align-items:center;gap:8px;height:50px;padding:0 10px;overflow:hidden;border-bottom:3px solid #000;box-shadow:0 6px 14px rgba(0,0,0,.45);
+    transform:translateY(calc((var(--p,0) - 1) * 104%));transition:transform .12s linear;pointer-events:auto}
+  [data-screen=map] .hbar{--p:1;transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+  .hbar>.htint,.hbar>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .hbar::after{content:"";position:absolute;inset:0;background:var(--grain),linear-gradient(180deg,rgba(112,66,20,.25),rgba(30,15,5,.45));mix-blend-mode:multiply;pointer-events:none}
+  .hcity{position:relative;z-index:1;display:flex;flex:1;align-items:center;gap:9px;color:#fff6ea;overflow:hidden;transform:translateX(calc((1 - var(--p,0)) * -14px));opacity:calc(var(--p,0) * 1.4 - .3)}
+  .hcity svg{width:30px;height:auto;flex:none;border:2px solid var(--photo);box-shadow:0 1px 3px rgba(0,0,0,.5);transform:rotate(-3deg)}
+  .hcity b{font:400 23px var(--disp);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .htrail{position:relative;z-index:1;display:flex;align-items:center;gap:6px;max-width:44%;background:var(--grain),var(--paper);color:var(--ink);border-radius:3px;padding:4px 8px;font:400 11.5px/1.15 var(--type);min-height:34px;box-shadow:0 2px 5px rgba(0,0,0,.4);transform:rotate(1.5deg) translateX(calc((1 - var(--p,0)) * 16px));opacity:calc(var(--p,0) * 1.4 - .3)}
   .htrail .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;animation:beat var(--beat,2s) infinite}
   .htrail.cold .dot{background:var(--mute);animation:none}
   .htrail.hot{background:var(--red);color:#fff6ea}.htrail.hot .dot{background:#fff6ea}
-  /* si la tarjeta grande de la ciudad está a la vista, no repetir ciudad y rastro en la barra */
-  .hcity,.htrail{max-height:44px;transition:max-height .28s cubic-bezier(.2,.8,.3,1),min-height .28s cubic-bezier(.2,.8,.3,1),opacity .2s,padding .28s,border-width .28s}
-  body.scnv:not([data-screen=map]) :is(.hcity,.htrail){max-height:0;min-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;pointer-events:none}
-  #top{transition:row-gap .28s}body.scnv:not([data-screen=map]) #top{row-gap:0}
-  body.scnv:not([data-screen=map]) .snd{flex-direction:row}body.scnv:not([data-screen=map]) .snd button{height:auto;min-height:40px;padding:0 8px}
+  /* la tarjeta grande se aleja con un poco de profundidad mientras se scrollea */
+  #scene .t{transform-origin:left bottom;transform:translateY(calc(var(--q,0) * 46px)) scale(calc(1 - var(--q,0) * .14));opacity:calc(1 - var(--q,0) * .85)}
+  #scene svg#sky{transform:translateY(calc(var(--q,0) * 30px))}
   #game{flex:1;min-height:0;display:block;position:relative;overflow:hidden}
   #mapwrap,#side{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.3,1),opacity .3s,visibility 0s}
   #mapwrap{display:flex;align-items:center;justify-content:center;padding:8px 8px calc(84px + env(safe-area-inset-bottom))}
@@ -351,7 +366,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   #tabs button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
   #tabs button[aria-selected=true]{background:var(--grain),var(--red);color:#fff6ea;margin:0;padding-bottom:4px;transform:translateY(2px);box-shadow:0 1px 0 #000}
   #tb-map{display:flex!important}
-  #toast{top:112px}
+  #toast{top:76px}
   #trip{top:8px;padding:6px 10px 6px 22px}#trip b{font-size:16px}
   .box .hd{padding:42px 16px 16px}.box .hd h2{font-size:30px;padding-right:0}.box .bd{padding:14px 14px 18px}
 }
@@ -365,8 +380,8 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   <div class="stat st-time"><span class="ic" id="sTimeIc"></span><span><small id="sPhase">Mañana</small><b id="sTime">Lun 08:00</b></span></div>
   <div class="stat st-left"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 20h6l-3-3z" fill="#f4b63f"/></svg></span><span><small>Te quedan</small><b id="sLeft">156 h</b></span></div>
   <div class="stat st-money"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4b63f" stroke="#1b2329" stroke-width="1.5"/><path d="M15.5 8.2a4.5 4.5 0 1 0 0 7.6M7 10.5h6M7 13.5h6" fill="none" stroke="#1b2329" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><small>Presupuesto</small><b id="sMoney">€0</b></span></div>
-  <div class="hcity" id="hCity"></div><div class="htrail" id="hTrail"></div>
-  <div class="snd"><button id="bMus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg><span class="lbl">Música</span></button><button id="bFx" aria-pressed="true" aria-label="Efectos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Efectos</span></button></div>
+  <div class="hclip" aria-hidden="false"><div class="hbar" id="hBar"><div class="htint" id="hTint"></div><svg id="hSky" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="hcity" id="hCity"></div><div class="htrail" id="hTrail"></div></div></div>
+  <div class="cfgw" id="cfgw"><button id="bCfg" aria-label="Ajustes" aria-expanded="false" aria-controls="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.9l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.9l-2-1.8 1.7-2.9 2.5.9 1.6-.9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></button><div class="snd" id="snd"><button id="bMus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg><span class="lbl">Música</span></button><button id="bFx" aria-pressed="true" aria-label="Efectos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Efectos</span></button></div></div>
 </header>
 <main id="game">
   <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="trip" hidden></div><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
@@ -1432,6 +1447,7 @@ function render(){
   $('sMoney').textContent=eur(S.money);$('sMoney').className=S.money<200?'warn':'';
   $('top').style.background=TOPC[ph]||'';
   $('scene').style.background=c.col;$('tint').style.background=TINT[ph];$('sky').innerHTML=skyline(S.city,night);
+  $('hBar').style.background=c.col;$('hTint').style.background=TINT[ph];$('hSky').innerHTML=$('sky').innerHTML;requestAnimationFrame(hud);
   $('cName').innerHTML=flag(c.c)+c.n;$('cBlurb').textContent=`${c.c} · ${c.b}`;
   /* rastro */
   const h=heatNow(),ts=thiefState();
@@ -1515,8 +1531,12 @@ function placeHTML(i,p,hrs){
 $('tb-map').onclick=()=>{if(!busy){mapView=true;render()}};
 MOB.addEventListener('change',()=>{if(S)render()});
 /* al bajar, la escena se achica; al volver arriba, se muestra entera */
-if('IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('scnv',e.isIntersecting)},{root:$('side'),rootMargin:'-40px 0px 0px 0px'}).observe($('scene'));
-$('side').addEventListener('scroll',e=>{if(!MOB.matches)return;const y=e.target.scrollTop,sc=$('scene');if(y>60)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
+// celular: a medida que la tarjeta de la ciudad sale de pantalla, la franja de la barra entra (--p) y la tarjeta se aleja (--q)
+function hud(){if(!MOB.matches)return;const sd=$('side'),sc=$('scene'),y=sd.scrollTop,end=sc.offsetTop+sc.offsetHeight,cl=v=>Math.max(0,Math.min(1,v));
+  document.body.style.setProperty('--p',cl((y-(end-130))/100).toFixed(3));sc.style.setProperty('--q',cl(y/Math.max(1,end-40)).toFixed(3))}
+$('side').addEventListener('scroll',()=>requestAnimationFrame(hud),{passive:true});
+$('bCfg').onclick=e=>{e.stopPropagation();const o=$('cfgw').classList.toggle('open');$('bCfg').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!$('cfgw').contains(e.target)){$('cfgw').classList.remove('open');$('bCfg').setAttribute('aria-expanded','false')}});
 $('panel').addEventListener('scroll',e=>{const y=e.target.scrollTop,sc=$('scene');if(y>40)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
 $('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';mapView=false;render();$('side').scrollTop=0}});
 
