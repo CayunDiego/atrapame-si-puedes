@@ -165,6 +165,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .tired i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--ok) 0 5px,#3d8049 5px 10px);transition:width .5s}
 .tired i.hi{background:repeating-linear-gradient(-45deg,var(--red) 0 5px,#c9373f 5px 10px)}
 .place{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 14px 12px 42px;flex-wrap:wrap}
+.place .here{display:inline-block;font:700 11px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--red);padding:3px 6px 2px;border-radius:2px;margin-bottom:4px;transform:rotate(-1.5deg)}
 .place .pi{display:flex;gap:12px;align-items:center;flex:1 1 200px}
 .kic{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--ink);border:2.5px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px var(--ink);transform:rotate(-6deg)}
 .kic svg{width:26px;height:26px}
@@ -1088,14 +1089,19 @@ function sceneTalk(r){
     el.onclick=e=>{if(e.target===el){if(n<txt.length){n=txt.length;ty.textContent=txt}else close()}}});
 }
 /* ir a un lugar: escena, después la investigación de siempre y la respuesta del testigo dentro de la escena */
+/* dónde estás parado: al llegar, la terminal; después, el último lugar visitado. Ahí preguntar cuesta 15 min */
+const HERE=.25,isHere=i=>!!S.here&&S.here.c===S.city&&S.here.i===i;
+const isArr=i=>!!S.arr&&S.arr.c===S.city&&S.arr.i===i;
+const cost=(i,n)=>isHere(i)?HERE:i===3?3:[1,2,3,3][Math.min(n,3)];
+const hl=h=>h<1?Math.round(h*60)+' min':dur(h);
 async function visit(i){
   if(busy||S.over)return;
   const pl=i===3?BANK:C[S.city].pl[i],key=S.city+'-'+S.p+'-'+onTrail()+'-'+i;
   const again=S.seen[key]&&S.seen[key].retry&&thiefState().s!=='pronto';
   if((S.seen[key]&&!again)||!isOpen(pl,S.t))return;
-  const n=S.visits[S.city+'-'+S.p]||0,hrs=i===3?3:[1,2,3,3][Math.min(n,3)];
+  const n=S.visits[S.city+'-'+S.p]||0,hrs=cost(i,n);
   busy=true;FX.travel('Autobús');
-  scene({city:S.city,kind:kindOf(pl[0]),path:placeImg(S.city,pl),title:pl[0],over:`${C[S.city].n} · ${hrs} h`,who:i===3?'Cajero del banco':pl[1]});
+  scene({city:S.city,kind:kindOf(pl[0]),path:placeImg(S.city,pl),title:pl[0],over:`${C[S.city].n} · ${isHere(i)?'ya estás acá':hl(hrs)}`,who:i===3?'Cajero del banco':pl[1]});
   await wait(matchMedia('(prefers-reduced-motion: reduce)').matches?300:1300);
   busy=false;investigate(i);
   /* si se terminó el caso o hubo captura, manda la ventana final */
@@ -1239,7 +1245,7 @@ function tired(){
     S.log.unshift(`Te venció el cansancio: hotel obligado en ${c.n}, ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}.`);
     toast(`Llevabas ${AWAKE} h despierto: dormiste en un hotel de ${c.n} (${cost?'−'+eur(cost):'ya estaba pagado'}).`)}
 }
-function sleep(){if(busy||S.over||S.awake<MINSLEEP)return;FX.desk();const c=C[S.city],cost=hotelStay();S.log.unshift(`Dormiste en un hotel de ${c.n}: ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}. Checkout ${fmt(S.room.until)}.`);if(!checkEnd())render()}
+function sleep(){if(busy||S.over||S.awake<MINSLEEP)return;S.here=null;FX.desk();const c=C[S.city],cost=hotelStay();S.log.unshift(`Dormiste en un hotel de ${c.n}: ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}. Checkout ${fmt(S.room.until)}.`);if(!checkEnd())render()}
 function waitFor(i){const p=i===3?BANK:C[S.city].pl[i],t=nextOpen(p);if(t===null)return;const h=t-S.t;S.log.unshift(`Esperaste ${dur(h)} a que abra ${p[0]}.`);pass(h);if(!checkEnd())render()}
 /* rumbo aproximado entre dos ciudades */
 function compass(a,b){a=C[a];b=C[b];const ang=Math.atan2(b.lat-a.lat,(b.lon-a.lon)*Math.cos(46*Math.PI/180))*180/Math.PI;
@@ -1259,10 +1265,10 @@ function investigate(i){
   const again=S.seen[key]&&S.seen[key].retry&&thiefState().s!=='pronto';
   if((S.seen[key]&&!again)||!isOpen(pl,S.t))return;
   const vk=S.city+'-'+S.p,n=S.visits[vk]||0;S.visits[vk]=n+1;
-  const hrs=i===3?3:[1,2,3,3][Math.min(n,3)];
+  const hrs=cost(i,n);S.here={c:S.city,i};
   const first=heatNow()===null;
   S.heat[vk]=onTrail()?S.p:-1;
-  S.log.unshift(`${pl[0]}: ${hrs} h.`);
+  S.log.unshift(`${pl[0]}: ${hl(hrs)}.`);
   S.t+=hrs;S.awake+=hrs;
   if(checkEnd())return;
   const ts=thiefState();let r,alarm=false;
@@ -1339,6 +1345,7 @@ function arriveTour(){const id=++tourId,ov=$('ov'),box=$('ovbox'),f=box.querySel
     const t0=performance.now(),T=950,e=k=>1-Math.pow(1-k,3);
     (function step(t){if(stop||id!==tourId)return;const k=Math.min(1,(t-t0)/T);ov.scrollTop=y0*(1-e(k));if(k<1)requestAnimationFrame(step);else ready()})(t0)},1900)}
 function arrival(after,kind='aeropuerto'){
+  S.here=S.arr={c:S.city,i:C[S.city].pl.findIndex(p=>imgSlug(p[0])===kind)};
   const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c),path=`img/${S.city}/${kind}.webp`,night=['Noche','Madrugada'].includes(phase(S.t));
   if(isNew){P.flags.push(c.c);saveP()}
   FX.chime();setMusic(mus(S.city));
@@ -1585,7 +1592,7 @@ function render(){
       <span>Despierto ${dur(S.awake)} de ${AWAKE} h${S.awake>=AWAKE-4?' · te queda poco antes de tener que dormir':''}</span>
       <div class="tired"><i class="${pct>75?'hi':''}" style="width:${pct}%"></i></div></div>
       <button class="ghost" id="slp" ${sleepy?'':'disabled'}>${sleepy?`Dormir ${SLEEP} h · ${room?'ya pagado':eur(c.hotel)}`:`Sin sueño todavía (desde ${MINSLEEP} h despierto)`}</button></div>`
-      +c.pl.map((p,i)=>placeHTML(i,p,[1,2,3,3][Math.min(n,3)])).join('')+placeHTML(3,BANK,3)
+      +c.pl.map((p,i)=>[i,p]).sort((a,b)=>isArr(b[0])-isArr(a[0])).map(([i,p])=>placeHTML(i,p,cost(i,n))).join('')+placeHTML(3,BANK,cost(3,n))
       +(has('info')&&!S.info?`<button class="ghost" id="inf">Llamar a tu informante (1 h, una vez por caso)</button>`:'')
       +`<div id="log">${S.log.slice(0,6).map(l=>`<p>${l}</p>`).join('')}</div>`;
     pn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>visit(+b.dataset.i));
@@ -1632,9 +1639,9 @@ function placeHTML(i,p,hrs){
   const key=S.city+'-'+S.p+'-'+onTrail()+'-'+i,r=S.seen[key],open=isOpen(p,S.t),no=!open&&nextOpen(p);
   /* si el testigo dijo que todavía no llegó, cuando llegue se le puede volver a preguntar */
   const again=r&&r.retry&&thiefState().s!=='pronto';
-  return `<div class="place${r&&!again?' done':''}${open?'':' shut'}"><span class="pi"><span class="kic">${kicon(kindOf(p[0]))}</span><span><h3>${p[0]}</h3><small>${i===3?p[1]:'Testigo: '+p[1]}</small>
+  return `<div class="place${r&&!again?' done':''}${open?'':' shut'}"><span class="pi"><span class="kic">${kicon(kindOf(p[0]))}</span><span>${isHere(i)?'<em class="here">Estás acá</em>':''}<h3>${p[0]}</h3><small>${i===3?p[1]:'Testigo: '+p[1]}</small>
     <small>${hoursTxt(p)} · ${open?'<span class="open">Abierto ahora</span>':`<span class="closed">Cerrado${no?', abre '+fmt(no):''}</span>`}</small></span></span>
-  ${r&&!again?'':open?`<button class="gold" data-i="${i}" ${busy?'disabled':''}>${again?'Volver a preguntar':'Ir'} · ${hrs} h</button>`:no?`<button class="ghost" data-w="${i}">Esperar ${dur(no-S.t)}</button>`:''}
+  ${r&&!again?'':open?`<button class="gold" data-i="${i}" ${busy?'disabled':''}>${isHere(i)?(again?'Volver a preguntar':'Preguntar'):again?'Volver a preguntar':'Ir'} · ${hl(hrs)}</button>`:no?`<button class="ghost" data-w="${i}">Esperar ${dur(no-S.t)}</button>`:''}
   ${r&&r.txt?`<p class="say">${has('guide')&&r.cat?`<span class="chip">${r.cat}</span>`:''}${r.txt}${r.u&&r.u.length?`<br><small>Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:''}</p>`:''}</div>`;
 }
 
