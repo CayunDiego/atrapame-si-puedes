@@ -263,6 +263,29 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .rankbar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--red) 0 6px,#c9373f 6px 12px)}
 .phone .hd{background:var(--red)!important}
 .case .hd{background:#5b1a1a}
+/* expediente del caso: se arma en secuencia y el botón de volar queda siempre a la vista */
+.box.case{display:flex;flex-direction:column;max-height:calc(100dvh - 56px)}
+.box.case .hd{flex:none}.box.case .bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;cursor:pointer}
+.bfoot{flex:none;padding-top:10px}
+.bfoot button{width:100%;min-height:56px;font-size:18px}
+.bfoot button .pl{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-right:8px;transition:transform .3s}
+.bfoot button:hover .pl{transform:translateX(4px) rotate(-8deg)}
+.box .hd>.cst{position:absolute;right:18px;bottom:16px;z-index:2;border:3px double #fff6ea;color:#fff6ea;font:400 22px var(--disp);letter-spacing:.1em;text-transform:uppercase;padding:2px 12px;border-radius:4px;transform:rotate(-9deg);opacity:0}
+.cst.in{animation:slam .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:rotate(-9deg) scale(2.6);opacity:0}to{transform:rotate(-9deg);opacity:.92}}
+.box.case .hd h2,.box.case .hd p,.box.case .hd small{animation:capin .5s cubic-bezier(.2,1.2,.4,1) both}.box.case .hd h2{animation-delay:.12s}.box.case .hd p{animation-delay:.22s}
+.story .caret,.memo .caret{width:.5em}
+.memo{display:flex;gap:12px;align-items:flex-start;background:var(--grain),var(--photo);border-left:4px solid var(--red);padding:12px 14px;box-shadow:var(--shadow);opacity:0;transform:translateX(40px) rotate(3deg);transition:opacity .35s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+.memo.in{opacity:1;transform:rotate(-.6deg)}
+.memo .ph{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff6ea;box-shadow:0 2px 0 var(--red2)}
+.memo .ph svg{width:22px;height:22px}.memo.in .ph{animation:ring .5s 2 .2s}
+@keyframes ring{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.memo small{display:block;font:400 12px var(--type);color:var(--red);text-transform:uppercase;letter-spacing:.1em}
+.memo p{margin:4px 0 0;font:400 15px/1.5 var(--type);min-height:3em}
+.box.case .facts div{opacity:0}
+.box.case .facts.in div{animation:card .45s cubic-bezier(.2,1.4,.4,1) both}.box.case .facts.in div:nth-child(2){animation-delay:.14s}.box.case .facts.in div:nth-child(3){animation-delay:.28s}
+@keyframes card{from{opacity:0;transform:translateY(-22px) rotate(-6deg) scale(1.1)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+.box.case .facts div:nth-child(1){--r:-1deg}.box.case .facts div:nth-child(3){--r:1deg}
 .radar{width:200px;height:200px;align-self:center;position:relative}
 .radar i{position:absolute;inset:0;border:3px solid var(--red);border-radius:50%;animation:close 1.8s infinite ease-in;opacity:0}
 .radar i:nth-child(2){animation-delay:.6s}.radar i:nth-child(3){animation-delay:1.2s}
@@ -392,7 +415,8 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   .box.introbox .tw{flex:1;height:auto}
   .tw p{font-size:17px;line-height:30px}.tw{background-size:100% 30px;background-image:repeating-linear-gradient(180deg,transparent 0 29px,rgba(70,110,150,.16) 29px 30px)}
   .twnav button.red{min-width:0;flex:1}
-  .box .hd{padding:42px 16px 16px}.box .hd h2{font-size:30px;padding-right:0}.box .bd{padding:14px 14px 18px}
+  .box .hd{padding:42px 16px 16px}
+  .box.case .hd{padding-bottom:46px}.box .hd>.cst{font-size:16px;right:14px;bottom:10px;padding:1px 8px}.box .hd h2{font-size:30px;padding-right:0}.box .bd{padding:14px 14px 18px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
 </style>
@@ -1367,13 +1391,29 @@ function end(win,msg){
   $('ok').onclick=hq;
 }
 function briefing(){
-  const s=S.story,c=C[S.city];
-  show(`<div class="hd"><small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
+  const s=S.story,c=C[S.city],id=++twId;
+  const story=`El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.`;
+  const memo=`«Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»`;
+  show(`<div class="hd"><small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p><span class="cst">Urgente</span></div>
   <div class="bd">
-  <p class="story">El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.</p>
-  <p class="say">Comisaria Duval, jefa de la central: «Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»</p>
-  <div class="facts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
-  <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
+  <p class="story" id="bStory"></p>
+  <div class="memo" id="bMemo"><span class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></span><span><small>Comisaria Duval · jefa de la central</small><p id="bSay"></p></span></div>
+  <div class="facts" id="bFacts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
+  </div><div class="bfoot"><button id="ok" class="red"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z" fill="currentColor"/></svg>Volar a ${c.n}</button></div>`,'box case');
+  const bd=$('ovbox').querySelector('.bd'),st=$('bStory'),say=$('bSay'),me=$('bMemo'),fa=$('bFacts');
+  // secuencia: sello, tipeo del aviso, llamada de la comisaria, fichas; tocar el papel la completa
+  let skip=false;const alive=()=>id===twId&&!$('ov').hidden;
+  const pause=ms=>new Promise(r=>setTimeout(r,skip?0:ms));
+  const type=(el,html,ms)=>new Promise(res=>{const t=html.replace(/<[^>]+>/g,'');let n=0;
+    const iv=setInterval(()=>{if(!alive()){clearInterval(iv);return res()}n+=skip?t.length:1;if(t[n-1]&&t[n-1].trim()&&n%3===0)FX.key();
+      if(n>=t.length){clearInterval(iv);el.innerHTML=html;res()}else{el.textContent=t.slice(0,n);el.insertAdjacentHTML('beforeend','<span class="caret"></span>')}
+      if(!skip)bd.scrollTop=bd.scrollHeight},ms)});
+  bd.onclick=()=>{skip=true};
+  (async()=>{await pause(380);if(!alive())return;$('ovbox').querySelector('.cst').classList.add('in');FX.stamp();
+    await pause(450);await type(st,story,16);if(!alive())return;
+    await pause(300);me.classList.add('in');FX.tick();
+    await pause(450);await type(say,memo,14);if(!alive())return;
+    await pause(200);fa.classList.add('in');FX.desk();bd.onclick=null;bd.style.cursor='';if(!skip)bd.scrollTo({top:bd.scrollHeight,behavior:'smooth'})})();
   $('ok').onclick=async()=>{hide();busy=true;setMusic(null);if(MOB.matches){mapView=true;screen();await wait(420)}await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;mapView=false;render();arrival(null,C[S.city].noAir?TERM[GROUND[S.city]||'bus']:'aeropuerto')};
 }
 // la primera vez (o al pedirlo) las reglas se escriben a máquina, por páginas que entran sin scroll
