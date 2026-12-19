@@ -81,6 +81,13 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
 #map .route{stroke:var(--red);stroke-width:2.5;fill:none;stroke-dasharray:6 5;stroke-linecap:round}
 #map .pulse{fill:none;stroke:var(--red);stroke-width:2;animation:pulse 1.6s infinite}
 @keyframes pulse{from{r:7;opacity:1}to{r:22;opacity:0}}
+#map .trail{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.95}
+#map .trail.plane{stroke-dasharray:6 5}#map .trail.train{stroke:var(--red);stroke-width:3;stroke-dasharray:9 3}#map .trail.bus{stroke:var(--gold);stroke-width:3}#map .trail.ship{stroke-dasharray:.5 5;stroke-width:3.2}
+#map .veh{filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.4))}
+#trip{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);color:var(--ink);border:3px solid var(--edge);border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 var(--edge);z-index:2;white-space:nowrap;max-width:calc(100% - 24px);animation:drop .4s cubic-bezier(.2,1.3,.4,1)}
+#trip[hidden]{display:none}#trip svg{width:26px;height:26px;flex:none;color:var(--red)}#trip span{overflow:hidden;text-overflow:ellipsis}
+#trip b{display:block;font:400 17px var(--disp)}#trip small{color:var(--mute);font-size:13px}
+.dep .mi{display:inline-flex;gap:3px;margin-right:7px;vertical-align:-4px;color:var(--gold)}.dep .mi svg{width:20px;height:20px}
 #maptag{position:absolute;left:14px;bottom:12px;color:#fff;font-size:12px;background:rgba(10,30,40,.6);padding:3px 10px;border-radius:99px;z-index:1}
 
 /* ---------- PANEL LATERAL ---------- */
@@ -250,7 +257,7 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
   <div class="snd"><button id="bMus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg><span class="lbl">Música</span></button><button id="bFx" aria-pressed="true" aria-label="Efectos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Efectos</span></button></div>
 </header>
 <main id="game">
-  <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
+  <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="trip" hidden></div><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
   <section id="side">
     <div id="scene"><div id="tint"></div><svg id="sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="t"><div><h2 id="cName">Madrid</h2><p id="cBlurb"></p></div><div class="rastro" id="rastro"></div></div></div>
@@ -747,20 +754,92 @@ function drawMap(){
     const [dx,dy,an]=LB[k]||[9,4,'start'];
     return `<g class="city ${cls}" data-k="${k}">${k===s.city?`<circle class="pulse" cx="${x}" cy="${y}" r="7"/>`:''}<circle cx="${x}" cy="${y}" r="5"/><text x="${+x+dx}" y="${+y+dy}" text-anchor="${an}">${C[k].n}</text></g>`}).join('');
   {const [x,y]=px(...LYON);g+=`<g class="hqm"><rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2"/><text x="${+x+9}" y="${+y+14}">Interpol</text></g>`}
-  g+=`<circle id="mover" r="7" fill="#fff" stroke="#e63946" stroke-width="3" style="display:none"/>`;
+  g+=`<g id="trav"></g>`;
   const m=$('map');m.setAttribute('viewBox',`0 0 ${W} ${HH}`);m.innerHTML=g;
 }
-function animateTravel(a,b,ms){
+/* ---------- VIAJE ANIMADO ----------
+   cada opción del tablero se arma con tramos: [desde, hasta, vehículo]; el vehículo sale del texto de la opción (o.l) */
+const VIA={Bari:[16.87,41.12],Holyhead:[-4.63,53.31],Belfast:[-5.93,54.6],Cairnryan:[-5.03,54.97],'Mánchester':[-2.24,53.48],'Málaga':[-4.42,36.72]};
+/* ferris combinados: [vehículo, punto intermedio] desde la primera ciudad de la clave; null = ciudad final */
+const LEGS={'roma-atenas':[['train','Bari'],['ship',null]],'napoles-atenas':[['train','Bari'],['ship',null]],
+  'dublin-cardiff':[['ship','Holyhead'],['train',null]],'dublin-londres':[['ship','Holyhead'],['train',null]],
+  'dublin-edimburgo':[['train','Belfast'],['ship','Cairnryan'],['train',null]]};
+/* sin aeropuerto: cómo seguís desde el aeropuerto vecino */
+const GROUND={ronda:'bus',york:'train'};
+const ll=k=>typeof k==='string'?[C[k].lon,C[k].lat]:k;
+const modeOf=l=>/^Vuelo/.test(l)?'plane':/erry/.test(l)?'ship':/^Tren/.test(l)?'train':'bus';
+function legsFor(a,b,l){
+  if(typeof a!=='string'||typeof b!=='string')return[{p:ll(a),q:ll(b),m:modeOf(l)}];
+  const k1=a+'-'+b,k2=b+'-'+a,lk=LEGS[k1]?k1:LEGS[k2]?k2:null;
+  if(lk&&/erry/.test(l)){
+    const A=lk.split('-')[0],B=lk.split('-')[1],pts=[A,...LEGS[lk].map(x=>x[1]?VIA[x[1]]:B)],ms=LEGS[lk].map(x=>x[0]);
+    if(a!==A){pts.reverse();ms.reverse()}
+    return ms.map((m,i)=>({p:ll(pts[i]),q:ll(pts[i+1]),m}));
+  }
+  if(/^Vuelo/.test(l)){
+    const out=[];let from=ll(a),to=ll(b);
+    if(C[a].noAir){from=VIA[C[a].noAir];out.push({p:ll(a),q:from,m:GROUND[a]||'bus'})}
+    if(C[b].noAir)to=VIA[C[b].noAir];
+    const hubN=(l.match(/escala en (.+?)( \+|$)/)||[])[1],hk=hubN&&KEYS.find(k=>C[k].n===hubN);
+    if(hk){out.push({p:from,q:ll(hk),m:'plane'},{p:ll(hk),q:to,m:'plane'})}else out.push({p:from,q:to,m:'plane'});
+    if(C[b].noAir)out.push({p:to,q:ll(b),m:GROUND[b]||'bus'});
+    return out;
+  }
+  return[{p:ll(a),q:ll(b),m:modeOf(l)}];
+}
+/* terminal a la que llegás: depende del último tramo */
+const TERM={plane:'aeropuerto',train:'estacion',bus:'bus',ship:'puerto'};
+const arrivalKind=(a,b,l)=>{const L=legsFor(a,b,l);return TERM[L[L.length-1].m]};
+const OUT='stroke="#1b2329" stroke-width="1.3" stroke-linejoin="round"';
+const PLANE=`<path d="M14 0c0-1.3-1.1-2.2-2.4-2.2H4L-3.5-11h-3.2l3.6 8.8H-9.5l-2.6-3.4h-2.4l1.8 5.6-1.8 5.6h2.4l2.6-3.4h6.4L-6.7 11h3.2L4 2.2h7.6C12.9 2.2 14 1.3 14 0z"`;
+const VEH={
+  plane:`<g class="sh">${PLANE} fill="rgba(0,10,20,.28)"/></g><g class="bd">${PLANE} fill="#fff" ${OUT}/><path d="M-12.6-4.6l1.2 3.4M-12.6 4.6l1.2-3.4" stroke="#e63946" stroke-width="1.6"/><circle cx="9" cy="0" r="1.1" fill="#2d89a8"/></g>`,
+  train:`<g class="bd"><path d="M-15-6h20c4.5 0 8.5 3 9.5 7v2.5H-15z" fill="#fff" ${OUT}/><path d="M-15 1.2h29.5" stroke="#e63946" stroke-width="1.8"/>${[-12,-7,-2].map(x=>`<rect x="${x}" y="-3.6" width="3.6" height="3" rx=".6" fill="#2d89a8"/>`).join('')}<path d="M7-3.6h2.6c1.6 0 3.1 1.3 3.7 3H7z" fill="#2d89a8"/>${[-11,-6,4,9].map(x=>`<circle cx="${x}" cy="4.6" r="1.9" fill="#1b2329"/>`).join('')}</g>`,
+  bus:`<g class="bd"><rect x="-13" y="-8" width="26" height="12" rx="2.6" fill="#f4b63f" ${OUT}/>${[-10.5,-4.5,1.5].map(x=>`<rect x="${x}" y="-5.8" width="4.6" height="4" rx=".7" fill="#2d89a8"/>`).join('')}<path d="M8-5.8h3.4c.8 0 1.4.6 1.4 1.4V0H8z" fill="#2d89a8"/><path d="M-13 1.4h26" stroke="#e63946" stroke-width="1.5"/>${[-7,7].map(x=>`<circle cx="${x}" cy="4.4" r="2.6" fill="#1b2329" stroke="#fff" stroke-width=".8"/>`).join('')}</g>`,
+  ship:`<g class="bd"><path d="M-15 7c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0 4 1.4 6 0 4-1.4 6 0" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/><rect x="-5" y="-12" width="4" height="5" fill="#f4b63f" ${OUT}/><rect x="-10" y="-7.5" width="15" height="6.5" rx="1" fill="#fff" ${OUT}/>${[-7.5,-3.5,.5].map(x=>`<circle cx="${x}" cy="-4.2" r="1.1" fill="#2d89a8"/>`).join('')}<path d="M-15-1h30l-4.5 6.5h-21z" fill="#e63946" ${OUT}/></g>`};
+const MODEIC={plane:KP.aeropuerto,train:KP.estacion,bus:KP.bus,ship:'<path d="M3 15h18l-3 5H6zM6 15V9h12v6M10 9V5h4v4"/>'};
+const modeIcons=(a,b,l)=>[...new Set(legsFor(a,b,l).map(x=>x.m))].map(m=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MODEIC[m]}</svg>`).join('');
+const MODEN={plane:'Vuelo',train:'Tren',bus:'Autobús',ship:'Ferry'};
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+/* a y b: claves de ciudad o [lon,lat]; l: texto de la opción; clock: {t0,t1} para hacer correr el reloj del HUD */
+function animateTravel(a,b,ms,l='Vuelo directo',clock){
   return new Promise(res=>{
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return res();
-    const ll=k=>typeof k==='string'?[C[k].lon,C[k].lat]:k;
-    const [x1,y1]=px(...ll(a)).map(Number),[x2,y2]=px(...ll(b)).map(Number);
-    const cx=(x1+x2)/2,cy=Math.min(y1,y2)-Math.hypot(x2-x1,y2-y1)*.3,mv=$('mover');
-    mv.style.display='';const t0=performance.now();
-    const step=now=>{const t=Math.min(1,(now-t0)/ms),u=1-t;
-      mv.setAttribute('cx',u*u*x1+2*u*t*cx+t*t*x2);mv.setAttribute('cy',u*u*y1+2*u*t*cy+t*t*y2);
-      t<1?requestAnimationFrame(step):res()};
-    requestAnimationFrame(step)});
+    const L=legsFor(a,b,l),map=$('map'),g=$('trav');
+    if(!g||matchMedia('(prefers-reduced-motion: reduce)').matches){FX.travel(MODEN[L[0].m]);return res()}
+    /* cada tramo es una curva: los vuelos se arquean, el resto apenas */
+    const segs=L.map(x=>{const p=px(...x.p).map(Number),q=px(...x.q).map(Number),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
+      const bend=x.m==='plane'?.22:x.m==='ship'?.1:.05,nx=-dy/len,ny=dx/len,s=ny>0?-1:1;
+      return{...x,p,q,c:[(p[0]+q[0])/2+nx*len*bend*s,(p[1]+q[1])/2+ny*len*bend*s],len}});
+    const tot=segs.reduce((s,x)=>s+x.len,0);
+    ms=ms||Math.min(3600,1300+tot*2.6+(segs.length-1)*500);
+    let i=-1,t0=0,dur=0,veh,trail;
+    const bz=(s,t)=>{const u=1-t;return[u*u*s.p[0]+2*u*t*s.c[0]+t*t*s.q[0],u*u*s.p[1]+2*u*t*s.c[1]+t*t*s.q[1]]};
+    const sub=(s,t)=>{const c1=[s.p[0]+(s.c[0]-s.p[0])*t,s.p[1]+(s.c[1]-s.p[1])*t],e=bz(s,t);return`M${s.p[0]} ${s.p[1]}Q${c1[0]} ${c1[1]} ${e[0]} ${e[1]}`};
+    const tripEl=$('trip'),c0=clock&&clock.t0,c1=clock&&clock.t1;
+    if(tripEl&&typeof a==='string'&&C[a]&&typeof b==='string'){tripEl.innerHTML=`${modeIcons(a,b,l)}<span><b>${C[a].n} → ${C[b].n}</b><small>${l}</small></span>`;tripEl.hidden=false}
+    const next=now=>{
+      i++;if(i>=segs.length){tripEl&&(tripEl.hidden=true);return res()}
+      const s=segs[i];FX.travel(MODEN[s.m]);
+      dur=Math.max(650,ms*s.len/tot);t0=now;
+      g.insertAdjacentHTML('beforeend',`<path class="trail ${s.m}" d=""/><g class="veh ${s.m}">${VEH[s.m]}</g>`);
+      trail=g.lastElementChild.previousElementSibling;veh=g.lastElementChild;
+      /* el vehículo anterior desaparece al hacer transbordo */
+      g.querySelectorAll('.veh').forEach(v=>v!==veh&&v.remove());
+      requestAnimationFrame(step)};
+    const step=now=>{
+      const s=segs[i],r=Math.min(1,(now-t0)/dur),t=ease(r),[x,y]=bz(s,t);
+      const u=1-t,dx=2*u*(s.c[0]-s.p[0])+2*t*(s.q[0]-s.c[0]),dy=2*u*(s.c[1]-s.p[1])+2*t*(s.q[1]-s.c[1]);
+      let ang=Math.atan2(dy,dx)*180/Math.PI;
+      /* los vehículos de costado no quedan cabeza abajo cuando van hacia el oeste */
+      const flip=s.m!=='plane'&&Math.abs(ang)>90?' scale(1,-1)':'';
+      const k=s.m==='plane'?1+.45*Math.sin(Math.PI*t):1;
+      veh.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})${flip} scale(${k.toFixed(3)})`);
+      if(s.m==='plane'){const sh=veh.querySelector('.sh'),o=(k-1)*9;sh.setAttribute('transform',`rotate(${-ang}) translate(${o} ${o*1.4}) rotate(${ang})`)}
+      trail.setAttribute('d',sub(s,t));
+      if(c1!==undefined){const done0=segs.slice(0,i).reduce((a,x)=>a+x.len,0),f=(done0+s.len*t)/tot;$('sTime').textContent=fmt(q(c0+(c1-c0)*f))}
+      r<1?requestAnimationFrame(step):setTimeout(()=>next(performance.now()),i<segs.length-1?180:250)};
+    requestAnimationFrame(next);
+  });
 }
 function skyline(k,night){
   let seed=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
@@ -960,8 +1039,8 @@ async function travel(to,o){
   S.money-=o.total;
   if(o.hotelBefore)S.log.unshift(`Dormiste en un hotel de ${C[from].n} antes de salir: −${eur(o.hotelBefore)}.`);
   S.log.unshift(`${o.l} a ${C[to].n}: −${eur(o.c)}, salida ${fmt(o.dep)}, llegada ${fmt(o.arr)}.${o.sleep?' Dormiste a bordo.':''}`);
-  FX.coin();setMusic(null);setTimeout(()=>FX.travel(o.l),200);
-  await animateTravel(from,to,1500);
+  FX.coin();setMusic(null);
+  await animateTravel(from,to,0,o.l,{t0:S.t,t1:o.arr});
   S.t=o.arr;S.awake=o.awakeArr;
   if(onTrail()&&S.p<lastP()&&to===S.trail[S.p+1]&&S.t>=S.route[S.p].dep)S.p++;
   S.city=to;S.path.push(to);S.sel=null;tab='inv';busy=false;$('panel').scrollTop=0;$('scene').classList.remove('compact');
@@ -1035,7 +1114,7 @@ function briefing(){
   <p class="say">Comisaria Duval, jefa de la central: «Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»</p>
   <div class="facts"><div><small>Botín</small>${s.loot}</div><div><small>Escena del crimen</small>${s.place}</div><div><small>Llegada</small>Lunes 08:00</div></div>
   <button id="ok" class="red">Volar a ${c.n}</button></div>`,'box case');
-  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);FX.travel('Vuelo');await animateTravel(LYON,S.city,1600);busy=false;arrival()};
+  $('ok').onclick=async()=>{hide();busy=true;setMusic(null);await animateTravel(LYON,S.city,0,'Vuelo directo');busy=false;arrival()};
 }
 function hq(){
   setMusic('hq');
@@ -1098,12 +1177,12 @@ function render(){
     const ds=visDests(),hidden=destsFor().filter(k=>!ds.includes(k)).length;
     let x=`<p style="margin:0">${ds.length?`Desde ${c.n} podés viajar a estas ciudades. Elegí destino y después cómo viajar.`:'Todavía no sabés a dónde se puede ir desde aquí.'}${hidden?` Investigá más lugares para descubrir ${hidden===1?'otro destino':'más destinos'}.`:''}</p><div class="dests">${ds.map(k=>`<button data-d="${k}" class="${S.sel===k?'on':''}"><span>${C[k].n}</span></button>`).join('')}</div>`;
     if(S.sel){
-      const os=options(S.city,S.sel);
+      const os=options(S.city,S.sel),to=S.sel;
       x+=`<div class="board"><h3>Salidas a ${C[S.sel].n}</h3>
       <div class="binfo"><span>${Math.round(dist(S.city,S.sel))} km</span><span>Ahora ${fmt(S.t)}, ${ph.toLowerCase()}</span><span>Hotel en ${C[S.sel].n}: ${eur(C[S.sel].hotel)}</span><span>Hotel aquí: ${eur(c.hotel)}</span></div>
       <div class="bhead"><span>Transporte</span><span class="hide">Llega</span><span class="hide">Duración</span><span class="r">Pasaje</span></div>
       ${os.map((o,i)=>`<button class="dep" data-o="${i}" ${S.money<o.total?'disabled':''}>
-        <span><b>${o.l}</b><small>Sale ${fmt(o.dep)} · ${phase(o.dep).toLowerCase()}</small><small class="mob">Llega ${fmt(o.arr)} · ${dur(o.dur)}</small></span>
+        <span><b><span class="mi">${modeIcons(S.city,to,o.l)}</span>${o.l}</b><small>Sale ${fmt(o.dep)} · ${phase(o.dep).toLowerCase()}</small><small class="mob">Llega ${fmt(o.arr)} · ${dur(o.dur)}</small></span>
         <span class="hide"><b>${fmt(o.arr)}</b><small>${phase(o.arr).toLowerCase()}</small></span>
         <span class="hide"><b>${dur(o.dur)}</b></span>
         <span class="r"><span class="cost">${eur(o.c)}</span></span>
