@@ -141,11 +141,12 @@ const DESC={
 'napoles/bus':'the Metropark bus terminal at Napoli Centrale, intercity coaches and the station behind',
 'comun/banco':'the counter of an elegant old European bank branch, marble floor, brass teller windows, a wall clock, morning light (no logos, no text)'
 };
-const STYLE='Style: photorealistic architectural travel photograph, shot on a full-frame camera with a wide-angle lens, natural daylight, crisp detail, true-to-life materials and proportions (like a professional architecture magazine photo). Subtle cinematic color grade with warm highlights and slightly muted shadows, to fit a detective adventure game. Eye-level, symmetrical or strong leading lines when the place allows it. The real place must be clearly recognizable and accurate. No text overlays, no readable signs or logos, no watermarks, no people in the foreground (only small distant figures, blurred). Landscape 16:9, 1920x1080.';
+const STYLE='Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.';
 const STYLE_SUS='Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.';
 
-const out=[],missing=[];let n=0;
+const out=[],missing=[],byFile={};let n=0;
 const item=(file,title,desc,style)=>{n++;if(!desc)missing.push(file);
+  byFile[file]={title,desc,style};
   out.push(`### ${n}. ${title}\n\nArchivo: \`${file}\`\n\n\`\`\`text\n${desc?desc[0].toUpperCase()+desc.slice(1):'(FALTA DESCRIPCIÓN: '+title+')'}. ${style}\n\`\`\`\n`)};
 for(const k of d.KEYS){
   const c=d.C[k],done=new Set();
@@ -178,3 +179,35 @@ ${out.join('\n')}`;
 fs.writeFileSync(path.join(__dirname,'..','prompts-flow.md'),md);
 console.log(`prompts-flow.md: ${n} imágenes${missing.length?', sin descripción: '+missing.join(', '):''}`);
 if(missing.length)process.exitCode=1;
+
+// tanda de prueba: pocas imágenes para probar el estilo antes de generar todo
+const PRUEBA=['madrid/aeropuerto','madrid/museo-del-prado','paris/aeropuerto','paris/museo-del-louvre','roma/coliseo','roma/estacion'];
+const pr=PRUEBA.map((k,i)=>{const f='img/'+k+'.webp',b=byFile[f];if(!b)throw new Error('No existe '+f);
+  return '### '+(i+1)+'. '+b.title+'\n\nNombre al guardar: \x60'+k.replace('/','-')+'.png\x60 (o .jpg)\n\n\x60\x60\x60text\n'+b.desc[0].toUpperCase()+b.desc.slice(1)+'. '+b.style+'\n\x60\x60\x60\n'});
+fs.writeFileSync(path.join(__dirname,'..','prompts-prueba.md'),`# Tanda de prueba: 6 imágenes
+
+Para probar el estilo propio del juego antes de generar las 142. Son lugares de Madrid, París y Roma, así que las vas a ver en casos que pasen por esas ciudades.
+
+## El estilo
+
+Fotos **reales y reconocibles** del lugar (como la foto de la T4 de Barajas), pero todas con la misma mirada: luz suave de la mañana, gradación cálida ámbar con sombras verde azuladas, un poco de bruma, grano de película y viñeta, como un fotograma de una película de detectives europea de los años 70. Ese bloque va al final de cada prompt.
+
+## Cómo hacerlo
+
+1. Pegá cada prompt en Flow, en 16:9.
+2. Si una sale con carteles legibles, gente en primer plano o el lugar no se parece al real, generala de nuevo.
+3. Cuando tengas la primera que te guste (te recomiendo empezar por Barajas), si Flow te deja usar una imagen de referencia, usala para las demás: así el estilo queda más parejo.
+4. Guardalas con el nombre que dice cada una y **mandámelas acá en el chat**: yo las recorto a 1600×900, las paso a WebP y las pongo en su lugar. Si las tenés en tu copia del repo, también podés correr \x60node herramientas/importar-imagenes.js\x60 (ver abajo).
+
+${pr.join('\n')}
+## Pasarlas al juego vos
+
+Poné los archivos en \x60img/_nuevas/\x60 con el nombre \x60ciudad-lugar\x60 (por ejemplo \x60madrid-aeropuerto.png\x60) y corré:
+
+\x60\x60\x60
+node herramientas/importar-imagenes.js
+\x60\x60\x60
+
+Necesita ffmpeg. Recorta al centro, las deja en 1600×900 (los retratos en 512×512), las guarda como WebP en \x60img/<ciudad>/<lugar>.webp\x60 y mueve los originales a \x60img/_nuevas/hechas/\x60.
+`);
+console.log('prompts-prueba.md: '+PRUEBA.length+' imágenes');
