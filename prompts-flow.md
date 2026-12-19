@@ -12,7 +12,7 @@ Una imagen por cada lugar del juego, en estilo de fotografía realista. Copiá e
 
 Este archivo se genera con `node herramientas/generar-prompts.js`: si agregás ciudades o lugares al juego, sumá su descripción en ese script y volvé a correrlo.
 
-**Total: 194 imágenes.**
+**Total: 230 imágenes.**
 
 ## Madrid (España)
 
@@ -1534,9 +1534,317 @@ Archivo: `img/montevideo/estacion.webp`
 Montevideo Central railway station, an elegant 19th-century brick station with a long covered platform. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
+## Tokio (Japón)
+
+### 182. Aeropuerto de Haneda · Tokio
+
+Archivo: `img/tokio/aeropuerto.webp`
+
+```text
+Tokyo Haneda Airport international terminal, a clean modern hall with a wooden-lattice ceiling and big windows over the runway. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 183. Templo Senso-ji · Tokio
+
+Archivo: `img/tokio/templo-senso-ji.webp`
+
+```text
+Senso-ji temple in Asakusa, Tokyo, the Kaminarimon red gate with its giant paper lantern and the long shopping street leading to the temple. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 184. Cruce de Shibuya · Tokio
+
+Archivo: `img/tokio/cruce-de-shibuya.webp`
+
+```text
+Shibuya Crossing in Tokyo seen from above at dusk, huge pedestrian scramble crossing surrounded by tall buildings with giant screens (no readable text, no logos). Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Pekín (China)
+
+### 185. Aeropuerto Capital · Pekín
+
+Archivo: `img/pekin/aeropuerto.webp`
+
+```text
+Beijing Capital International Airport Terminal 3, vast dragon-inspired terminal with a red-and-orange ceiling and long skylights. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 186. Ciudad Prohibida · Pekín
+
+Archivo: `img/pekin/ciudad-prohibida.webp`
+
+```text
+The Forbidden City in Beijing, the Hall of Supreme Harmony with golden-yellow tiled roofs and red walls behind a huge stone courtyard. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 187. Gran Muralla de Badaling · Pekín
+
+Archivo: `img/pekin/gran-muralla-de-badaling.webp`
+
+```text
+The Great Wall of China at Badaling, the stone wall with watchtowers climbing green mountain ridges on a clear morning. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 188. Terminal de autobuses · Pekín (llegada)
+
+Archivo: `img/pekin/bus.webp`
+
+```text
+A large Chinese intercity bus station in Beijing, long platforms with modern coaches and a tall glass roof. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 189. Estación de tren · Pekín (llegada)
+
+Archivo: `img/pekin/estacion.webp`
+
+```text
+Beijing South Railway Station, a huge elliptical glass-and-steel roof over a vast concourse with high-speed trains. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Bangkok (Tailandia)
+
+### 190. Aeropuerto Suvarnabhumi · Bangkok
+
+Archivo: `img/bangkok/aeropuerto.webp`
+
+```text
+Bangkok Suvarnabhumi Airport, a huge glass-and-steel terminal hall with a tropical garden and a high curved roof. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 191. Gran Palacio · Bangkok
+
+Archivo: `img/bangkok/gran-palacio.webp`
+
+```text
+The Grand Palace in Bangkok, ornate golden spires and multi-tiered roofs in green, orange and gold tiles under a blue sky. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 192. Mercado flotante · Bangkok
+
+Archivo: `img/bangkok/mercado-flotante.webp`
+
+```text
+A floating market near Bangkok, long wooden boats full of fruit and food on a narrow canal lined with palm trees and wooden houses. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Nueva Delhi (India)
+
+### 193. Aeropuerto Indira Gandhi · Nueva Delhi
+
+Archivo: `img/delhi/aeropuerto.webp`
+
+```text
+Delhi Indira Gandhi Airport Terminal 3, a vast modern hall with a golden-ceilinged concourse and giant hand-mudra sculptures. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 194. Fuerte Rojo · Nueva Delhi
+
+Archivo: `img/delhi/fuerte-rojo.webp`
+
+```text
+The Red Fort in Delhi, massive red sandstone walls and the Lahori Gate with the national flag. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 195. Mercado de Chandni Chowk · Nueva Delhi
+
+Archivo: `img/delhi/mercado-de-chandni-chowk.webp`
+
+```text
+Chandni Chowk market in Old Delhi, a crowded narrow lane with colorful stalls of spices, saris and hanging wires overhead. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 196. Terminal de autobuses · Nueva Delhi (llegada)
+
+Archivo: `img/delhi/bus.webp`
+
+```text
+Delhi ISBT bus terminal, a busy intercity bus station with colorful buses and waiting passengers. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Dubái (Emiratos Árabes Unidos)
+
+### 197. Aeropuerto Internacional de Dubái · Dubái
+
+Archivo: `img/dubai/aeropuerto.webp`
+
+```text
+Dubai International Airport Terminal 3, a huge luxurious concourse with palm-tree-like columns and a high vaulted glass ceiling. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 198. Burj Khalifa · Dubái
+
+Archivo: `img/dubai/burj-khalifa.webp`
+
+```text
+The Burj Khalifa in Dubai, the tallest skyscraper in the world, rising above the fountains and the city skyline at dusk. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 199. Zoco del Oro · Dubái
+
+Archivo: `img/dubai/zoco-del-oro.webp`
+
+```text
+The Gold Souk in Dubai, a covered arcade lined with shop windows full of gold jewelry under wooden lattice roofs. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 200. Terminal de autobuses · Dubái (llegada)
+
+Archivo: `img/dubai/bus.webp`
+
+```text
+Dubai Al Ghubaiba bus station, a modern air-conditioned station with white coaches and palm trees. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Seúl (Corea del Sur)
+
+### 201. Aeropuerto de Incheon · Seúl
+
+Archivo: `img/seul/aeropuerto.webp`
+
+```text
+Seoul Incheon Airport, a bright and extremely clean terminal with a high arched ceiling and glass front. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 202. Palacio Gyeongbokgung · Seúl
+
+Archivo: `img/seul/palacio-gyeongbokgung.webp`
+
+```text
+Gyeongbokgung Palace in Seoul, the Gwanghwamun gate and the throne hall with colorful painted eaves and the mountains behind. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 203. Mercado de Gwangjang · Seúl
+
+Archivo: `img/seul/mercado-de-gwangjang.webp`
+
+```text
+Gwangjang Market in Seoul, rows of food stalls with steaming bibimbap and mung bean pancakes under bright lights. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 204. Terminal de autobuses · Seúl (llegada)
+
+Archivo: `img/seul/bus.webp`
+
+```text
+Seoul Express Bus Terminal, a modern multi-level terminal with coaches at the bays. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 205. Estación de tren · Seúl (llegada)
+
+Archivo: `img/seul/estacion.webp`
+
+```text
+Seoul Station, the historic red-brick old station building next to the modern glass KTX train terminal. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## El Cairo (Egipto)
+
+### 206. Aeropuerto Internacional de El Cairo · El Cairo
+
+Archivo: `img/cairo/aeropuerto.webp`
+
+```text
+Cairo International Airport Terminal 3, a modern hall with beige marble floors and glass walls with some pharaonic motifs. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 207. Pirámides de Giza · El Cairo
+
+Archivo: `img/cairo/piramides-de-giza.webp`
+
+```text
+The Pyramids of Giza and the Great Sphinx at golden hour, desert sand and a distant camel caravan. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 208. Museo Egipcio · El Cairo
+
+Archivo: `img/cairo/museo-egipcio.webp`
+
+```text
+The Egyptian Museum in Cairo, the dusty-pink neoclassical building and its garden, with a hall of colossal statues inside. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Marrakech (Marruecos)
+
+### 209. Aeropuerto Menara · Marrakech
+
+Archivo: `img/marrakech/aeropuerto.webp`
+
+```text
+Marrakech Menara Airport, a modern terminal with Moorish geometric screens and arches in warm light. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 210. Plaza Jemaa el-Fna · Marrakech
+
+Archivo: `img/marrakech/plaza-jemaa-el-fna.webp`
+
+```text
+Jemaa el-Fnaa square in Marrakech at dusk, food stalls with smoke and lights and the Koutoubia minaret in the background. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 211. Zoco de la medina · Marrakech
+
+Archivo: `img/marrakech/zoco-de-la-medina.webp`
+
+```text
+A souk in the Marrakech medina, narrow covered alley with hanging lanterns, carpets and brass goods in dappled light. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Ciudad del Cabo (Sudáfrica)
+
+### 212. Aeropuerto Internacional de Ciudad del Cabo · Ciudad del Cabo
+
+Archivo: `img/capetown/aeropuerto.webp`
+
+```text
+Cape Town International Airport, a bright modern terminal with the flat-topped Table Mountain behind. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 213. Montaña de la Mesa · Ciudad del Cabo
+
+Archivo: `img/capetown/montana-de-la-mesa.webp`
+
+```text
+Table Mountain above Cape Town, the flat-topped mountain with a thin tablecloth of cloud and the city and sea below. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 214. Isla Robben · Ciudad del Cabo
+
+Archivo: `img/capetown/isla-robben.webp`
+
+```text
+Robben Island off Cape Town, the prison buildings and a lighthouse on a low windswept island with Table Mountain in the distance. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+## Nairobi (Kenia)
+
+### 215. Aeropuerto Jomo Kenyatta · Nairobi
+
+Archivo: `img/nairobi/aeropuerto.webp`
+
+```text
+Nairobi Jomo Kenyatta Airport, a modern terminal with a high wooden roof and safari-inspired decor. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 216. Parque Nacional de Nairobi · Nairobi
+
+Archivo: `img/nairobi/parque-nacional-de-nairobi.webp`
+
+```text
+Nairobi National Park, giraffes and zebras on the savannah with the skyscrapers of Nairobi on the horizon. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
+### 217. Mercado de los Masái · Nairobi
+
+Archivo: `img/nairobi/mercado-de-los-masai.webp`
+
+```text
+A Maasai market in Nairobi, stalls with colorful beadwork, red shukas and wooden carvings spread on the ground under tents. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+```
+
 ## Ciudad de Panamá (Panamá)
 
-### 182. Aeropuerto de Tocumen · Ciudad de Panamá
+### 218. Aeropuerto de Tocumen · Ciudad de Panamá
 
 Archivo: `img/panama/aeropuerto.webp`
 
@@ -1544,7 +1852,7 @@ Archivo: `img/panama/aeropuerto.webp`
 Panama Tocumen Airport, a light airy glass terminal with a tropical garden. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
-### 183. Canal de Panamá · Ciudad de Panamá
+### 219. Canal de Panamá · Ciudad de Panamá
 
 Archivo: `img/panama/canal-de-panama.webp`
 
@@ -1552,7 +1860,7 @@ Archivo: `img/panama/canal-de-panama.webp`
 The Miraflores Locks of the Panama Canal, a huge cargo ship in the lock chamber with the gates and the lock-side observation terrace. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
-### 184. Casco Viejo · Ciudad de Panamá
+### 220. Casco Viejo · Ciudad de Panamá
 
 Archivo: `img/panama/casco-viejo.webp`
 
@@ -1560,7 +1868,7 @@ Archivo: `img/panama/casco-viejo.webp`
 Casco Viejo in Panama City, colonial buildings with iron balconies and a cobbled plaza with the cathedral and skyscrapers behind. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
-### 185. Terminal de autobuses · Ciudad de Panamá (llegada)
+### 221. Terminal de autobuses · Ciudad de Panamá (llegada)
 
 Archivo: `img/panama/bus.webp`
 
@@ -1570,7 +1878,7 @@ Albrook bus terminal in Panama City, a large modern mall-like hall with rows of 
 
 ## Comunes
 
-### 186. Banco local (se usa en todas las ciudades)
+### 222. Banco local (se usa en todas las ciudades)
 
 Archivo: `img/comun/banco.webp`
 
@@ -1582,7 +1890,7 @@ The counter of an elegant old European bank branch, marble floor, brass teller w
 
 Si no los generás, el juego usa los retratos dibujados en SVG.
 
-### 187. Valentina Roux, alias «La Condesa»
+### 223. Valentina Roux, alias «La Condesa»
 
 Archivo: `img/sospechosos/valentina-roux.webp`
 
@@ -1590,7 +1898,7 @@ Archivo: `img/sospechosos/valentina-roux.webp`
 Portrait of a fictional art thief nicknamed "La Condesa": an elegant woman in her forties with an aristocratic air and a confident half-smile, hair in a sleek updo, wearing an evening gown and a pearl necklace, with blonde hair, a large ruby ring clearly visible on a hand raised near the chin, holding small gold opera glasses, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted deep crimson tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 188. Dmitri Kovač, alias «El Relojero»
+### 224. Dmitri Kovač, alias «El Relojero»
 
 Archivo: `img/sospechosos/dmitri-kovac.webp`
 
@@ -1598,7 +1906,7 @@ Archivo: `img/sospechosos/dmitri-kovac.webp`
 Portrait of a fictional art thief nicknamed "El Relojero": a meticulous man in his sixties with a neatly trimmed beard, wearing a waistcoat with a pocket-watch chain, with grey hair, round wire-rimmed glasses, a silver chess-knight pin on the lapel, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted navy blue tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 189. Lucía Ferreyra, alias «La Sombra»
+### 225. Lucía Ferreyra, alias «La Sombra»
 
 Archivo: `img/sospechosos/lucia-ferreyra.webp`
 
@@ -1606,7 +1914,7 @@ Archivo: `img/sospechosos/lucia-ferreyra.webp`
 Portrait of a fictional art thief nicknamed "La Sombra": a sharp-eyed woman in her thirties with a short bob haircut, wearing a black leather jacket, with black hair, a small dark blue anchor tattoo on the side of the neck, a tennis racket resting on the shoulder, and a tiny enamel pin shaped like a motorcycle. Behind them, a stylized police line-up height chart in muted charcoal grey tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 190. Hugo Brandt, alias «El Notario»
+### 226. Hugo Brandt, alias «El Notario»
 
 Archivo: `img/sospechosos/hugo-brandt.webp`
 
@@ -1614,7 +1922,7 @@ Archivo: `img/sospechosos/hugo-brandt.webp`
 Portrait of a fictional art thief nicknamed "El Notario": a stiff, formal man in his fifties with freckles and a side-parted haircut, wearing a dark suit and tie, with ginger red hair, a thin pale scar cutting through the left eyebrow, a silver chess-knight pin on the lapel, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted burnt orange tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 191. Amara Okafor, alias «La Arquitecta»
+### 227. Amara Okafor, alias «La Arquitecta»
 
 Archivo: `img/sospechosos/amara-okafor.webp`
 
@@ -1622,7 +1930,7 @@ Archivo: `img/sospechosos/amara-okafor.webp`
 Portrait of a fictional art thief nicknamed "La Arquitecta": a poised woman in her forties with natural curly hair in a high puff, wearing a structured turtleneck and a fine gold necklace, with black hair, round wire-rimmed glasses, a coil of climbing rope over one shoulder, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted forest green tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 192. Kenji Morita, alias «El Fantasma»
+### 228. Kenji Morita, alias «El Fantasma»
 
 Archivo: `img/sospechosos/kenji-morita.webp`
 
@@ -1630,7 +1938,7 @@ Archivo: `img/sospechosos/kenji-morita.webp`
 Portrait of a fictional art thief nicknamed "El Fantasma": a mysterious man in his forties with slicked-back hair and a calm, unreadable expression, wearing a black turtleneck and a long dark coat, with black hair, a thin pale scar cutting through the left eyebrow, holding small gold opera glasses, and a tiny enamel pin shaped like a motorcycle. Behind them, a stylized police line-up height chart in muted plum purple tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 193. Sofía Lindqvist, alias «La Pianista»
+### 229. Sofía Lindqvist, alias «La Pianista»
 
 Archivo: `img/sospechosos/sofia-lindqvist.webp`
 
@@ -1638,7 +1946,7 @@ Archivo: `img/sospechosos/sofia-lindqvist.webp`
 Portrait of a fictional art thief nicknamed "La Pianista": a graceful woman in her thirties with long straight hair, wearing a white silk blouse, with blonde hair, round wire-rimmed glasses, a tennis racket resting on the shoulder, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted cobalt blue tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```
 
-### 194. Marco Bellini, alias «El Gondolero»
+### 230. Marco Bellini, alias «El Gondolero»
 
 Archivo: `img/sospechosos/marco-bellini.webp`
 
