@@ -11,7 +11,7 @@ Una imagen por cada lugar del juego. Copiá el bloque de cada una, pegalo en Flo
 
 Este archivo se genera con `node herramientas/generar-prompts.js`: si agregás ciudades o lugares al juego, sumá su descripción en ese script y volvé a correrlo.
 
-**Total: 134 imágenes.**
+**Total: 142 imágenes.**
 
 ## Madrid (España)
 
@@ -1135,4 +1135,72 @@ Archivo: `img/comun/banco.webp`
 
 ```text
 The counter of an elegant old European bank branch, marble floor, brass teller windows, a wall clock, morning light (no logos, no text). Style: painterly semi-realistic travel-poster illustration, digital gouache, clean shapes, rich warm light, soft atmospheric depth, like a premium adventure video game background. Eye-level wide establishing shot; the real place must be clearly recognizable and architecturally accurate. Daytime, clear sky with a few clouds. No text, no signs, no logos, no watermarks, no people in the foreground (only tiny distant silhouettes). Landscape 16:9, 1920x1080.
+```
+
+## Sospechosos (retratos opcionales)
+
+Si no los generás, el juego usa los retratos dibujados en SVG.
+
+### 135. Valentina Roux, alias «La Condesa»
+
+Archivo: `img/sospechosos/valentina-roux.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "La Condesa": an elegant woman in her forties with an aristocratic air and a confident half-smile, hair in a sleek updo, wearing an evening gown and a pearl necklace, with blonde hair, a large ruby ring clearly visible on a hand raised near the chin, holding small gold opera glasses, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted deep crimson tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 136. Dmitri Kovač, alias «El Relojero»
+
+Archivo: `img/sospechosos/dmitri-kovac.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "El Relojero": a meticulous man in his sixties with a neatly trimmed beard, wearing a waistcoat with a pocket-watch chain, with grey hair, round wire-rimmed glasses, a silver chess-knight pin on the lapel, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted navy blue tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 137. Lucía Ferreyra, alias «La Sombra»
+
+Archivo: `img/sospechosos/lucia-ferreyra.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "La Sombra": a sharp-eyed woman in her thirties with a short bob haircut, wearing a black leather jacket, with black hair, a small dark blue anchor tattoo on the side of the neck, a tennis racket resting on the shoulder, and a tiny enamel pin shaped like a motorcycle. Behind them, a stylized police line-up height chart in muted charcoal grey tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 138. Hugo Brandt, alias «El Notario»
+
+Archivo: `img/sospechosos/hugo-brandt.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "El Notario": a stiff, formal man in his fifties with freckles and a side-parted haircut, wearing a dark suit and tie, with ginger red hair, a thin pale scar cutting through the left eyebrow, a silver chess-knight pin on the lapel, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted burnt orange tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 139. Amara Okafor, alias «La Arquitecta»
+
+Archivo: `img/sospechosos/amara-okafor.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "La Arquitecta": a poised woman in her forties with natural curly hair in a high puff, wearing a structured turtleneck and a fine gold necklace, with black hair, round wire-rimmed glasses, a coil of climbing rope over one shoulder, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted forest green tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 140. Kenji Morita, alias «El Fantasma»
+
+Archivo: `img/sospechosos/kenji-morita.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "El Fantasma": a mysterious man in his forties with slicked-back hair and a calm, unreadable expression, wearing a black turtleneck and a long dark coat, with black hair, a thin pale scar cutting through the left eyebrow, holding small gold opera glasses, and a tiny enamel pin shaped like a motorcycle. Behind them, a stylized police line-up height chart in muted plum purple tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 141. Sofía Lindqvist, alias «La Pianista»
+
+Archivo: `img/sospechosos/sofia-lindqvist.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "La Pianista": a graceful woman in her thirties with long straight hair, wearing a white silk blouse, with blonde hair, round wire-rimmed glasses, a tennis racket resting on the shoulder, and a tiny enamel pin shaped like a sailboat. Behind them, a stylized police line-up height chart in muted cobalt blue tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+### 142. Marco Bellini, alias «El Gondolero»
+
+Archivo: `img/sospechosos/marco-bellini.webp`
+
+```text
+Portrait of a fictional art thief nicknamed "El Gondolero": a charming man in his fifties with curly hair and a thick mustache, wearing a navy-and-white striped gondolier shirt and a red neckerchief, with grey hair, a small dark blue anchor tattoo on the side of the neck, a coil of climbing rope over one shoulder, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted terracotta tones. Mischievous, cartoon-noir mood. Style: painterly semi-realistic character portrait for an adventure video game, digital gouache, bold clean shapes, warm rim light, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
 ```

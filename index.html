@@ -197,7 +197,18 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
 .s{background:var(--card);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;font-size:14px;transition:opacity .3s,filter .3s}
 .s.out{opacity:.3;filter:grayscale(1)}
 .s.war{outline:3px solid var(--red);outline-offset:2px}
-.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--disp);font-size:16px;border:2px solid var(--edge)}
+.s{flex-direction:column;align-items:stretch;padding:8px;gap:5px;position:relative}
+.por{position:relative;display:block;aspect-ratio:6/7;border-radius:10px;overflow:hidden;border:2px solid var(--edge);background:var(--panel)}
+.por>svg,.por>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.por>img{opacity:0;transition:opacity .5s}.por>img.in{opacity:1}
+.s b{font-size:14.5px;line-height:1.15}.s>small{color:var(--mute);font-weight:600;margin-top:-4px}
+.tr{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:12px;color:var(--mute);line-height:1.25}.tr li{display:flex;gap:5px;align-items:center}.tr svg{width:14px;height:14px;flex:none}.tr i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--edge);flex:none}
+.tr li.hit{color:var(--ink);font-weight:700}
+.stamp{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid var(--red);color:var(--red);font:400 20px var(--disp);padding:2px 10px;border-radius:8px;background:rgba(255,250,240,.82);pointer-events:none;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}}
+.mug{align-self:center;width:190px;position:relative}.mug .por{box-shadow:0 5px 0 var(--edge)}.mug.lose .por{filter:grayscale(.7) contrast(.95)}
+.stamp.big{font-size:30px;top:80%;animation-delay:.5s}.mug.lose .stamp{color:#555;border-color:#555}
+.who{margin:0;text-align:center;font-size:17px}
 .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .filters label{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:flex;flex-direction:column;gap:4px}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
@@ -1266,10 +1277,12 @@ function end(win,msg){
     P.solved++;P.sav+=rew;saveP();
   }
   show(`<div class="hd" style="background:${win?'var(--sea)':'var(--red)'}"><h2>${win?'¡Caso resuelto!':'Caso perdido'}</h2></div><div class="bd">
-  ${win?'<div class="radar"><i></i><i></i><i></i><b></b></div>':''}
+  <div class="mug ${win?'win':'lose'}">${portrait(S.culprit)}<span class="stamp big">${win?'Arrestado':'Prófugo'}</span></div>
+  <p class="who"><b>${S.culprit.n}</b> · «${S.culprit.a}»</p>
   <p>${msg}</p>${lines}
   <p class="foot">Ruta del sospechoso: ${S.route.map((r,i)=>`${C[r.k].n}${i===S.route.length-1?' (escondite)':''}`).join(' → ')}</p>
   <button id="ok">Volver a la central</button></div>`);
+  fillPics($('ovbox'));
   $('ok').onclick=hq;
 }
 function briefing(){
@@ -1297,6 +1310,87 @@ function hq(){
   $('reset').onclick=()=>{P={sav:0,solved:0,items:[],flags:[]};saveP();hq()};
   $('ovbox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(s=>s[0]===b.dataset.buy);if(P.sav>=it[3]){P.sav-=it[3];P.items.push(it[0]);saveP();hq()}});
 }
+
+/* ---------- RETRATOS DE SOSPECHOSOS ----------
+   el aspecto sale de los mismos rasgos que usa la orden de arresto (pelo, seña, afición, vehículo) */
+/* SUS-START */
+const SUSLOOK=[
+  {g:'f',skin:'#f2d0b5',hair:'bun',extra:'pearls',top:'gown',en:'an elegant woman in her forties with an aristocratic air and a confident half-smile, hair in a sleek updo, wearing an evening gown and a pearl necklace'},
+  {g:'m',skin:'#e8c4a4',hair:'short',extra:'beard',top:'vest',en:'a meticulous man in his sixties with a neatly trimmed beard, wearing a waistcoat with a pocket-watch chain'},
+  {g:'f',skin:'#d9a77f',hair:'bob',top:'jacket',en:'a sharp-eyed woman in her thirties with a short bob haircut, wearing a black leather jacket'},
+  {g:'m',skin:'#f0cdb0',hair:'side',extra:'freckles',top:'suit',en:'a stiff, formal man in his fifties with freckles and a side-parted haircut, wearing a dark suit and tie'},
+  {g:'f',skin:'#7a4a2e',hair:'puff',top:'turtle',en:'a poised woman in her forties with natural curly hair in a high puff, wearing a structured turtleneck and a fine gold necklace'},
+  {g:'m',skin:'#e9c39b',hair:'slick',top:'turtle',en:'a mysterious man in his forties with slicked-back hair and a calm, unreadable expression, wearing a black turtleneck and a long dark coat'},
+  {g:'f',skin:'#f6dcc6',hair:'long',top:'blouse',en:'a graceful woman in her thirties with long straight hair, wearing a white silk blouse'},
+  {g:'m',skin:'#d6a47c',hair:'curly',extra:'mustache',top:'stripes',en:'a charming man in his fifties with curly hair and a thick mustache, wearing a navy-and-white striped gondolier shirt and a red neckerchief'}];
+const HAIRC={negro:'#221b17',rubio:'#e6be55',pelirrojo:'#c4542a',canoso:'#c7cbd1'};
+const SUSIMG={file:s=>slug(s.n),prompt:s=>{const L=SUSLOOK[s.id];
+  const hair={negro:'black',rubio:'blonde',pelirrojo:'ginger red',canoso:'grey'}[s.cabello];
+  const sena={'un tatuaje de ancla':'a small dark blue anchor tattoo on the side of the neck','un anillo de rubí':'a large ruby ring clearly visible on a hand raised near the chin','una cicatriz en la ceja':'a thin pale scar cutting through the left eyebrow','gafas redondas':'round wire-rimmed glasses'}[s.sena];
+  const af={'la ópera':'holding small gold opera glasses','el tenis':'a tennis racket resting on the shoulder','el ajedrez':'a silver chess-knight pin on the lapel','el alpinismo':'a coil of climbing rope over one shoulder'}[s.aficion];
+  const ve={moto:'a motorcycle',descapotable:'a convertible sports car',velero:'a sailboat'}[s.vehiculo];
+  return `Portrait of a fictional art thief nicknamed "${s.a}": ${L.en}, with ${hair} hair, ${sena}, ${af}, and a tiny enamel pin shaped like ${ve}. Behind them, a stylized police line-up height chart in muted ${['deep crimson','navy blue','charcoal grey','burnt orange','forest green','plum purple','cobalt blue','terracotta'][s.id]} tones. Mischievous, cartoon-noir mood`}};
+/* SUS-END */
+const AFI={'la ópera':'<path d="M5 4h14v7a7 7 0 0 1-14 0z"/><path d="M9 9h.01M15 9h.01M9 13c1.5 1.5 4.5 1.5 6 0"/>','el tenis':'<circle cx="12" cy="12" r="8"/><path d="M5.5 7c3 2 3 8 0 10M18.5 7c-3 2-3 8 0 10"/>',
+  'el ajedrez':'<path d="M7 21h10M8 18h8l-1-5c2-1 3-3 3-5 0-3-3-5-6-5L8 6l1 2-2 3 2 1 2-2"/>','el alpinismo':'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1.5 1.5-1.5"/>'};
+const VEHI={moto:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-6h5l4 6M13 10l-1-3h3"/>',
+  descapotable:'<path d="M3 15v-3l3-1 3-3h5l4 3 3 1v3z"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/>',
+  velero:'<path d="M3 17h18l-2 3H5zM12 3v13M12 4l7 11h-7M11 6l-5 9h5"/>'};
+const EYE='<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>';
+const ico=(p,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function portraitSVG(s){
+  const L=SUSLOOK[s.id],hc=HAIRC[s.cabello],sk=L.skin,E='#1b2329',o=`stroke="${E}" stroke-width="2" stroke-linejoin="round"`;
+  let back='',front='',face='',body='',top='';
+  /* pelo de atrás, detrás de la cara */
+  if(L.hair==='long')back=`<path d="M37 58c0-22 46-22 46 0v52H37z" fill="${hc}" ${o}/>`;
+  if(L.hair==='bob')back=`<path d="M36 60c0-24 48-24 48 0v26c-6 3-12 3-15 0H51c-3 3-9 3-15 0z" fill="${hc}" ${o}/>`;
+  if(L.hair==='puff')back=`<circle cx="60" cy="30" r="17" fill="${hc}" ${o}/>${[[44,40],[76,40],[50,30],[70,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${hc}"/>`).join('')}`;
+  if(L.hair==='bun')back=`<circle cx="60" cy="33" r="10" fill="${hc}" ${o}/>`;
+  /* ropa */
+  const tops={gown:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="${s.col}" ${o}/><path d="M44 104c6 10 26 10 32 0" fill="${sk}" ${o}/>`,
+    vest:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="#f1ece2" ${o}/><path d="M38 108l22 32 22-32c6 3 12 6 14 12l4 20H20l4-20c2-6 8-9 14-12z" fill="${s.col}" ${o}/><path d="M66 124c6 0 10 2 12 6" stroke="#e6be55" stroke-width="1.8" fill="none"/>`,
+    jacket:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="#26292c" ${o}/><path d="M50 102l10 20 10-20" fill="#cfd6dc" ${o}/><path d="M50 102l-8 16 8 6M70 102l8 16-8 6" fill="none" stroke="#56606a" stroke-width="2"/>`,
+    suit:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="#2b3240" ${o}/><path d="M48 102l12 22 12-22z" fill="#fff" ${o}/><path d="M57 106h6l-1 4 3 18-5 5-5-5 3-18z" fill="${s.col}" ${o}/>`,
+    turtle:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="${L.hair==='slick'?'#1d2024':s.col}" ${o}/><rect x="48" y="92" width="24" height="14" rx="6" fill="${L.hair==='slick'?'#2a2e33':s.col}" ${o}/>`,
+    blouse:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="#f4f1ea" ${o}/><path d="M48 103l12 14 12-14" fill="none" ${o}/><path d="M60 117v23" stroke="${E}" stroke-width="1.5"/>`,
+    stripes:`<path d="M14 140c4-28 22-38 46-38s42 10 46 38z" fill="#fff" ${o}/>${[112,121,130].map(y=>`<path d="M${y<120?20:16} ${y}h${y<120?80:88}" stroke="#1d3f7a" stroke-width="4.5"/>`).join('')}<path d="M14 140c4-28 22-38 46-38s42 10 46 38" fill="none" ${o}/><path d="M48 102c4 8 20 8 24 0l-4 12-8-4-8 4z" fill="#e63946" ${o}/>`};
+  body=`<rect x="52" y="80" width="16" height="24" fill="${sk}" ${o}/>`+tops[L.top];
+  if(L.extra==='pearls')body+=[...Array(9)].map((_,i)=>`<circle cx="${47+i*3.2}" cy="${104+Math.sin(i/8*Math.PI)*6}" r="1.7" fill="#fff" stroke="#9aa" stroke-width=".5"/>`).join('');
+  if(s.aficion==='el ajedrez')body+=`<g transform="translate(76 116) scale(.55)" fill="#dfe3e6" stroke="${E}" stroke-width="2.4">${AFI['el ajedrez']}</g>`;
+  /* cara */
+  face=`<ellipse cx="38.5" cy="64" rx="4" ry="6" fill="${sk}" ${o}/><ellipse cx="81.5" cy="64" rx="4" ry="6" fill="${sk}" ${o}/><ellipse cx="60" cy="61" rx="21" ry="25" fill="${sk}" ${o}/>
+   <ellipse cx="52" cy="64" rx="2.4" ry="2.8" fill="${E}"/><ellipse cx="68" cy="64" rx="2.4" ry="2.8" fill="${E}"/>
+   <path d="M46 56.5q6-3 11 0M63 56.5q5-3 11 0" stroke="${s.cabello==='canoso'?'#8a8f96':hc==='#e6be55'?'#a8842c':hc}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+   <path d="M60 66l-2.5 7h4" fill="none" stroke="${E}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M53 78q7 ${L.g==='f'?4:3} 14-1" fill="none" stroke="${E}" stroke-width="2" stroke-linecap="round"/>`;
+  if(L.g==='f')face+=`<path d="M53 78q7 4 14-1" fill="none" stroke="#b8324a" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`;
+  if(L.extra==='freckles')face+=[[48,70],[51,72],[45,72],[69,72],[72,70],[75,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="#b86a45"/>`).join('');
+  if(L.extra==='beard')face+=`<path d="M40 68c2 16 10 22 20 22s18-6 20-22c-4 6-10 8-12 8H52c-2 0-8-2-12-8z" fill="${hc}" ${o}/><path d="M53 78q7 3 14-1" fill="none" stroke="${E}" stroke-width="2"/>`;
+  if(L.extra==='mustache')face+=`<path d="M50 75c4-4 8-4 10-1 2-3 6-3 10 1-4 2-7 1-10-1-3 2-6 3-10 1z" fill="${hc}" ${o}/>`;
+  /* pelo de adelante */
+  const fronts={long:`<path d="M38 58c0-20 44-20 44 0-8-8-20-10-30-4-6 3-10 3-14 4z" fill="${hc}" ${o}/>`,
+    bob:`<path d="M38 60c0-22 44-22 44 0-10-2-20-10-24-14-4 6-12 12-20 14z" fill="${hc}" ${o}/>`,
+    puff:`<path d="M39 54c4-16 38-16 42 0-12-6-30-6-42 0z" fill="${hc}" ${o}/>`,
+    bun:`<path d="M39 56c2-20 40-20 42 0-8-6-16-8-21-8s-13 2-21 8z" fill="${hc}" ${o}/>`,
+    short:`<path d="M39 56c0-18 42-18 42 0-4-4-10-6-21-6s-17 2-21 6z" fill="${hc}" ${o}/>`,
+    side:`<path d="M39 58c-2-20 44-22 42-2-8-4-16-6-22-12-4 6-12 10-20 14z" fill="${hc}" ${o}/>`,
+    slick:`<path d="M39 54c2-18 40-18 42 0-6-5-14-8-21-8s-15 3-21 8z" fill="${hc}" ${o}/><path d="M46 44c8-3 20-3 28 0M44 49c10-3 22-3 32 0" stroke="rgba(255,255,255,.25)" stroke-width="1.5" fill="none"/>`,
+    curly:`${[[42,48],[48,41],[56,38],[64,38],[72,41],[78,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${hc}" ${o}/>`).join('')}`};
+  front=fronts[L.hair];
+  /* seña particular */
+  const sena={
+    'gafas redondas':`<g fill="rgba(200,230,255,.25)" stroke="${E}" stroke-width="2"><circle cx="52" cy="64" r="7"/><circle cx="68" cy="64" r="7"/></g><path d="M59 64h2M45 63l-6-2M75 63l6-2" stroke="${E}" stroke-width="2"/>`,
+    'una cicatriz en la ceja':`<path d="M49 51l7 10" stroke="#a8353a" stroke-width="2.2" stroke-linecap="round"/><path d="M50 54.5l3-1.5M52 57.5l3-1.5" stroke="#a8353a" stroke-width="1.3"/>`,
+    'un tatuaje de ancla':`<g transform="translate(62 84) scale(.42)" fill="none" stroke="#1d3f7a" stroke-width="3.2" stroke-linecap="round">${KP.puerto}</g>`,
+    'un anillo de rubí':`<g><path d="M30 140l4-24c1-5 4-8 8-8 5 0 8 4 8 9v4l-3 19z" fill="${sk}" ${o}/><path d="M38 110c0-5 2-8 6-8 3 0 5 2 5 6" fill="${sk}" ${o}/><rect x="37.5" y="114" width="12" height="4" rx="2" fill="#e6be55" stroke="${E}" stroke-width="1.2"/><circle cx="43.5" cy="113.5" r="3.6" fill="#d1122b" stroke="${E}" stroke-width="1.2"/><circle cx="42.4" cy="112.4" r="1" fill="#fff" opacity=".8"/></g>`}[s.sena];
+  /* carteles de afición y vehículo */
+  top=`<g transform="translate(6 6)"><rect width="26" height="26" rx="8" fill="var(--panel)" ${o}/><g transform="translate(3 3) scale(.83)" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${VEHI[s.vehiculo]}</g></g>
+   <g transform="translate(88 6)"><rect width="26" height="26" rx="8" fill="var(--gold)" ${o}/><g transform="translate(3 3) scale(.83)" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${AFI[s.aficion]}</g></g>`;
+  const chart=[...Array(10)].map((_,i)=>`<path d="M0 ${14+i*13}h${i%2?8:120}" stroke="rgba(27,35,41,${i%2?.25:.12})" stroke-width="1"/>`).join('');
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="Retrato de ${s.n}"><rect width="120" height="140" fill="${s.col}" opacity=".22"/>${chart}${back}${body}${face}${front}${sena}${top}</svg>`;
+}
+const portrait=s=>`<span class="por" data-img="img/sospechosos/${SUSIMG.file(s)}.webp">${portraitSVG(s)}</span>`;
+const fillPics=root=>root.querySelectorAll('.por[data-img]').forEach(e=>loadPic(e,e.dataset.img));
 
 /* ---------- RENDER ---------- */
 function render(){
@@ -1365,9 +1459,10 @@ function render(){
     const f=S.f,m=SUS.filter(s=>Object.keys(f).every(k=>!f[k]||s[k]===f[k]));
     pn.innerHTML=`<p style="margin:0">Marcá lo que sabés del sospechoso. Con un único candidato podés emitir la orden de arresto.</p>
     <div class="filters">${Object.keys(TR).map(k=>`<label>${TRL[k]}<select data-f="${k}"><option value="">No sé</option>${TR[k].map(v=>`<option ${f[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div>
-    <div class="sus">${SUS.map(s=>`<div class="s ${m.includes(s)?'':'out'} ${S.warrant===s.id?'war':''}"><span class="av" style="background:${s.col}">${s.n.split(' ').map(w=>w[0]).join('')}</span><span><b>${s.n}</b><br><small>«${s.a}»</small></span></div>`).join('')}</div>
+    <div class="sus">${SUS.map(s=>`<div class="s ${m.includes(s)?'':'out'} ${S.warrant===s.id?'war':''}">${portrait(s)}<b>${s.n}</b><small>«${s.a}»</small><ul class="tr">${[['cabello',`<i style="background:${HAIRC[s.cabello]}"></i>Pelo ${s.cabello}`],['aficion',ico(AFI[s.aficion])+s.aficion],['sena',ico(EYE)+s.sena],['vehiculo',ico(VEHI[s.vehiculo])+s.vehiculo]].map(([k,v])=>`<li class="${f[k]&&f[k]===s[k]?'hit':''}">${v}</li>`).join('')}</ul>${S.warrant===s.id?'<span class="stamp">Orden</span>':''}</div>`).join('')}</div>
     ${S.warrant!==null?`<p class="say">Orden vigente contra <b>${SUS[S.warrant].n}</b>.</p>`:''}
     <button class="red" id="war" ${m.length!==1||S.warrant===m[0]?.id?'disabled':''}>${m.length===1?`Emitir orden contra ${m[0].n} (1 h)`:`${m.length} candidatos: necesitás más pistas`}</button>`;
+    fillPics(pn);
     pn.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{S.f[s.dataset.f]=s.value;render()});
     $('war').onclick=()=>m.length===1&&warrant(m[0].id);
   }else{
