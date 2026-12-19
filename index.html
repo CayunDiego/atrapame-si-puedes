@@ -405,7 +405,8 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   /* llegada: botón fijo abajo; la ventana se desplaza sola de la bandera a la foto */
   .ov{-webkit-backdrop-filter:none;backdrop-filter:none;place-items:safe center;padding-top:calc(34px + env(safe-area-inset-top))}
   .box.arrive{padding-bottom:86px}
-  .box.arrive #ok{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;min-height:56px;font-size:18px;box-shadow:0 4px 0 var(--red2),0 12px 30px rgba(0,0,0,.55);animation:btnin .45s .65s cubic-bezier(.2,1.3,.4,1) both}
+  .box.arrive #ok{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;min-height:56px;font-size:18px;box-shadow:0 4px 0 var(--red2),0 12px 30px rgba(0,0,0,.55);transform:translateY(110px);opacity:0;pointer-events:none}
+  .box.arrive.ready #ok{pointer-events:auto;animation:btnin .45s cubic-bezier(.2,1.3,.4,1) both;transform:none;opacity:1}
   @keyframes btnin{from{transform:translateY(90px);opacity:0}}
   .box.arrive #ok:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--red2),0 8px 20px rgba(0,0,0,.5)}
   .box.introbox{height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
@@ -1326,13 +1327,13 @@ function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html
 function hide(){$('ov').hidden=true}
 // celular: primero la bandera flameando en el centro; después la ventana sube sola hasta la foto de la terminal
 let tourId=0;
-function arriveTour(){const id=++tourId,ov=$('ov'),box=$('ovbox'),f=box.querySelector('.bigflag'),pic=box.querySelector('.pic');if(!f)return;
-  let stop=false;const cancel=()=>{stop=true};['touchstart','wheel'].forEach(ev=>ov.addEventListener(ev,cancel,{once:true,passive:true}));
+function arriveTour(){const id=++tourId,ov=$('ov'),box=$('ovbox'),f=box.querySelector('.bigflag'),pic=box.querySelector('.pic');if(!f)return box.classList.add('ready');
+  let stop=false;const ready=()=>{if(id===tourId)box.classList.add('ready')};const cancel=()=>{stop=true;ready()};['touchstart','wheel'].forEach(ev=>ov.addEventListener(ev,cancel,{once:true,passive:true}));
   requestAnimationFrame(()=>{const r=f.getBoundingClientRect(),o=ov.getBoundingClientRect();ov.scrollTop=Math.max(0,ov.scrollTop+r.top-o.top-(ov.clientHeight-r.height)/2+40)});
-  setTimeout(()=>{if(stop||id!==tourId||ov.hidden)return;const y0=ov.scrollTop;if(y0<4)return;
+  setTimeout(()=>{if(stop||id!==tourId||ov.hidden)return;const y0=ov.scrollTop;if(y0<4)return ready();
     if(pic){pic.style.animation='none';void pic.offsetWidth;pic.style.animation=''}
     const t0=performance.now(),T=950,e=k=>1-Math.pow(1-k,3);
-    (function step(t){if(stop||id!==tourId)return;const k=Math.min(1,(t-t0)/T);ov.scrollTop=y0*(1-e(k));if(k<1)requestAnimationFrame(step)})(t0)},1900)}
+    (function step(t){if(stop||id!==tourId)return;const k=Math.min(1,(t-t0)/T);ov.scrollTop=y0*(1-e(k));if(k<1)requestAnimationFrame(step);else ready()})(t0)},1900)}
 function arrival(after,kind='aeropuerto'){
   const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c),path=`img/${S.city}/${kind}.webp`,night=['Noche','Madrugada'].includes(phase(S.t));
   if(isNew){P.flags.push(c.c);saveP()}
@@ -1344,7 +1345,7 @@ function arrival(after,kind='aeropuerto'){
   <p class="foot" style="margin:0">Suena: ${MUSNAME[mus(S.city)]} · Hotel en ${c.n}: ${eur(c.hotel)} la noche · llevás ${dur(S.awake)} despierto</p>
   <button id="ok" class="red">Empezar a investigar</button></div>`,'box arrive');
   loadPic($('ovbox').querySelector('.pic'),path);
-  if(MOB.matches)arriveTour();
+  if(MOB.matches)arriveTour();else $('ovbox').classList.add('ready');
   $('ok').onclick=()=>{hide();after&&after()};
 }
 function radar(){
