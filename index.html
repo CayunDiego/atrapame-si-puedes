@@ -328,6 +328,11 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   .htrail .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;animation:beat var(--beat,2s) infinite}
   .htrail.cold .dot{background:var(--mute);animation:none}
   .htrail.hot{background:var(--red);color:#fff6ea}.htrail.hot .dot{background:#fff6ea}
+  /* si la tarjeta grande de la ciudad está a la vista, no repetir ciudad y rastro en la barra */
+  .hcity,.htrail{max-height:44px;transition:max-height .28s cubic-bezier(.2,.8,.3,1),min-height .28s cubic-bezier(.2,.8,.3,1),opacity .2s,padding .28s,border-width .28s}
+  body.scnv:not([data-screen=map]) :is(.hcity,.htrail){max-height:0;min-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;pointer-events:none}
+  #top{transition:row-gap .28s}body.scnv:not([data-screen=map]) #top{row-gap:0}
+  body.scnv:not([data-screen=map]) .snd{flex-direction:row}body.scnv:not([data-screen=map]) .snd button{height:auto;min-height:40px;padding:0 8px}
   #game{flex:1;min-height:0;display:block;position:relative;overflow:hidden}
   #mapwrap,#side{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.3,1),opacity .3s,visibility 0s}
   #mapwrap{display:flex;align-items:center;justify-content:center;padding:8px 8px calc(84px + env(safe-area-inset-bottom))}
@@ -1510,6 +1515,7 @@ function placeHTML(i,p,hrs){
 $('tb-map').onclick=()=>{if(!busy){mapView=true;render()}};
 MOB.addEventListener('change',()=>{if(S)render()});
 /* al bajar, la escena se achica; al volver arriba, se muestra entera */
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle('scnv',e.isIntersecting)},{root:$('side'),rootMargin:'-40px 0px 0px 0px'}).observe($('scene'));
 $('side').addEventListener('scroll',e=>{if(!MOB.matches)return;const y=e.target.scrollTop,sc=$('scene');if(y>60)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
 $('panel').addEventListener('scroll',e=>{const y=e.target.scrollTop,sc=$('scene');if(y>40)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
 $('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';mapView=false;render();$('side').scrollTop=0}});
