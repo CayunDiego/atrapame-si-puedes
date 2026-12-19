@@ -36,7 +36,7 @@ select{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:8px 1
 *{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
 
 /* ---------- HUD ---------- */
-#top{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;color:#fff;position:relative;z-index:5;
+#top{flex:none;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));color:#fff;position:relative;z-index:5;
   background:linear-gradient(180deg,var(--sea),var(--sea2));border-bottom:3px solid var(--edge);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:background 1s}
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
 .logo .badge{width:42px;height:42px;border-radius:50%;background:var(--red);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);display:grid;place-items:center;flex:none;transform:rotate(-8deg)}
