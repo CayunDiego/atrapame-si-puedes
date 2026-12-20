@@ -422,16 +422,16 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   .box .hd{padding:42px 16px 16px}
   .box .hd h2{font-size:30px;padding-right:0}.box .bd{padding:14px 14px 18px}
 }
-/* celular en horizontal: se compacta el encabezado y la barra para que quepa el contenido */
+/* celular en horizontal: sin tarjeta grande; la franja de la ciudad queda siempre fija arriba y el contenido gana altura */
 @media(max-width:900px) and (max-height:480px){
-  #scene{min-height:0;padding:6px 12px;margin:4px 8px 0;border-width:4px 4px 5px}
-  #scene h2{font-size:22px}#scene h2 svg{width:24px}
-  #scene p{font-size:11.5px;margin:2px 0}
-  #cBlurb{display:none}
+  #scene{display:none}
+  .hbar,.hcity,.htrail{--p:1!important}
+  #top{padding-bottom:6px}
+  #side{padding-top:54px;padding-bottom:calc(50px + env(safe-area-inset-bottom))}
   #tabs{padding:3px 6px calc(3px + env(safe-area-inset-bottom))}
   #tabs button,#tabs [role=tab]{padding-top:3px;padding-bottom:3px;min-height:36px}
-  #side{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
-  #mapwrap{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  #mapwrap{padding-top:56px;padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  #maptag{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
 </style>
@@ -1196,12 +1196,24 @@ const LB={madrid:[-9,4,'end'],roma:[-9,4,'end'],atenas:[-9,4,'end'],estambul:[-9
 let VB=[0,0,+W,+HH],Z=1,vbT=0;
 const ptOf=x=>(typeof x==='string'?px(C[x].lon,C[x].lat):px(...x)).map(Number);
 const isEu=x=>typeof x==='string'?regOf(x)==='eu':(x[0]>-12&&x[0]<50&&x[1]>24);
+/* proporción del lugar donde se dibuja el mapa: en el celular es la del contenedor (vertical u horizontal), así el mapa llena la pantalla */
+function aspect(){
+  const A0=W/HH;if(typeof MOB=="undefined"||!MOB.matches)return A0;
+  const m=document.getElementById("mapwrap");if(!m||!m.clientWidth)return A0;
+  const cs=getComputedStyle(m),w=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  return w>50&&h>50?Math.max(.45,Math.min(3,w/h)):A0;
+}
 function viewFor(items){
-  if(items.every(isEu))return [0,0,+W,+HH];
+  const A=aspect();
+  if(items.every(isEu)){
+    if(A<W/HH){const hh=+W/A;return [0,+HH/2-hh/2,+W,hh]}
+    if(A>W/HH){const w=+HH*A;return [+W/2-w/2,0,w,+HH]}
+    return [0,0,+W,+HH];
+  }
   const P=items.map(ptOf),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),pad=Math.max(70,.12*Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)));
-  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad,A=W/HH;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
   let w=x1-x0,hh=y1-y0;if(w/hh<A)w=hh*A;else hh=w/A;
-  if(w<W){w=+W;hh=+HH}
+  if(w<W){w=+W;hh=w/A}
   return [(x0+x1)/2-w/2,(y0+y1)/2-hh/2,w,hh];
 }
 function setVB(v){VB=v;Z=v[2]/W;const m=$('map');m.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));m.style.setProperty('--z',Z.toFixed(3))}
@@ -1960,6 +1972,8 @@ function placeHTML(i,p,hrs){
 ['inv','via','arc','not'].forEach(t=>$('tb-'+t).onclick=()=>{if(!busy){const same=t===tab&&!mapView;tab=t;mapView=false;render();if(!same){$('panel').scrollTop=0;$('side').scrollTop=0}}});
 $('tb-map').onclick=()=>{if(!busy){mapView=true;render()}};
 MOB.addEventListener('change',()=>{if(S)render()});
+/* al girar el celular el mapa se vuelve a encuadrar */
+let lastAsp=0,rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{const x=aspect();if(Math.abs(x-lastAsp)>.05*Math.max(x,lastAsp)){lastAsp=x;if(S&&!busy&&mapView)render()}},250)});
 /* al bajar, la escena se achica; al volver arriba, se muestra entera */
 // celular: a medida que la tarjeta de la ciudad sale de pantalla, la franja de la barra entra (--p) y la tarjeta se aleja (--q)
 function hud(){if(!MOB.matches)return;const sd=$('side'),sc=$('scene'),y=sd.scrollTop,end=sc.offsetTop+sc.offsetHeight,cl=v=>Math.max(0,Math.min(1,v));
