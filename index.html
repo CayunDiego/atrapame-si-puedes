@@ -406,7 +406,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   #tabs button[aria-selected=true]{background:var(--grain),var(--red);color:#fff6ea;margin:0;padding-bottom:4px;transform:translateY(2px);box-shadow:0 1px 0 #000}
   #tb-map{display:flex!important}
   #toast{top:76px}
-  #trip{top:8px;padding:6px 10px 6px 22px}#trip b{font-size:16px}
+  #trip{top:64px;padding:6px 10px 6px 22px;max-width:calc(100% - 20px)}#trip b{font-size:16px}
   /* llegada: botón fijo abajo; la ventana se desplaza sola de la bandera a la foto */
   .ov{-webkit-backdrop-filter:none;backdrop-filter:none;place-items:safe center;padding-top:calc(34px + env(safe-area-inset-top))}
   .box.arrive{padding-bottom:86px}
@@ -1223,6 +1223,27 @@ function viewTo(v,ms=900){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){setVB(v);return Promise.resolve()}
   return new Promise(res=>{const t0=performance.now(),st=now=>{if(id!==vbT)return res();const r=Math.min(1,(now-t0)/ms),e=ease(r);setVB(a.map((n,i)=>n+(v[i]-n)*e));r<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
 }
+/* etiquetas de ciudades: se prueba la posición pensada a mano y, si pisa a otra etiqueta o a otra ciudad, se busca una libre */
+function placeLabels(keys,z,cur){
+  const R=7*z,H=12*z,cw=6.4*z,pts=keys.map(k=>({k,p:px(C[k].lon,C[k].lat).map(Number),n:C[k].n}));
+  const box=(x,y,w,an)=>({x0:an==="end"?x-w:an==="middle"?x-w/2:x,x1:an==="end"?x:an==="middle"?x+w/2:x+w,y0:y-.85*H,y1:y+.3*H});
+  const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+  const dots=pts.map(o=>({x0:o.p[0]-R,x1:o.p[0]+R,y0:o.p[1]-R,y1:o.p[1]+R,k:o.k}));
+  {const [x,y]=px(...LYON);dots.push({x0:x-5*z,x1:x+70*z,y0:y-5*z,y1:y+16*z,k:"_hq"})}
+  const placed=[],out={},order=[...pts].sort((a,b)=>(b.k===cur)-(a.k===cur)||a.p[0]-b.p[0]);
+  for(const o of order){
+    const w=o.n.length*cw,cand=[];if(LB[o.k])cand.push(LB[o.k]);
+    cand.push([9,4,"start"],[-9,4,"end"],[9,-8,"start"],[-9,-8,"end"],[9,16,"start"],[-9,16,"end"],[0,-12,"middle"],[0,22,"middle"],[15,4,"start"],[-15,4,"end"]);
+    let best=null,bs=1e9;
+    for(const c of cand){
+      const b=box(o.p[0]+c[0]*z,o.p[1]+c[1]*z,w,c[2]);
+      const s=placed.filter(q=>hit(b,q)).length*3+dots.filter(d=>d.k!==o.k&&hit(b,d)).length;
+      if(s<bs){bs=s;best=c}if(!s)break;
+    }
+    out[o.k]=best;placed.push(box(o.p[0]+best[0]*z,o.p[1]+best[1]*z,w,best[2]));
+  }
+  return out;
+}
 function drawMap(){
   const s=S,dests=visDests(),ph=phase(s.t),shown=KEYS.filter(k=>k===s.city||s.path.includes(k)||dests.includes(k));
   const tgt=viewFor(shown),z=tgt[2]/W;
@@ -1237,8 +1258,9 @@ function drawMap(){
   g+=CLB.filter(([n,lo,la])=>z<1.6||lcs.has(n)).map(([n,lo,la])=>{const [x,y]=px(lo,la);return `<text class="cty${n===cur?' cur':''}" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
   g+=`<rect class="night" x="-3000" y="-1200" width="7000" height="4600" opacity="${ph==='Madrugada'?.45:ph==='Noche'?.32:ph==='Tarde'?.06:0}"/>`;
   if(s.path.length>1)g+=`<polyline class="route" points="${s.path.map(k=>px(C[k].lon,C[k].lat).join(',')).join(' ')}"/>`;
+  const LBP=placeLabels(shown,z,s.city);
   g+=shown.map(k=>{const [x,y]=px(C[k].lon,C[k].lat),cls=k===s.city?'here':dests.includes(k)?'dest':'';
-    const [dx,dy,an]=LB[k]||[9,4,'start'];
+    const [dx,dy,an]=LBP[k]||LB[k]||[9,4,'start'];
     return `<g class="city ${cls}" data-k="${k}">${k===s.city?`<circle class="pulse" cx="${x}" cy="${y}" r="7"/>`:''}<circle cx="${x}" cy="${y}" r="5"/><text x="${+x+dx*z}" y="${+y+dy*z}" text-anchor="${an}">${C[k].n}</text></g>`}).join('');
   {const [x,y]=px(...LYON);g+=`<g class="hqm"><rect x="${x-5*z}" y="${y-5*z}" width="${10*z}" height="${10*z}" rx="${2*z}"/><text x="${+x+9*z}" y="${+y+14*z}">Interpol</text></g>`}
   g+=`<g id="trav"></g>`;
