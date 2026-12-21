@@ -265,7 +265,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .phone .hd{background:var(--red)!important}
 .case .hd{background:#5b1a1a}
 /* expediente del caso: se arma en secuencia y el botón de volar queda siempre a la vista */
-.box.case{display:flex;flex-direction:column;max-height:calc(100dvh - 56px)}
+.box.case{display:flex;flex-direction:column;width:min(640px,100%);height:min(680px,calc(100dvh - 56px))}
 .box.case .hd{flex:none}.box.case .bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;cursor:pointer}
 .bfoot{flex:none;padding-top:10px}
 .bfoot button{width:100%;min-height:56px;font-size:18px}
