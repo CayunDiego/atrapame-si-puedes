@@ -236,7 +236,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .flags svg{width:100%;height:auto}
 
 /* ---------- VENTANAS: carpetas de cartulina ---------- */
-.ov{position:fixed;inset:0;place-content:safe center;background:rgba(10,6,3,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:grid;place-items:center;padding:30px 16px 16px;z-index:9;overflow:auto;animation:fade .25s}
+.ov{position:fixed;inset:0;place-content:safe center;grid-template-columns:minmax(0,1fr);background:rgba(10,6,3,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:grid;place-items:center;padding:30px 16px 16px;z-index:9;overflow:auto;animation:fade .25s}
 @keyframes fade{from{opacity:0}}
 .ov[hidden]{display:none}
 .box{position:relative;background:var(--grain),var(--kraft);color:var(--ink);border:2px solid var(--edge);border-radius:4px 12px 12px 12px;max-width:640px;width:100%;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:pop .5s cubic-bezier(.2,1.35,.4,1)}
@@ -1679,7 +1679,7 @@ function emergency(){if(S.funds)return;S.funds=true;S.money+=400;S.log.unshift('
 function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emitida contra ${SUS[id].n} (1 h de trámite).`);pass(1);if(!checkEnd())render()}
 
 /* ---------- SUPERPOSICIONES ---------- */
-function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html;$('ov').hidden=false;const b=$('ovbox').querySelector('button');b&&b.focus()}
+function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html;$('ov').hidden=false;const b=$('ovbox').querySelector('button');$('ov').scrollTop=0;b&&b.focus({preventScroll:true})}
 function hide(){$('ov').hidden=true}
 // celular: primero la bandera flameando en el centro; después la ventana sube sola hasta la foto de la terminal
 let tourId=0;
