@@ -93,7 +93,7 @@ const DESC={
 'cordobaes/aeropuerto':'Córdoba Airport in Spain, a small modern low white terminal, Andalusian countryside and olive trees beyond the apron',
 'cordobaes/bus':'Córdoba bus station in Spain, a modern station next to the railway with coaches at the bays under a canopy, orange trees along the street',
 'cordobaar/aeropuerto':'Córdoba Ingeniero Taravella Airport in Argentina, a modern terminal with a glass facade and the Sierras hills in the distance',
-'cordobaar/manzana-jesuitica':'the Jesuit Block in Córdoba, Argentina, the colonial Church of the Society of Jesus with a white stone facade facing a plaza, UNESCO heritage site, late afternoon light',
+'cordobaar/manzana-jesuitica':'the interior of the Church of the Society of Jesus in Córdoba, Argentina: a single long nave whose wooden ceiling is shaped like an upturned ship hull, made of dark cedar beams, plain whitewashed walls, a gilded baroque wooden altarpiece at the end, soft light from high windows',
 'cordobaar/pena-folclorica-en-guemes':'a folk music peña in the Güemes neighborhood of Córdoba, Argentina, rustic wooden tables, guitars and a bombo drum, warm lights, empanadas on the table',
 'cordobaar/bus':'Córdoba Terminal de Ómnibus in Argentina, a large hall with ticket windows and long-distance coaches at numbered platforms',
 'cordobaar/estacion':'Estación Mitre railway station in Córdoba, Argentina, an old brick-and-stone British-style station with a clock and a platform canopy',
