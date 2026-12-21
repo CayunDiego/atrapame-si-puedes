@@ -246,6 +246,10 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .box .hd::before{content:"";position:absolute;inset:0;background:var(--grain),linear-gradient(180deg,rgba(112,66,20,.2),rgba(30,15,5,.45));mix-blend-mode:multiply;pointer-events:none}
 .box .hd::after{content:"Confidencial";position:absolute;right:14px;top:12px;font:400 14px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,246,234,.85);border:2.5px solid rgba(255,246,234,.75);border-radius:3px;padding:1px 8px;transform:rotate(6deg);z-index:1}
 .box .hd>*{position:relative;z-index:1}
+.box .hd svg.sk{position:absolute;left:0;right:0;bottom:0;width:100%;height:80px;z-index:0;pointer-events:none}
+.box .hd svg.lm{position:absolute;right:0;bottom:0;width:100%;height:108px;z-index:0;pointer-events:none}
+#scene svg.lm{position:absolute;right:0;bottom:0;width:100%;height:120px;pointer-events:none}
+#scene.compact svg.lm{display:none}
 .box .hd h2{font-size:38px;text-shadow:0 3px 0 rgba(0,0,0,.35);padding-right:110px}
 .box .hd p,.box .hd small{margin:4px 0 0;font:400 14.5px var(--type)}
 .box .bd{background:var(--grain),var(--paper);margin-top:10px;border-radius:3px;padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
@@ -386,7 +390,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   .htrail.hot{background:var(--red);color:#fff6ea}.htrail.hot .dot{background:#fff6ea}
   /* la tarjeta grande se aleja con un poco de profundidad mientras se scrollea */
   #scene .t{transform-origin:left bottom;transform:translateY(calc(var(--q,0) * 46px)) scale(calc(1 - var(--q,0) * .14));opacity:calc(1 - var(--q,0) * .85)}
-  #scene svg#sky{transform:translateY(calc(var(--q,0) * 30px))}
+  #scene svg#sky,#scene svg.lm{transform:translateY(calc(var(--q,0) * 30px))}
   #game{flex:1;min-height:0;display:block;position:relative;overflow:hidden}
   #mapwrap,#side{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.3,1),opacity .3s,visibility 0s}
   #mapwrap{display:flex;align-items:center;justify-content:center;padding:8px 8px calc(84px + env(safe-area-inset-bottom))}
@@ -449,7 +453,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 <main id="game">
   <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="trip" hidden></div><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
   <section id="side">
-    <div id="scene"><div id="tint"></div><svg id="sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="scene"><div id="tint"></div><svg id="sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="lm" id="lm" viewBox="300 0 300 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"></svg>
       <div class="t"><div><h2 id="cName">Madrid</h2><p id="cBlurb"></p></div><div class="rastro" id="rastro"></div></div></div>
     <div id="tabs" role="tablist">
       <button role="tab" id="tb-map" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Mapa</button>
@@ -1440,13 +1444,67 @@ async function visit(i){
   await sceneTalk(S.seen[key]);
   if(alarm)$('ov').hidden=false;
 }
-function skyline(k,night){
+/* siluetas de monumentos: cada ciudad tiene el suyo detrás de la cabecera (base en y=0, hacia arriba es negativo) */
+const LMD={
+  eiffel:[50,'M0 0L13 -48H17L20 -84H22L23 -100H25L26 -84H28L31 -48H35L48 0H40L33 -20Q24 -30 15 -20L8 0Z'],
+  bigben:[22,'M0 0V-72H4V-78H18V-72H22V0ZM4 -78L11 -110L18 -78Z'],
+  towerbridge:[60,'M0 0V-62H12V-42H48V-62H60V0H52V-28H8V0ZM-1 -62H13L6 -78ZM47 -62H61L54 -78Z'],
+  giralda:[24,'M0 0V-80H24V0ZM2 -80V-90H22V-80ZM6 -90V-96H18V-90ZM11 -96V-108H13V-96Z'],
+  campanile:[20,'M0 0V-84H20V0ZM-1 -84H21L10 -104ZM9 -104V-112H11V-104Z'],
+  needle:[10,'M0 0L3 -60L4.5 -118L6 -60L10 0Z'],
+  steffl:[40,'M0 0V-40H14V0ZM1 -40L7 -80L13 -40ZM18 0V-52H30V0ZM18 -52L24 -116L30 -52ZM34 0V-40H40V0Z'],
+  twin:[56,'M0 0V-46H17V0ZM0 -46L8.5 -78L17 -46ZM39 0V-46H56V0ZM39 -46L47.5 -78L56 -46ZM17 -26H39V0H17Z'],
+  praga:[58,'M0 0V-48H16V0ZM1 -48L8 -106L15 -48ZM42 0V-48H58V0ZM43 -48L50 -106L57 -48ZM16 -22H42V0H16ZM-3 -44L0 -54L3 -44ZM55 -44L58 -54L61 -44Z'],
+  dome:[78,'M0 0V-20H78V0ZM12 -20Q39 -72 66 -20ZM35 -48H43V-62H35ZM36 -62L39 -76L42 -62Z'],
+  hagia:[104,'M13 0V-20H91V0ZM26 -20Q52 -68 78 -20ZM0 0V-74L3 -82L6 -74V0ZM98 0V-74L101 -82L104 -74V0ZM8 0V-48H12V0ZM92 0V-48H96V0Z'],
+  castle:[92,'M0 0L18 -30H74L92 0ZM24 -30V-64H30V-60H34V-64H38V-60H42V-64H46V-30ZM50 -30V-50H66V-30ZM52 -50V-56H56V-50ZM60 -50V-56H64V-50Z'],
+  keep:[58,'M0 0L6 -30H52L58 0ZM12 -30V-58H46V-30ZM10 -58V-66H16V-62H22V-66H28V-62H34V-66H40V-62H48V-58Z'],
+  belem:[54,'M0 0V-14H54V0ZM8 -14V-52H46V-14ZM6 -52H48V-56H6ZM4 -56V-66H12V-56ZM42 -56V-66H50V-56ZM17 -52V-62Q27 -76 37 -62V-52Z'],
+  alhambra:[88,'M0 0V-30H12V-44H16V-40H20V-44H24V-40H28V-30H50V-54H54V-50H58V-54H62V-50H66V-30H88V0ZM30 -30Q40 -52 50 -30Z'],
+  pyramids:[100,'M0 0L38 -56L76 0ZM52 0L76 -36L100 0Z'],
+  azteca:[84,'M0 0H84V-10H74V-20H66V-30H58V-40H26V-30H18V-20H10V-10H0ZM36 -40V-52H48V-40Z'],
+  tablemt:[120,'M0 0L14 -34H18L24 -64H92L104 -30L120 0Z'],
+  volcan:[96,'M0 0L40 -58L46 -53L54 -58L96 0Z'],
+  andes:[112,'M0 0L18 -42L26 -32L42 -70L54 -48L62 -58L80 -26L92 -36L112 0Z'],
+  cristo:[100,'M0 0L20 -30Q30 -38 40 -30L52 -20L70 -62H78L100 0ZM72 -62V-90H76V-62ZM62 -84H86V-88H62ZM72 -90H76V-96H72Z'],
+  esb:[54,'M0 0V-56H8V-66H14V-78H20V-92H25V-114H29V-92H34V-78H40V-66H46V-56H54V0Z'],
+  cn:[22,'M8 0L10 -92H12L14 0ZM0 -76Q11 -88 22 -76L17 -70H5ZM10 -92L11 -116L12 -92Z'],
+  burj:[32,'M0 0V-18H5V-40H9V-62H13V-84H15V-104L16 -118L17 -104V-84H19V-62H23V-40H27V-18H32V0Z'],
+  obelisco:[22,'M0 0V-8H22V0ZM4 -8L9 -102L11 -108L13 -102L18 -8Z'],
+  tvtower:[40,'M17 0L19 -78H21L23 0ZM11 -84A9 9 0 1 0 29 -84A9 9 0 1 0 11 -84ZM20 -93L21 -116H19Z'],
+  salvo:[28,'M0 0V-58H28V0ZM3 -58V-72H25V-58ZM8 -72V-86H20V-72ZM12 -86V-98H16V-86ZM13 -98L14 -118L15 -98Z'],
+  prang:[44,'M0 0V-18H44V0ZM6 -18V-34H38V-18ZM12 -34V-54H32V-34ZM16 -54V-74H28V-54ZM20 -74L22 -112L24 -74Z'],
+  gate:[72,'M0 0V-38H72V0H54V-20Q36 -34 18 -20V0ZM-2 -38H74V-44H-2ZM22 -44H50L36 -58Z'],
+  puente:[120,'M0 0V-68H34V0ZM86 0V-68H120V0ZM30 -68H90V-62H30ZM34 -62Q60 -18 86 -62L80 -62Q60 -30 40 -62Z'],
+  arco:[84,'M0 0Q0 -56 42 -56Q84 -56 84 0H74Q74 -46 42 -46Q10 -46 10 0Z'],
+  sail:[38,'M0 0V-76Q10 -100 22 -116Q24 -84 38 -70V0Z'],
+  clock:[84,'M0 0V-18H84V0ZM32 -18V-58H52V-18ZM30 -58H54V-62H30ZM34 -62Q42 -80 50 -62Z'],
+  kicc:[20,'M2 0V-84H18V0ZM1 -84H19V-90H1ZM9 -90V-112H11V-90Z'],
+  sagrada:[66,'M-8 0V-34H58V0ZM0 -34V-60L5 -98L10 -60V-34ZM14 -34V-72L19 -112L24 -72V-34ZM28 -34V-64L33 -102L38 -64V-34ZM42 -34V-52L46 -88L50 -52V-34Z'],
+  acropolis:[92,()=>{let s='<path d="M0 0V-8H92V0Z"/><path d="M4 -8H88V-14H4Z"/><path d="M2 -52H90V-58H2Z"/><path d="M6 -58L46 -76L86 -58Z"/>';for(let i=0;i<8;i++)s+=`<path d="M${8+i*11} -14h6V-52h-6Z"/>`;return s}],
+  coliseo:[86,()=>{let s='<path d="M0 0V-30L12 -46H74L86 -30V0Z"/>',a='';for(let i=0;i<7;i++)a+=`<rect x="${6+i*11.2}" y="-24" width="6" height="14" rx="3"/><rect x="${6+i*11.2}" y="-42" width="6" height="12" rx="3"/>`;return s+`<g fill="rgba(255,255,255,.16)">${a}</g>`}],
+  pagoda:[80,()=>{let s='<path d="M37 -86H41V-104H37Z"/>';for(let i=0;i<4;i++){const y=-i*21;s+=`<path d="M${22+i*5} ${y-12}H${56-i*5}V${y}H${22+i*5}Z"/><path d="M${6+i*7} ${y-8}Q${14+i*7} ${y-10} ${20+i*7} ${y-20}H${58-i*7}Q${64-i*7} ${y-10} ${72-i*7} ${y-8}Z"/>`}return s}],
+  gables:[98,()=>{let s='';[[0,44],[26,56],[52,48],[78,40]].forEach(([x,h])=>{s+=`<path d="M${x} 0V${-h+16}H${x+3}V${-h+8}H${x+7}V${-h}H${x+13}V${-h+8}H${x+17}V${-h+16}H${x+20}V0Z"/>`});return s}],
+  casas:[92,()=>{let s='';[[0,18],[24,26],[50,14],[72,22]].forEach(([x,h])=>{s+=`<path d="M${x} 0V${-h}H${x+20}V0Z"/>`});return s+'<path d="M26 -26Q34 -44 42 -26Z"/>'}],
+  palma:[40,()=>{const f=(a)=>`<path d="M10 -62Q${10+a*18} ${-84} ${10+a*40} ${-64}Q${10+a*22} ${-74} 10 -62Z"/>`;return '<path d="M8 0Q12 -30 8 -62H12Q16 -30 14 0Z"/>'+[-1,-.6,0,.6,1].map(f).join('')+'<path d="M10 -62Q10 -86 10 -88Q12 -74 10 -62Z"/>'}],
+  acacia:[96,()=>'<path d="M24 0Q26 -20 22 -38H27Q28 -20 30 0Z"/><path d="M-14 -36Q8 -54 36 -46Q62 -54 82 -36Q44 -44 -14 -36Z"/>']
+};
+const LMAP={madrid:['gate'],lisboa:['belem'],paris:['eiffel'],londres:['bigben','towerbridge'],amsterdam:['gables'],berlin:['tvtower','gate'],praga:['praga'],viena:['steffl'],roma:['coliseo','dome'],atenas:['acropolis'],santorini:['casas'],estambul:['hagia'],ronda:['puente'],malaga:['castle'],sevilla:['giralda'],granada:['alhambra'],barcelona:['sagrada'],valencia:['arco','giralda'],edimburgo:['castle'],cardiff:['keep'],york:['twin'],dublin:['needle','gables'],florencia:['dome','campanile'],venecia:['campanile','dome'],napoles:['volcan'],nuevayork:['esb','cn'],losangeles:['palma','palma'],toronto:['cn','esb'],mexico:['azteca'],habana:['dome','palma'],cartagena:['clock','palma'],lima:['twin'],rio:['cristo'],buenosaires:['obelisco'],santiago:['andes'],montevideo:['salvo'],tokio:['eiffel','pagoda'],pekin:['pagoda'],bangkok:['prang'],delhi:['gate','dome'],dubai:['burj','esb'],seul:['tvtower','pagoda'],cairo:['pyramids'],marrakech:['giralda','palma'],capetown:['tablemt'],nairobi:['acacia','kicc'],panama:['sail','esb'],lyon:['twin']};
+/* devuelve el SVG (viewBox 300 0 300 120, anclado a la derecha) con el monumento de la ciudad */
+function landmarks(k){
+  const L=(LMAP[k]||[]).map(t=>LMD[t]),pos=[[470,1.05],[360,.8]];let s='';
+  L.forEach((m,i)=>{if(!m)return;const [w,d]=m,[cx,sc]=pos[i]||pos[1],body=typeof d==='function'?d():`<path d="${d}"/>`;
+    s+=`<g transform="translate(${(cx-w*sc/2).toFixed(0)} 120) scale(${sc})" fill="rgba(0,0,0,${i?.5:.62})">${body}</g>`});
+  return s;
+}
+function skyHTML(k,night){return`<svg class="sk" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">${skyline(k,night,.55)}</svg><svg class="lm" viewBox="300 0 300 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${landmarks(k)}</svg>`}
+function skyline(k,night,soft=1){
   let seed=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
   const r=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
   let x=0,s='';
   if(night)for(let i=0;i<26;i++)s+=`<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*40).toFixed(0)}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff" opacity=".8"/>`;
   while(x<600){const w=18+r()*46,h=30+r()*80,t=r();
-    s+=`<rect x="${x.toFixed(0)}" y="${120-h}" width="${w.toFixed(0)}" height="${h}" fill="rgba(0,0,0,${(.18+r()*.2).toFixed(2)})"/>`;
+    s+=`<rect x="${x.toFixed(0)}" y="${120-h}" width="${w.toFixed(0)}" height="${h}" fill="rgba(0,0,0,${((.18+r()*.2)*soft).toFixed(2)})"/>`;
     if(t>.8)s+=`<path d="M${x} ${120-h}L${x+w/2} ${120-h-24}L${x+w} ${120-h}Z" fill="rgba(0,0,0,.25)"/>`;
     else if(t>.65)s+=`<circle cx="${x+w/2}" cy="${120-h}" r="${w/2.4}" fill="rgba(0,0,0,.25)"/>`;
     if(night)for(let wy=120-h+8;wy<114;wy+=12)for(let wx=x+5;wx<x+w-6;wx+=10)if(r()>.55)s+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="5" fill="#ffd77a" opacity=".85"/>`;
@@ -1695,7 +1753,7 @@ function arrival(after,kind='aeropuerto'){
   const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c),path=`img/${S.city}/${kind}.webp`,night=['Noche','Madrugada'].includes(phase(S.t));
   if(isNew){P.flags.push(c.c);saveP()}
   FX.chime();setMusic(mus(S.city));
-  show(`<div class="pic arr${night?' night':''}">${picHTML(S.city,kind,path,night)}<div class="cap"><span class="kic">${kicon(kind)}</span><span><small>Llegada</small><h3>${termName(S.city,kind)}</h3></span></div></div><div class="hd" style="background:${c.col}"><p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
+  show(`<div class="pic arr${night?' night':''}">${picHTML(S.city,kind,path,night)}<div class="cap"><span class="kic">${kicon(kind)}</span><span><small>Llegada</small><h3>${termName(S.city,kind)}</h3></span></div></div><div class="hd" style="background:${c.col}">${skyHTML(S.city,night)}<p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
   <div class="bd">${flag(c.c,'bigflag')}
   <div class="facts"><div><small>Capital</small>${co.cap}</div><div><small>Idioma</small>${co.id}</div><div><small>Moneda</small>${co.mon}</div></div>
   <p style="margin:0">${co.dato}${c.dato?' '+c.dato:''}</p>
@@ -1750,7 +1808,7 @@ function briefing(){
   const s=S.story,c=C[S.city],id=++twId;
   const story=`El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.`;
   const memo=`«Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»`;
-  show(`<div class="hd"><small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
+  show(`<div class="hd">${skyHTML(S.city,false)}<small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
   <div class="bd">
   <p class="story" id="bStory"></p>
   <div class="memo" id="bMemo"><span class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></span><span><small>Comisaria Duval · jefa de la central</small><p id="bSay"></p></span></div>
@@ -1808,7 +1866,7 @@ function hq(){
   setMusic('hq');
   const r=rank(),ri=RANKS.findIndex(x=>x[1]===r),nx=RANKS[ri+1];
   const pct=nx?Math.round((P.solved-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100;
-  show(`<div class="hd"><h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
+  show(`<div class="hd">${skyHTML('lyon',false)}<h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
   <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} casos)`:'Rango máximo del prototipo'}</p></div>
   ${P.solved?`<h3 class="big" style="font-size:24px">Tienda</h3>
   <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>`:''}
@@ -1910,7 +1968,7 @@ function render(){
   const left=DEAD-S.t;$('sLeft').textContent=`${Math.max(0,Math.floor(left))} h`;$('sLeft').className=left<24?'warn':'';
   $('sMoney').textContent=eur(S.money);$('sMoney').className=S.money<200?'warn':'';
   $('top').style.background=TOPC[ph]||'';
-  $('scene').style.background=c.col;$('tint').style.background=TINT[ph];$('sky').innerHTML=skyline(S.city,night);
+  $('scene').style.background=c.col;$('tint').style.background=TINT[ph];$('sky').innerHTML=skyline(S.city,night);$('lm').innerHTML=landmarks(S.city);
   $('hBar').style.background=c.col;$('hTint').style.background=TINT[ph];$('hSky').innerHTML=$('sky').innerHTML;requestAnimationFrame(hud);
   $('cName').innerHTML=flag(c.c)+c.n;$('cBlurb').textContent=`${c.c} · ${c.b}`;
   /* rastro */
