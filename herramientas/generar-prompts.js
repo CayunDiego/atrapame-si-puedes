@@ -94,7 +94,7 @@ const DESC={
 'cordobaes/bus':'Córdoba bus station in Spain, a modern station next to the railway with coaches at the bays under a canopy, orange trees along the street',
 'cordobaar/aeropuerto':'Córdoba Ingeniero Taravella Airport in Argentina, a modern terminal with a glass facade and the Sierras hills in the distance',
 'cordobaar/manzana-jesuitica':'the interior of the Church of the Society of Jesus in Córdoba, Argentina: a single long nave whose wooden ceiling is shaped like an upturned ship hull, made of dark cedar beams, plain whitewashed walls, a gilded baroque wooden altarpiece at the end, soft light from high windows',
-'cordobaar/pena-folclorica-en-guemes':'a folk music peña in the Güemes neighborhood of Córdoba, Argentina, rustic wooden tables, guitars and a bombo drum, warm lights, empanadas on the table',
+'cordobaar/cabildo-de-cordoba':'the Cabildo of Córdoba, Argentina: a long white colonial building with a double row of arcades and a simple tiled roof facing the Plaza San Martín, with the cathedral dome faintly behind, early morning',
 'cordobaar/bus':'Córdoba Terminal de Ómnibus in Argentina, a large hall with ticket windows and long-distance coaches at numbered platforms',
 'cordobaar/estacion':'Estación Mitre railway station in Córdoba, Argentina, an old brick-and-stone British-style station with a clock and a platform canopy',
 'granada/alhambra':'the Alhambra in Granada, red fortress walls on the hill with the snowy Sierra Nevada behind',

@@ -1510,12 +1510,12 @@ Archivo: `img/cordobaar/manzana-jesuitica.webp`
 The interior of the Church of the Society of Jesus in Córdoba, Argentina: a single long nave whose wooden ceiling is shaped like an upturned ship hull, made of dark cedar beams, plain whitewashed walls, a gilded baroque wooden altarpiece at the end, soft light from high windows. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
-### 179. Peña folclórica en Güemes · Córdoba (AR)
+### 179. Cabildo de Córdoba · Córdoba (AR)
 
-Archivo: `img/cordobaar/pena-folclorica-en-guemes.webp`
+Archivo: `img/cordobaar/cabildo-de-cordoba.webp`
 
 ```text
-A folk music peña in the Güemes neighborhood of Córdoba, Argentina, rustic wooden tables, guitars and a bombo drum, warm lights, empanadas on the table. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
+The Cabildo of Córdoba, Argentina: a long white colonial building with a double row of arcades and a simple tiled roof facing the Plaza San Martín, with the cathedral dome faintly behind, early morning. Style: the Atrapame house look. A real, accurate photograph of the place exactly as it exists today, framed like a high-end architecture and travel photo: full-frame camera, 24mm wide lens, eye level, strong symmetry or leading lines. Soft early-morning light. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, lifted blacks, a gentle haze, fine 35mm film grain and a soft vignette, like a still from a 1970s European detective film. Clean and uncluttered, no people in the foreground (only a few small, blurred figures far away). No text, no readable signs or logos, no watermarks, no borders. Landscape 16:9, 1920x1080.
 ```
 
 ### 180. Terminal de Ómnibus de Córdoba · Córdoba (AR) (llegada)
