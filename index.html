@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2b211a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/icono.svg"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atrápame"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Atrápame si puedes</title>
 <meta name="claude:search" content="Juego de detectives y geografía con aspecto de juego de consola: sos un agente novato de Interpol que persigue a un ladrón por Europa. Elegís viajes en un tablero de salidas y ves el avión, tren, bus o ferry moverse por el mapa; cada lugar que investigás se abre como una escena ilustrada donde habla un testigo. Hay hoteles, horarios, banderas, música sintetizada, galería de sospechosos con retratos y orden de arresto, en computadora y celular; parecido a los clásicos de perseguir ladrones por el mundo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2127,6 +2128,9 @@ sndBtns();
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,.say'))e.preventDefault()});
 newCase();hq();
 }
+
+// Instalable como app: registra el service worker (solo en http/https, no en file://)
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
