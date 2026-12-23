@@ -181,7 +181,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .place .open{color:var(--ok);font-weight:700}
 .place .closed{color:var(--red);font-weight:700}
 .say{position:relative;background:var(--grain),var(--photo);border-left:4px solid var(--red);border-radius:2px;padding:10px 14px;margin:6px 0 0;flex-basis:100%;font:400 15px/1.5 var(--type);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18);-webkit-user-select:text;user-select:text}
-.chip{display:inline-block;font:400 12px var(--type);background:transparent;color:var(--red);border:2px solid var(--red);border-radius:3px;padding:0 7px;margin-right:6px;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-3deg)}
+.chip{display:inline-block;font:400 12px var(--type);background:transparent;color:var(--red);border:2px solid var(--red);border-radius:3px;line-height:1;padding:4px 6px 2px 7px;margin-right:6px;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-3deg)}
 
 /* tablero de salidas: placas de aeropuerto */
 .board{background:var(--grain),var(--board);color:#f2ead8;border:3px solid #000;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow),inset 0 0 0 2px #2b241c}
@@ -2450,7 +2450,10 @@ const hoursTxt=p=>p[2]===0&&p[3]===24?'Abierto 24 h':`${hm(p[2])}–${hm(p[3])}$
 
 /* ---------- MAPA ---------- */
 const K=20,CS=Math.cos(46*Math.PI/180);
-const px=(lon,lat)=>[((lon+11)*CS*K).toFixed(1),((58.5-lat)*K).toFixed(1)];
+/* La proyección está calculada para Europa (paralelo 46°) y en el mapa del mundo aplasta los continentes:
+   cuando hay otro continente a la vista, SX ensancha todo hasta las proporciones del paralelo 30° */
+const SXW=Math.cos(30*Math.PI/180)/CS;let SX=1;
+const px=(lon,lat)=>[((lon+11)*CS*K*SX).toFixed(1),((58.5-lat)*K).toFixed(1)];
 const W=(42*CS*K).toFixed(0),HH=(24.5*K).toFixed(0);
 /* contornos reales de los países (Natural Earth, dominio público), ya proyectados y simplificados: [tono, nombre, trazo] */
 const GEO=[[0,"Jersey","M124.8,185.4L124.9,186.4L122.7,186.3L121.7,186.5L122.0,184.7L124.8,185.4Z"],
@@ -2681,7 +2684,7 @@ function aspect(){
 }
 function viewFor(items){
   const A=aspect();
-  if(items.every(isEu)){
+  if(SX===1&&items.every(isEu)){
     if(A<W/HH){const hh=+W/A;return [0,+HH/2-hh/2,+W,hh]}
     if(A>W/HH){const w=+HH*A;return [+W/2-w/2,0,w,+HH]}
     return [0,0,+W,+HH];
@@ -2722,6 +2725,8 @@ function placeLabels(keys,z,cur){
 }
 function drawMap(){
   const s=S,dests=visDests(),ph=phase(s.t),shown=KEYS.filter(k=>k===s.city||s.path.includes(k)||dests.includes(k));
+  const sx=shown.every(isEu)?1:SXW;
+  if(sx!==SX){const cx=(VB[0]+VB[2]/2)*sx/SX;VB=[cx-VB[2]/2,VB[1],VB[2],VB[3]];SX=sx}
   const tgt=viewFor(shown),z=tgt[2]/W;
   let g='';
   for(let x=-180;x<=180;x+=10){const a=px(x,85),b=px(x,-60);g+=`<path class="grid" d="M${a}L${b}"/>`}
@@ -2729,7 +2734,7 @@ function drawMap(){
   const cur=C[s.city].c;
   const land=([t,n,d])=>`<path class="land t${t}${ES[n]===cur?' cur':''}" d="${d}"><title>${ES[n]||n}</title></path>`;
   /* Europa viene recortada a una ventana: se esconden los bordes del recorte para que no se vea un rectángulo */
-  g+=GEOW.map(land).join('')+'<clipPath id="geoClip"><rect x="-258" y="-258" width="1099" height="1006"/></clipPath><g clip-path="url(#geoClip)">'+GEO.map(land).join('')+'</g>';
+  g+=`<g transform="scale(${SX},1)">`+GEOW.map(land).join('')+'<clipPath id="geoClip"><rect x="-258" y="-258" width="1099" height="1006"/></clipPath><g clip-path="url(#geoClip)">'+GEO.map(land).join('')+'</g></g>';
   const lcs=new Set(shown.map(k=>C[k].c));
   g+=CLB.filter(([n,lo,la])=>z<1.6||lcs.has(n)).map(([n,lo,la])=>{const [x,y]=px(lo,la);return `<text class="cty${n===cur?' cur':''}" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
   g+=`<rect class="night" x="-3000" y="-1200" width="7000" height="4600" opacity="${ph==='Madrugada'?.45:ph==='Noche'?.32:ph==='Tarde'?.06:0}"/>`;
