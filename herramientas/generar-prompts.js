@@ -308,21 +308,26 @@ item('img/comun/banco.webp','Banco local (se usa en todas las ciudades)',DESC['c
 if(d.SUSIMG){out.push('## Sospechosos (retratos opcionales)\n\nSi no los generás, el juego usa los retratos dibujados en SVG.\n');
   d.SUS.forEach(s=>item(`img/sospechosos/${d.SUSIMG.file(s)}.webp`,`${s.n}, alias «${s.a}»`,d.SUSIMG.prompt(s),STYLE_SUS))}
 
+/* testigos: los rostros se piden de a nueve por imagen y los corta importar-imagenes.js */
+const T=require('./testigos.js')(d);missing.push(...T.faltan.map(k=>'testigos de '+k));
+out.push('## Testigos (planchas de 9 rostros)\n\nLas personas que dan las pistas. Cada imagen es una grilla de 3x3 con nueve retratos: guardala en \x60img/_nuevas/\x60 con el nombre que dice y corré \x60node herramientas/importar-imagenes.js\x60, que la corta y pone cada cara en su lugar. El orden importa: de izquierda a derecha y de arriba abajo, tiene que ser el de la lista.\n\nPara cambiar **una sola** cara, pedí un retrato cuadrado con su descripción (están en \x60herramientas/testigos.js\x60) y guardalo suelto, por ejemplo \x60madrid-testigo-agente-de-aduanas.png\x60 o \x60comun-cajero-3.png\x60.\n');
+for(const p of T.planchas)out.push('### Plancha '+p.n+'\n\nArchivo: \x60img/_nuevas/testigos-'+p.n+'.png\x60 (o .jpg), cuadrada 1:1\n\n'+p.cas.map((c,i)=>(i+1)+'. '+c.who+': \x60img/'+c.folder+'/'+c.slug+'.webp\x60').join('\n')+'\n\n\x60\x60\x60text\n'+p.prompt+'\n\x60\x60\x60\n');
+
 const md=`# Prompts para Flow
 
 Una imagen por cada lugar del juego, en estilo de fotografía realista. Copiá el bloque de cada una, pegalo en Flow y guardá el resultado con el nombre de **Archivo** (la carpeta \`img/\` va al lado de \`index.html\`).
 
-- **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos.
+- **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos y las planchas de testigos.
 - **Resolución:** generá en 1920×1080 (retratos 1024×1024) y exportá a **WebP de 1600×900, calidad 80** (unos 150–250 KB). Los retratos, a 512×512. Sirven [Squoosh](https://squoosh.app) o \`cwebp -q 80 -resize 1600 900 entrada.png -o salida.webp\`.
 - **Estilo:** todos los prompts terminan con el mismo bloque de estilo para que las imágenes combinen. Si cambiás el estilo, cambialo en \`herramientas/generar-prompts.js\` y volvé a generar este archivo.
-- **Fotos realistas:** los lugares van como fotografía real (por ejemplo, la T4 de Barajas con su techo ondulado de bambú y los pilares amarillos), con una gradación de color cálida para que combinen con la estética de expediente. Los retratos de sospechosos van ilustrados, en estilo noir.
+- **Fotos realistas:** los lugares van como fotografía real (por ejemplo, la T4 de Barajas con su techo ondulado de bambú y los pilares amarillos), con una gradación de color cálida para que combinen con la estética de expediente. Los retratos de sospechosos van ilustrados, en estilo noir. Los testigos van como fotos de gente común (son personas inventadas).
 - **De día:** pedí siempre la versión diurna. De noche el juego la oscurece solo.
 - **Si falta una imagen** el juego muestra un dibujo provisorio con la ruta que espera, así que podés ir sumándolas de a poco.
 - Los prompts están en inglés porque Flow reconoce mejor los monumentos así.
 
 Este archivo se genera con \`node herramientas/generar-prompts.js\`: si agregás ciudades o lugares al juego, sumá su descripción en ese script y volvé a correrlo.
 
-**Total: ${n} imágenes.**
+**Total: ${n} imágenes y ${T.planchas.length} planchas con los rostros de los testigos (al final).**
 
 ${out.join('\n')}`;
 fs.writeFileSync(path.join(__dirname,'..','prompts-flow.md'),md);

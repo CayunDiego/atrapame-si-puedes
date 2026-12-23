@@ -5,12 +5,25 @@ Juego de persecución por Europa: sos un agente novato de Interpol que sigue a u
 Este repositorio es el **prototipo web**: todo el código del juego vive en `index.html` y las imágenes de los lugares van en `img/`. Para jugarlo, abrilo en el navegador.
 
 - `index.html`: el juego completo (HTML, CSS y JavaScript sin dependencias).
-- `img/`: imágenes de lugares, terminales y sospechosos (ver `img/LEEME.md`). Si falta alguna, el juego dibuja una provisoria.
+- `img/`: imágenes de lugares, terminales, testigos y sospechosos (ver `img/LEEME.md`). Si falta alguna, el juego dibuja una provisoria.
 - `prompts-flow.md`: un prompt listo para Flow por cada imagen que usa el juego. Se genera con `node herramientas/generar-prompts.js`.
 - `prompts-prueba.md`: tanda de prueba de 6 imágenes para probar el estilo propio antes de generar todas.
-- `herramientas/importar-imagenes.js`: pasa las imágenes de Flow (en `img/_nuevas/`, con nombre `ciudad-lugar`) a WebP 1600×900 en su carpeta. Necesita ffmpeg.
+- `herramientas/importar-imagenes.js`: pasa las imágenes de Flow (en `img/_nuevas/`, con nombre `ciudad-lugar`) a WebP 1600×900 en su carpeta. Las planchas de testigos (`testigos-01.png`, `testigos-02.png`...) las corta en 9 rostros de 384×384. Necesita ffmpeg.
+- `herramientas/testigos.js`: cómo es cada testigo y cada cajero del banco, y el pedido para generar sus rostros.
 - `herramientas/`: scripts de Node que leen los datos del juego.
 - `estadisticas-partidas.md`: partidas de prueba jugadas por bots y los ajustes de balance que salieron de ellas.
+
+## Las pistas
+
+En cada ciudad hay 4 testigos: los 3 lugares y el banco. Lo que dicen sale de un banco de pistas mucho más grande:
+
+- **Por ciudad:** unas 20 en `cl`, dentro de cada ciudad de `C` (en `index.html`). Cada una es `['Tema','Texto.']`.
+- **Por país:** `CC`, solo para los países con varias ciudades en el juego. No dicen la ciudad: las da el primer testigo.
+- **Disfraces, frases sobre el sospechoso y del banco:** `DIS`, `TRS` y `BNK`. Lo que responde quien no vio nada está en `NADA`.
+
+El juego recuerda qué pistas escuchaste (en el navegador, clave `atrapame-pistas`). Cuando vuelve a tocar una ciudad, salen primero las que nunca oíste; si ya las oíste todas, las más viejas. Reiniciar la carrera no borra esa memoria.
+
+Para sumar pistas alcanza con agregar renglones a la lista. Conviene que el texto no nombre la ciudad, que sirva para una sola y que no diga si el sospechoso es hombre o mujer.
 
 ## Créditos
 

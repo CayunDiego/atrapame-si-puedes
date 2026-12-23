@@ -2,17 +2,17 @@
 
 Una imagen por cada lugar del juego, en estilo de fotografía realista. Copiá el bloque de cada una, pegalo en Flow y guardá el resultado con el nombre de **Archivo** (la carpeta `img/` va al lado de `index.html`).
 
-- **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos.
+- **Formato:** paisaje 16:9 para lugares y terminales; cuadrado 1:1 para los retratos y las planchas de testigos.
 - **Resolución:** generá en 1920×1080 (retratos 1024×1024) y exportá a **WebP de 1600×900, calidad 80** (unos 150–250 KB). Los retratos, a 512×512. Sirven [Squoosh](https://squoosh.app) o `cwebp -q 80 -resize 1600 900 entrada.png -o salida.webp`.
 - **Estilo:** todos los prompts terminan con el mismo bloque de estilo para que las imágenes combinen. Si cambiás el estilo, cambialo en `herramientas/generar-prompts.js` y volvé a generar este archivo.
-- **Fotos realistas:** los lugares van como fotografía real (por ejemplo, la T4 de Barajas con su techo ondulado de bambú y los pilares amarillos), con una gradación de color cálida para que combinen con la estética de expediente. Los retratos de sospechosos van ilustrados, en estilo noir.
+- **Fotos realistas:** los lugares van como fotografía real (por ejemplo, la T4 de Barajas con su techo ondulado de bambú y los pilares amarillos), con una gradación de color cálida para que combinen con la estética de expediente. Los retratos de sospechosos van ilustrados, en estilo noir. Los testigos van como fotos de gente común (son personas inventadas).
 - **De día:** pedí siempre la versión diurna. De noche el juego la oscurece solo.
 - **Si falta una imagen** el juego muestra un dibujo provisorio con la ruta que espera, así que podés ir sumándolas de a poco.
 - Los prompts están en inglés porque Flow reconoce mejor los monumentos así.
 
 Este archivo se genera con `node herramientas/generar-prompts.js`: si agregás ciudades o lugares al juego, sumá su descripción en ese script y volvé a correrlo.
 
-**Total: 291 imágenes.**
+**Total: 291 imágenes y 21 planchas con los rostros de los testigos (al final).**
 
 ## Madrid (España)
 
@@ -2464,4 +2464,388 @@ Archivo: `img/sospechosos/marco-bellini.webp`
 
 ```text
 Portrait of a fictional art thief nicknamed "El Gondolero": a charming man in his fifties with curly hair and a thick mustache, wearing a navy-and-white striped gondolier shirt and a red neckerchief, with grey hair, a small dark blue anchor tattoo on the side of the neck, a coil of climbing rope over one shoulder, and a tiny enamel pin shaped like a convertible sports car. Behind them, a stylized police line-up height chart in muted terracotta tones. Mischievous, cartoon-noir mood. Style: illustrated noir character portrait for a detective adventure video game, semi-realistic digital painting with bold clean shapes, warm desk-lamp rim light, slightly sepia palette, plain softly lit backdrop. Head-and-shoulders, facing the camera, slightly stylized (not a photo, not a real person). No text, no logos, no watermarks. Square 1:1, 1024x1024.
+```
+
+## Testigos (planchas de 9 rostros)
+
+Las personas que dan las pistas. Cada imagen es una grilla de 3x3 con nueve retratos: guardala en `img/_nuevas/` con el nombre que dice y corré `node herramientas/importar-imagenes.js`, que la corta y pone cada cara en su lugar. El orden importa: de izquierda a derecha y de arriba abajo, tiene que ser el de la lista.
+
+Para cambiar **una sola** cara, pedí un retrato cuadrado con su descripción (están en `herramientas/testigos.js`) y guardalo suelto, por ejemplo `madrid-testigo-agente-de-aduanas.png` o `comun-cajero-3.png`.
+
+### Plancha 01
+
+Archivo: `img/_nuevas/testigos-01.png` (o .jpg), cuadrada 1:1
+
+1. Agente de aduanas · Madrid: `img/madrid/testigo-agente-de-aduanas.webp`
+2. Guía del museo · Madrid: `img/madrid/testigo-guia-del-museo.webp`
+3. Vendedora de jamón · Madrid: `img/madrid/testigo-vendedora-de-jamon.webp`
+4. Taxista · Lisboa: `img/lisboa/testigo-taxista.webp`
+5. Cantante de fado · Lisboa: `img/lisboa/testigo-cantante-de-fado.webp`
+6. Guardia del monumento · Lisboa: `img/lisboa/testigo-guardia-del-monumento.webp`
+7. Revisor de trenes · París: `img/paris/testigo-revisor-de-trenes.webp`
+8. Restauradora · París: `img/paris/testigo-restauradora.webp`
+9. Pintor callejero · París: `img/paris/testigo-pintor-callejero.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Spanish woman in her forties, dark hair in a tight bun, one eyebrow raised, navy customs officer shirt with epaulettes, airport hall behind. Row 1 center: a Spanish man in his sixties, wavy white hair, round tortoiseshell glasses, kind smile, brown tweed jacket and lanyard, old master paintings behind. Row 1 right: a Spanish woman in her fifties, curly dark hair, rosy cheeks, broad laugh, white apron over a striped shirt, cured hams hanging behind. Row 2 left: a Portuguese man in his fifties, grey moustache, flat cap, tired friendly eyes, beige cardigan, taxi rank behind. Row 2 center: a Portuguese woman in her forties, long black hair, dark eyeliner, melancholic gaze, black lace shawl, candlelit fado house with blue tiles behind. Row 2 right: a Portuguese man in his thirties, short black beard, squinting in the sun, plain navy guard uniform and cap, pale limestone tower behind. Row 3 left: a Black French man in his fifties, greying temples, calm serious look, navy train conductor uniform and peaked cap, railway platform behind. Row 3 center: a French woman in her thirties, auburn hair pinned up with a paintbrush, magnifying visor pushed up on her forehead, white lab coat, painting on an easel behind. Row 3 right: a French man in his sixties, unkempt grey beard, black beret, paint-stained blue work jacket, cafe terrace and canvases behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 02
+
+Archivo: `img/_nuevas/testigos-02.png` (o .jpg), cuadrada 1:1
+
+1. Oficial de inmigración · Londres: `img/londres/testigo-oficial-de-inmigracion.webp`
+2. Vigilante de sala · Londres: `img/londres/testigo-vigilante-de-sala.webp`
+3. Vendedor de discos · Londres: `img/londres/testigo-vendedor-de-discos.webp`
+4. Ciclista · Ámsterdam: `img/amsterdam/testigo-ciclista.webp`
+5. Guía del museo · Ámsterdam: `img/amsterdam/testigo-guia-del-museo.webp`
+6. Florista · Ámsterdam: `img/amsterdam/testigo-florista.webp`
+7. Jefe de andén · Berlín: `img/berlin/testigo-jefe-de-anden.webp`
+8. Guía turística · Berlín: `img/berlin/testigo-guia-turistica.webp`
+9. Camarera · Berlín: `img/berlin/testigo-camarera.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a British Sikh man in his forties, navy turban, full dark beard, polite but suspicious look, white uniform shirt and black tie, passport hall behind. Row 1 center: a British woman in her sixties, short silver hair, pale eyes, dry smile, dark blazer, bright museum court with a glass roof behind. Row 1 right: a British man in his forties, faded ginger mohawk, stubble, small hoop earring, worn leather jacket, shelves of vinyl records behind. Row 2 left: a Dutch woman in her twenties, windblown blonde hair, freckles, out of breath and smiling, yellow raincoat, bicycles and a canal behind. Row 2 center: a Surinamese-Dutch man in his forties, shaved head, thick-framed glasses, warm smile, dark blue sweater and lanyard, bright modern gallery behind. Row 2 right: a Dutch woman in her fifties, short strawberry-blonde hair, ruddy cheeks, green apron, flower stall full of tulips behind. Row 3 left: a stout German man in his fifties, grey walrus moustache, red peaked cap, dark blue railway uniform, glass-roofed station behind. Row 3 center: a Turkish-German woman in her thirties, curly dark hair, lively expression, mustard raincoat, monumental stone columns behind. Row 3 right: a German woman in her late twenties, short platinum hair, nose ring, tattooed neck, bored look, black t-shirt, neon-lit bar behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 03
+
+Archivo: `img/_nuevas/testigos-03.png` (o .jpg), cuadrada 1:1
+
+1. Músico callejero · Praga: `img/praga/testigo-musico-callejero.webp`
+2. Relojero · Praga: `img/praga/testigo-relojero.webp`
+3. Camarero · Praga: `img/praga/testigo-camarero.webp`
+4. Acomodador · Viena: `img/viena/testigo-acomodador.webp`
+5. Mozo del café · Viena: `img/viena/testigo-mozo-del-cafe.webp`
+6. Jardinera · Viena: `img/viena/testigo-jardinera.webp`
+7. Guía de la zona · Roma: `img/roma/testigo-guia-de-la-zona.webp`
+8. Fotógrafa · Roma: `img/roma/testigo-fotografa.webp`
+9. Policía ferroviario · Roma: `img/roma/testigo-policia-ferroviario.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Czech man in his sixties, long grey hair under a worn felt hat, gentle eyes, old coat, accordion straps on his shoulders, stone bridge with statues behind. Row 1 center: a Czech man in his seventies, bald, short white beard, watchmaker loupe pushed up on his forehead, dark waistcoat, brass gears behind. Row 1 right: a sturdy Czech man in his thirties, reddish beard, white shirt and dark apron, vaulted beer hall behind. Row 2 left: a young Austrian man in his twenties, neatly combed brown hair, very upright, burgundy usher uniform with brass buttons, red velvet opera boxes behind. Row 2 center: an Austrian man in his late fifties, grey sideburns, haughty look, black dinner jacket and bow tie, vaulted coffee house behind. Row 2 right: an Austrian woman in her fifties, straw hat, freckled sunburnt face, green overalls, palace gardens behind. Row 3 left: an Italian woman in her thirties, long wavy dark hair, sunglasses pushed up on her head, white linen shirt, ancient stone arches behind. Row 3 center: an Italian woman in her late twenties, black pixie haircut, denim jacket, vintage camera held near her chin, baroque fountain behind. Row 3 right: an Italian man in his forties, strong nose, stubble, dark blue police uniform and peaked cap, train station hall behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 04
+
+Archivo: `img/_nuevas/testigos-04.png` (o .jpg), cuadrada 1:1
+
+1. Marinero · Atenas: `img/atenas/testigo-marinero.webp`
+2. Arqueóloga · Atenas: `img/atenas/testigo-arqueologa.webp`
+3. Vendedor de aceitunas · Atenas: `img/atenas/testigo-vendedor-de-aceitunas.webp`
+4. Capitán de ferry · Santorini: `img/santorini/testigo-capitan-de-ferry.webp`
+5. Fotógrafa de bodas · Santorini: `img/santorini/testigo-fotografa-de-bodas.webp`
+6. Enólogo · Santorini: `img/santorini/testigo-enologo.webp`
+7. Comerciante de alfombras · Estambul: `img/estambul/testigo-comerciante-de-alfombras.webp`
+8. Guía local · Estambul: `img/estambul/testigo-guia-local.webp`
+9. Pescador · Estambul: `img/estambul/testigo-pescador.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Greek man in his fifties, deeply tanned lined face, grey stubble, navy wool sweater and sailor cap, ferry port behind. Row 1 center: a Greek woman in her forties, dark hair under a sun hat, dust on her cheek, khaki shirt with a small brush in the pocket, marble columns behind. Row 1 right: a Greek man in his sixties, big white moustache, laughing, green apron, barrels of olives behind. Row 2 left: a Greek man in his sixties, neat white beard, white captain cap, white shirt with epaulettes, sea and cliffs behind. Row 2 center: a Greek woman in her thirties, long brown braid over her shoulder, white linen blouse, camera strap around her neck, whitewashed houses at sunset behind. Row 2 right: a Greek man in his forties, curly black hair and beard, thoughtful look, holding up a glass of white wine, stone cellar behind. Row 3 left: a Turkish man in his fifties, salt-and-pepper moustache, shrewd smile, waistcoat over a white shirt, hanging carpets behind. Row 3 center: a Turkish woman in her thirties, light blue headscarf, bright smile, beige trench coat, vast domed interior with hanging lamps behind. Row 3 right: an elderly Turkish man, weathered face, white stubble, dark knitted cap, wool coat, fishing rods and ferries behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 05
+
+Archivo: `img/_nuevas/testigos-05.png` (o .jpg), cuadrada 1:1
+
+1. Guía de senderismo · Ronda: `img/ronda/testigo-guia-de-senderismo.webp`
+2. Taquillera · Ronda: `img/ronda/testigo-taquillera.webp`
+3. Camarero · Ronda: `img/ronda/testigo-camarero.webp`
+4. Azafata · Málaga: `img/malaga/testigo-azafata.webp`
+5. Guía del museo · Málaga: `img/malaga/testigo-guia-del-museo.webp`
+6. Cocinero · Málaga: `img/malaga/testigo-cocinero.webp`
+7. Revisora · Sevilla: `img/sevilla/testigo-revisora.webp`
+8. Jardinero · Sevilla: `img/sevilla/testigo-jardinero.webp`
+9. Bailaora · Sevilla: `img/sevilla/testigo-bailaora.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Spanish woman in her thirties, sunburnt nose, light brown ponytail under a cap, backpack straps, stone bridge over a gorge behind. Row 1 center: a Spanish woman in her sixties, dyed dark-red hair, reading glasses on a chain, red lipstick, old wooden ticket booth behind. Row 1 right: a Spanish man in his forties, slicked-back black hair, long sideburns, white shirt and black waistcoat, tiled tavern behind. Row 2 left: a Spanish woman in her late twenties, hair in a neat chignon, polite smile, navy flight attendant uniform with an orange neck scarf, airport gates behind. Row 2 center: a Spanish man in his thirties, trimmed brown beard, round glasses, black turtleneck, white gallery with abstract paintings behind. Row 2 right: a Spanish man in his fifties, very tanned, sweat on his brow, white bandana and apron, smoke from a beach grill behind. Row 3 left: a Spanish woman in her forties, short chestnut hair, brisk look, grey train conductor uniform with a silk scarf, modern train platform behind. Row 3 center: a Spanish man in his sixties, straw hat, leathery tanned face, blue work shirt, orange trees and a tiled patio behind. Row 3 right: a Spanish woman in her thirties, black hair pulled back with a red carnation, big hoop earrings, proud look, red polka-dot flamenco dress, dark stage behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 06
+
+Archivo: `img/_nuevas/testigos-06.png` (o .jpg), cuadrada 1:1
+
+1. Guía · Granada: `img/granada/testigo-guia.webp`
+2. Guitarrista · Granada: `img/granada/testigo-guitarrista.webp`
+3. Camarera · Granada: `img/granada/testigo-camarera.webp`
+4. Agente de seguridad · Barcelona: `img/barcelona/testigo-agente-de-seguridad.webp`
+5. Arquitecta · Barcelona: `img/barcelona/testigo-arquitecta.webp`
+6. Frutero · Barcelona: `img/barcelona/testigo-frutero.webp`
+7. Mozo de equipaje · Valencia: `img/valencia/testigo-mozo-de-equipaje.webp`
+8. Bióloga del oceanográfico · Valencia: `img/valencia/testigo-biologa-del-oceanografico.webp`
+9. Arrocera · Valencia: `img/valencia/testigo-arrocera.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Spanish man in his forties, greying beard, olive skin, cream linen shirt, carved Moorish palace arches behind. Row 1 center: a Spanish flamenco guitarist in his thirties, long black hair, black shirt, guitar neck by his shoulder, hilltop palace at dusk behind. Row 1 right: a Spanish woman in her early twenties, freckles, messy ponytail, black apron, busy tapas bar behind. Row 2 left: a muscular Spanish man in his forties, shaved head, earpiece, stone-faced, dark security uniform, airport terminal behind. Row 2 center: a Catalan woman in her late forties, sharp grey bob, bold red glasses, black blazer, tree-like stone columns and stained-glass light behind. Row 2 right: a Catalan man in his fifties, round friendly face, double chin, green apron, colourful pyramids of fruit behind. Row 3 left: a man in his late twenties of Ecuadorian descent, porter cap and waistcoat, shy smile, ornate tiled station hall behind. Row 3 center: a Spanish woman in her early thirties, damp brown hair, teal polo shirt, curious look, blue aquarium tank behind. Row 3 right: a Spanish woman in her sixties, grey hair in a bun, flowered apron, hands on hips, sacks of rice in a market hall behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 07
+
+Archivo: `img/_nuevas/testigos-07.png` (o .jpg), cuadrada 1:1
+
+1. Revisor · Edimburgo: `img/edimburgo/testigo-revisor.webp`
+2. Soldado de guardia · Edimburgo: `img/edimburgo/testigo-soldado-de-guardia.webp`
+3. Gaitero · Edimburgo: `img/edimburgo/testigo-gaitero.webp`
+4. Jefa de estación · Cardiff: `img/cardiff/testigo-jefa-de-estacion.webp`
+5. Guía · Cardiff: `img/cardiff/testigo-guia.webp`
+6. Entrenador de rugby · Cardiff: `img/cardiff/testigo-entrenador-de-rugby.webp`
+7. Maquinista · York: `img/york/testigo-maquinista.webp`
+8. Campanero · York: `img/york/testigo-campanero.webp`
+9. Panadera · York: `img/york/testigo-panadera.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Scottish man in his sixties, red-and-white beard, twinkling eyes, dark train conductor uniform, Victorian station behind. Row 1 center: a young Scottish soldier in his twenties, ginger hair, freckles, dark cap with a tartan band, uniform jacket, castle wall behind. Row 1 right: a stout Scottish man in his fifties, red cheeks, tartan sash, feathered bonnet, bagpipes on his shoulder, old pub behind. Row 2 left: a Welsh woman in her fifties, short blonde hair, no-nonsense smile, dark station manager uniform with a whistle, railway platform behind. Row 2 center: a Welsh man in his twenties, dark curls, prominent ears, green fleece jacket, medieval castle keep behind. Row 2 right: a burly Welsh man in his late forties, broken nose, cauliflower ears, red tracksuit, whistle around his neck, rugby stadium behind. Row 3 left: an English man in his sixties, soot on his cheeks, blue driver cap and overalls, steam locomotive behind. Row 3 center: a thin English man in his seventies, wispy white hair, knitted vest and bow tie, bell ropes in a gothic tower behind. Row 3 right: an English woman in her thirties, flour on her cheek, blue headscarf, striped apron, loaves in a timbered bakery behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 08
+
+Archivo: `img/_nuevas/testigos-08.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Dublín: `img/dublin/testigo-taxista.webp`
+2. Bibliotecaria · Dublín: `img/dublin/testigo-bibliotecaria.webp`
+3. Violinista · Dublín: `img/dublin/testigo-violinista.webp`
+4. Policía ferroviaria · Florencia: `img/florencia/testigo-policia-ferroviaria.webp`
+5. Restauradora · Florencia: `img/florencia/testigo-restauradora.webp`
+6. Joyero · Florencia: `img/florencia/testigo-joyero.webp`
+7. Gondolero · Venecia: `img/venecia/testigo-gondolero.webp`
+8. Vendedor de máscaras · Venecia: `img/venecia/testigo-vendedor-de-mascaras.webp`
+9. Pescadera · Venecia: `img/venecia/testigo-pescadera.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Nigerian-Irish man in his forties, short beard, hearty smile, green knitted scarf and dark jacket, rainy taxi rank behind. Row 1 center: an Irish woman in her late fifties, curly grey hair, glasses low on her nose, wool cardigan, long old library with wooden shelves behind. Row 1 right: an Irish woman in her twenties, long red hair, freckles, fiddle resting on her shoulder, warm pub lights behind. Row 2 left: an Italian woman in her thirties, dark ponytail under a peaked cap, steady look, dark blue police uniform, modernist train station behind. Row 2 center: an Italian woman in her forties, dark hair with a silver streak, magnifying glasses, smock with pigment stains, Renaissance panel painting behind. Row 2 right: an Italian man in his sixties, silver hair combed back, elegant grey suit, jeweller loupe in his hand, small gold shop behind. Row 3 left: an Italian man in his thirties, tanned, straw boater hat with a red ribbon, red-and-white striped shirt, canal behind. Row 3 center: an Italian man in his fifties, dark goatee, burgundy velvet jacket, mysterious smile, wall of carnival masks behind. Row 3 right: an Italian woman in her late forties, hair under a blue headband, rubber apron, fish stall with ice behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 09
+
+Archivo: `img/_nuevas/testigos-09.png` (o .jpg), cuadrada 1:1
+
+1. Capitán de ferry · Nápoles: `img/napoles/testigo-capitan-de-ferry.webp`
+2. Arqueólogo · Nápoles: `img/napoles/testigo-arqueologo.webp`
+3. Pizzero · Nápoles: `img/napoles/testigo-pizzero.webp`
+4. Taxista · Nueva York: `img/nuevayork/testigo-taxista.webp`
+5. Guardaparque · Nueva York: `img/nuevayork/testigo-guardaparque.webp`
+6. Policía de tránsito · Nueva York: `img/nuevayork/testigo-policia-de-transito.webp`
+7. Chofer · Los Ángeles: `img/losangeles/testigo-chofer.webp`
+8. Estatua viviente · Los Ángeles: `img/losangeles/testigo-estatua-viviente.webp`
+9. Patinador · Los Ángeles: `img/losangeles/testigo-patinador.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Neapolitan man in his late fifties, very tanned, thick grey hair, aviator sunglasses on his head, white captain shirt, harbor and volcano behind. Row 1 center: an Italian man in his forties, messy brown beard, dusty field vest, ancient Roman mosaics behind. Row 1 right: an Italian man in his thirties, round face, white paper cap, flour on his cheek, white t-shirt, glowing wood-fired oven behind. Row 2 left: a Bangladeshi-American man in his late forties, short grey beard, brown leather jacket, yellow taxi behind. Row 2 center: an American woman in her thirties, brown braid, wide flat-brimmed ranger hat, grey-green uniform, harbor behind. Row 2 right: an African American man in his forties, moustache, dark blue police uniform and eight-point cap, grand train hall behind. Row 3 left: a Mexican-American man in his fifties, neat black moustache, black suit and chauffeur cap, palm trees at an airport curb behind. Row 3 center: a street performer painted entirely in matte silver, silver top hat and coat, only the brown eyes natural, boulevard behind. Row 3 right: a sun-tanned man in his twenties, bleached shoulder-length hair, headband, tank top, beach boardwalk behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 10
+
+Archivo: `img/_nuevas/testigos-10.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Toronto: `img/toronto/testigo-taxista.webp`
+2. Guía de la torre · Toronto: `img/toronto/testigo-guia-de-la-torre.webp`
+3. Quesero · Toronto: `img/toronto/testigo-quesero.webp`
+4. Taxista · Ciudad de México: `img/mexico/testigo-taxista.webp`
+5. Vendedor de globos · Ciudad de México: `img/mexico/testigo-vendedor-de-globos.webp`
+6. Guía del museo · Ciudad de México: `img/mexico/testigo-guia-del-museo.webp`
+7. Taxista · La Habana: `img/habana/testigo-taxista.webp`
+8. Pescador · La Habana: `img/habana/testigo-pescador.webp`
+9. Músico · La Habana: `img/habana/testigo-musico.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a slim Somali-Canadian man in his thirties, short beard, burgundy wool hat, winter parka, snowy airport behind. Row 1 center: a Chinese-Canadian woman in her late twenties, straight black hair, red jacket, headset microphone, skyline window behind. Row 1 right: a Canadian man in his sixties, white moustache, white cap and apron, wheels of cheese behind. Row 2 left: a Mexican man in his fifties, thick black moustache, checked shirt, pink-and-white taxi behind. Row 2 center: a Mexican man in his forties, weathered brown face, straw hat, denim shirt, big bunch of colourful balloons behind. Row 2 right: a Mexican woman in her thirties, black braids with coloured ribbons wrapped on top of her head, embroidered blouse, cobalt blue wall behind. Row 3 left: an Afro-Cuban man in his sixties, straw fedora, joyful grin, short-sleeved shirt, turquoise 1950s car behind. Row 3 center: a lean Cuban man in his forties, sun-bleached cap, white tank top, sea wall and waves behind. Row 3 right: a Cuban man in his seventies, white hat, white guayabera shirt, holding a trumpet, old bar behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 11
+
+Archivo: `img/_nuevas/testigos-11.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Cartagena: `img/cartagena/testigo-taxista.webp`
+2. Guía histórico · Cartagena: `img/cartagena/testigo-guia-historico.webp`
+3. Guardia del castillo · Cartagena: `img/cartagena/testigo-guardia-del-castillo.webp`
+4. Taxista · Lima: `img/lima/testigo-taxista.webp`
+5. Policía · Lima: `img/lima/testigo-policia.webp`
+6. Cevichero · Lima: `img/lima/testigo-cevichero.webp`
+7. Taxista · Río de Janeiro: `img/rio/testigo-taxista.webp`
+8. Guía del tren · Río de Janeiro: `img/rio/testigo-guia-del-tren.webp`
+9. Vendedor de coco · Río de Janeiro: `img/rio/testigo-vendedor-de-coco.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Colombian man in his thirties, brown skin, short curly hair, yellow polo shirt, palm trees and a yellow taxi behind. Row 1 center: a Colombian man in his late fifties, grey moustache, black-and-cream woven sombrero vueltiao, white shirt, colonial balconies with flowers behind. Row 1 right: an Afro-Colombian man in his twenties, serious face, khaki guard uniform and cap, stone fortress behind. Row 2 left: a Peruvian woman in her forties, round face, black hair in a low ponytail, quilted vest, foggy avenue behind. Row 2 center: a Peruvian policewoman in her thirties, dark green uniform and cap, hair in a bun, alert eyes, yellow colonial square behind. Row 2 right: a chubby Peruvian man in his late forties, black chef jacket, cheerful, holding a lime, seafood counter behind. Row 3 left: a Brazilian man in his forties, tanned, shaved head, big smile, yellow football-style shirt without logos, taxi rank behind. Row 3 center: an Afro-Brazilian man in his twenties, short dreadlocks, green uniform polo, small red mountain train and jungle behind. Row 3 right: a Brazilian man in his fifties, straw hat, open floral shirt over a t-shirt, holding a green coconut, city beach behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 12
+
+Archivo: `img/_nuevas/testigos-12.png` (o .jpg), cuadrada 1:1
+
+1. Remisero · Buenos Aires: `img/buenosaires/testigo-remisero.webp`
+2. Vendedor ambulante · Buenos Aires: `img/buenosaires/testigo-vendedor-ambulante.webp`
+3. Bailarín de tango · Buenos Aires: `img/buenosaires/testigo-bailarin-de-tango.webp`
+4. Taxista · Santiago: `img/santiago/testigo-taxista.webp`
+5. Artista callejero · Santiago: `img/santiago/testigo-artista-callejero.webp`
+6. Guía del teleférico · Santiago: `img/santiago/testigo-guia-del-teleferico.webp`
+7. Taxista · Montevideo: `img/montevideo/testigo-taxista.webp`
+8. Parrillero · Montevideo: `img/montevideo/testigo-parrillero.webp`
+9. Mateador · Montevideo: `img/montevideo/testigo-mateador.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: an Argentine man in his late fifties, grey hair combed back, V-neck sweater over a shirt, holding a mate gourd, car window behind. Row 1 center: an Argentine man in his thirties, dark beard, sky-blue wool beanie, backpack, wide avenue with a white obelisk behind. Row 1 right: an Argentine man in his fifties, slicked-back dark hair, pencil moustache, pinstripe suit and white scarf, dim dance hall behind. Row 2 left: a Chilean man in his sixties, thick glasses, grey wool vest, black taxi with a yellow roof behind. Row 2 center: a Chilean man in his late twenties, white mime face paint, bowler hat, striped shirt, palm-lined square behind. Row 2 right: a Chilean woman in her forties, wind-tousled black hair, orange windbreaker, cable cars and snowy mountains behind. Row 3 left: a bald Uruguayan man in his forties, thick dark eyebrows, black leather jacket, black-and-yellow taxi behind. Row 3 center: a big Uruguayan man in his fifties, sweaty red face, white cap and apron, glowing grill embers behind. Row 3 right: an Uruguayan man in his seventies, black beret, wrinkled smile, thermos under his arm and mate gourd in hand, waterfront promenade behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 13
+
+Archivo: `img/_nuevas/testigos-13.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Tokio: `img/tokio/testigo-taxista.webp`
+2. Monje · Tokio: `img/tokio/testigo-monje.webp`
+3. Policía de tránsito · Tokio: `img/tokio/testigo-policia-de-transito.webp`
+4. Taxista · Pekín: `img/pekin/testigo-taxista.webp`
+5. Guía imperial · Pekín: `img/pekin/testigo-guia-imperial.webp`
+6. Guardia de la muralla · Pekín: `img/pekin/testigo-guardia-de-la-muralla.webp`
+7. Taxista · Bangkok: `img/bangkok/testigo-taxista.webp`
+8. Guía del palacio · Bangkok: `img/bangkok/testigo-guia-del-palacio.webp`
+9. Remero · Bangkok: `img/bangkok/testigo-remero.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Japanese man in his sixties, dark suit, tie, chauffeur cap, polite expression, black taxi behind. Row 1 center: a Japanese Buddhist monk in his forties, shaved head, black robe with a gold stole, serene, red temple gate behind. Row 1 right: a young Japanese police officer in his twenties, navy cap and uniform, whistle, neon-lit crossing behind. Row 2 left: a Chinese man in his fifties, buzz cut, grey windbreaker, holding a glass tea flask, city road behind. Row 2 center: a Chinese woman in her thirties, hair in a bun with a jade pin, red padded jacket, headset microphone, red palace walls behind. Row 2 right: a Chinese man in his forties, wind-chapped cheeks, long olive winter coat, fur-lined hat, stone wall along a mountain ridge behind. Row 3 left: a Thai man in his forties, side-parted hair, light blue shirt, easy smile, pink taxi behind. Row 3 center: a Thai woman in her late thirties, elegant updo, pale yellow silk blouse, golden spires behind. Row 3 right: a thin Thai man in his sixties, palm-leaf hat, faded indigo shirt, wooden boats full of fruit behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 14
+
+Archivo: `img/_nuevas/testigos-14.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Nueva Delhi: `img/delhi/testigo-taxista.webp`
+2. Guardia del fuerte · Nueva Delhi: `img/delhi/testigo-guardia-del-fuerte.webp`
+3. Vendedor de especias · Nueva Delhi: `img/delhi/testigo-vendedor-de-especias.webp`
+4. Taxista · Dubái: `img/dubai/testigo-taxista.webp`
+5. Guardia de seguridad · Dubái: `img/dubai/testigo-guardia-de-seguridad.webp`
+6. Joyero · Dubái: `img/dubai/testigo-joyero.webp`
+7. Taxista · Seúl: `img/seul/testigo-taxista.webp`
+8. Guardia real · Seúl: `img/seul/testigo-guardia-real.webp`
+9. Vendedora de bibimbap · Seúl: `img/seul/testigo-vendedora-de-bibimbap.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: an Indian Sikh man in his fifties, saffron turban, long grey beard, white shirt, crowded road behind. Row 1 center: an Indian man in his thirties, thick curled moustache, khaki uniform and dark beret, red sandstone fort behind. Row 1 right: an Indian man in his sixties, white beard, white cotton kurta, mounds of red and yellow spices behind. Row 2 left: an Ethiopian woman in her thirties, pink headscarf, white uniform shirt, confident smile, taxi with a pink roof behind. Row 2 center: a Nepali man in his thirties, black suit and tie, earpiece, marble skyscraper lobby behind. Row 2 right: an Emirati man in his fifties, trimmed grey beard, white robe and white headdress with a black cord, walls of gold necklaces behind. Row 3 left: a Korean man in his late fifties, square glasses, navy vest over a white shirt, orange taxi behind. Row 3 center: a Korean man in his twenties in a historical royal guard costume, wide black hat, red robe, solemn face, painted palace gate behind. Row 3 right: a Korean woman in her sixties, short permed black hair, floral apron, warm smile, steaming market food stall behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 15
+
+Archivo: `img/_nuevas/testigos-15.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · El Cairo: `img/cairo/testigo-taxista.webp`
+2. Guía de camellos · El Cairo: `img/cairo/testigo-guia-de-camellos.webp`
+3. Egiptólogo · El Cairo: `img/cairo/testigo-egiptologo.webp`
+4. Taxista · Marrakech: `img/marrakech/testigo-taxista.webp`
+5. Encantador de serpientes · Marrakech: `img/marrakech/testigo-encantador-de-serpientes.webp`
+6. Vendedor de especias · Marrakech: `img/marrakech/testigo-vendedor-de-especias.webp`
+7. Taxista · Ciudad del Cabo: `img/capetown/testigo-taxista.webp`
+8. Guía del teleférico · Ciudad del Cabo: `img/capetown/testigo-guia-del-teleferico.webp`
+9. Guía de la isla · Ciudad del Cabo: `img/capetown/testigo-guia-de-la-isla.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: an Egyptian man in his late forties, moustache, receding curly hair, checked shirt, white taxi and dusty street behind. Row 1 center: an Egyptian man in his thirties, dark tan, white headscarf, blue galabeya, camel and pyramids behind. Row 1 right: an Egyptian man in his sixties, white goatee, round glasses, cream linen suit and bow tie, pharaonic statue behind. Row 2 left: a Moroccan man in his forties, stubble, brown hooded djellaba, beige taxi and ochre walls behind. Row 2 center: a Moroccan man in his late fifties, lined face, blue turban, holding a wooden flute, busy square at sunset behind. Row 2 right: a Moroccan man in his thirties, short beard, embroidered white cap, green tunic, cones of coloured spices behind. Row 3 left: a Cape Malay South African man in his fifties, white moustache, knitted cap, denim jacket, flat-topped mountain behind. Row 3 center: a South African woman in her late twenties, brown skin, curly hair blown by the wind, blue windbreaker, cable car behind. Row 3 right: a Black South African man in his seventies, short white hair, dignified calm look, brown jacket, pale stone prison yard behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 16
+
+Archivo: `img/_nuevas/testigos-16.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Nairobi: `img/nairobi/testigo-taxista.webp`
+2. Guardaparque · Nairobi: `img/nairobi/testigo-guardaparque.webp`
+3. Artesana · Nairobi: `img/nairobi/testigo-artesana.webp`
+4. Guardia de estación · Kioto: `img/kioto/testigo-guardia-de-estacion.webp`
+5. Guardián del santuario · Kioto: `img/kioto/testigo-guardian-del-santuario.webp`
+6. Guía en rickshaw · Kioto: `img/kioto/testigo-guia-en-rickshaw.webp`
+7. Taxista · Mumbai: `img/mumbai/testigo-taxista.webp`
+8. Fotógrafo ambulante · Mumbai: `img/mumbai/testigo-fotografo-ambulante.webp`
+9. Lavandero · Mumbai: `img/mumbai/testigo-lavandero.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Kenyan man in his thirties, short hair, gap between his front teeth, checked shirt, city traffic behind. Row 1 center: a Kenyan woman in her thirties, close-cropped hair, green ranger uniform and beret, savanna behind. Row 1 right: a Maasai woman in her late forties, close-shaved head, wide beaded collars and earrings, red wrap, craft market behind. Row 2 left: a Japanese woman in her forties, short bob, navy station uniform and cap, vast modern station hall behind. Row 2 center: a Japanese man in his sixties, white shrine priest robe and tall black cap, gentle eyes, vermilion torii gates behind. Row 2 right: a tanned Japanese man in his twenties, twisted cotton headband, indigo happi coat, bamboo forest behind. Row 3 left: an Indian man in his forties, moustache, khaki uniform shirt, black-and-yellow taxi behind. Row 3 center: an Indian man in his early thirties, wavy hair, bright printed shirt, camera hanging from his neck, stone arch by the sea behind. Row 3 right: a lean Indian man in his fifties, grey curly hair, white cotton vest, rows of laundry drying behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 17
+
+Archivo: `img/_nuevas/testigos-17.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Singapur: `img/singapur/testigo-taxista.webp`
+2. Jardinero · Singapur: `img/singapur/testigo-jardinero.webp`
+3. Cocinero · Singapur: `img/singapur/testigo-cocinero.webp`
+4. Taxista · Hanói: `img/hanoi/testigo-taxista.webp`
+5. Anciano que hace taichí · Hanói: `img/hanoi/testigo-anciano-que-hace-taichi.webp`
+6. Guía del templo · Hanói: `img/hanoi/testigo-guia-del-templo.webp`
+7. Taxista · Dakar: `img/dakar/testigo-taxista.webp`
+8. Guía de la isla · Dakar: `img/dakar/testigo-guia-de-la-isla.webp`
+9. Vendedor de recuerdos · Dakar: `img/dakar/testigo-vendedor-de-recuerdos.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Chinese-Singaporean man in his sixties, large glasses, short-sleeved pale blue shirt, lush airport greenery behind. Row 1 center: a Malay-Singaporean man in his forties, wide-brimmed hat, dark green polo, giant metal tree structures behind. Row 1 right: a Tamil-Singaporean man in his fifties, moustache, towel around his neck, white apron, steaming food stall behind. Row 2 left: a Vietnamese man in his thirties, neat side parting, white shirt and green tie, street full of motorbikes behind. Row 2 center: a Vietnamese man in his late seventies, thin white beard, white silk tai chi suit, misty lake behind. Row 2 right: a Vietnamese woman in her twenties, long black hair, pale yellow ao dai, red temple gate behind. Row 3 left: a Senegalese man in his forties, colourful kufi cap, sky-blue boubou, yellow-and-black taxi behind. Row 3 center: a Senegalese woman in her thirties, orange wax-print headwrap and dress, big earrings, pink and ochre houses behind. Row 3 right: a Senegalese man in his twenties, short twisted hair, wooden bead necklaces, sunglasses on his forehead, giant bronze monument behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 18
+
+Archivo: `img/_nuevas/testigos-18.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Zanzíbar: `img/zanzibar/testigo-taxista.webp`
+2. Guía del casco antiguo · Zanzíbar: `img/zanzibar/testigo-guia-del-casco-antiguo.webp`
+3. Vendedor de especias · Zanzíbar: `img/zanzibar/testigo-vendedor-de-especias.webp`
+4. Taxista · Túnez: `img/tunez/testigo-taxista.webp`
+5. Guía arqueólogo · Túnez: `img/tunez/testigo-guia-arqueologo.webp`
+6. Vendedor de alfombras · Túnez: `img/tunez/testigo-vendedor-de-alfombras.webp`
+7. Taxista · Sídney: `img/sidney/testigo-taxista.webp`
+8. Guía del teatro · Sídney: `img/sidney/testigo-guia-del-teatro.webp`
+9. Salvavidas · Sídney: `img/sidney/testigo-salvavidas.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a Tanzanian man in his forties, embroidered white kofia cap, light shirt, palm trees and a small airport behind. Row 1 center: a Swahili man in his fifties with African and Omani features, short grey beard, long white kanzu robe, carved wooden door behind. Row 1 right: a Tanzanian man in his thirties, broad smile, green-and-yellow shirt, baskets of cloves and cinnamon behind. Row 2 left: a Tunisian man in his fifties, grey moustache, worn brown leather jacket, yellow taxi behind. Row 2 center: a Tunisian man in his late forties, salt-and-pepper beard, wide sun hat, beige vest, Roman ruins by the sea behind. Row 2 right: a Tunisian man in his sixties, red felt chechia cap, waistcoat, sly smile, stacks of carpets behind. Row 3 left: a Lebanese-Australian man in his forties, thick black beard, navy polo, white taxi rank behind. Row 3 center: an Australian woman in her fifties, silver hair in a low bun, black blazer and lanyard, white sail-shaped roofs behind. Row 3 right: an Australian woman in her late twenties, white zinc cream on her nose, red-and-yellow lifeguard cap, yellow shirt, surf beach behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 19
+
+Archivo: `img/_nuevas/testigos-19.png` (o .jpg), cuadrada 1:1
+
+1. Taxista · Melbourne: `img/melbourne/testigo-taxista.webp`
+2. Guardia de estación · Melbourne: `img/melbourne/testigo-guardia-de-estacion.webp`
+3. Artista callejero · Melbourne: `img/melbourne/testigo-artista-callejero.webp`
+4. Taxista · Auckland: `img/auckland/testigo-taxista.webp`
+5. Guía del mirador · Auckland: `img/auckland/testigo-guia-del-mirador.webp`
+6. Guardaparque · Auckland: `img/auckland/testigo-guardaparque.webp`
+7. Taxista · Ciudad de Panamá: `img/panama/testigo-taxista.webp`
+8. Guía del canal · Ciudad de Panamá: `img/panama/testigo-guia-del-canal.webp`
+9. Vendedor de sombreros · Ciudad de Panamá: `img/panama/testigo-vendedor-de-sombreros.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a South Sudanese-Australian man in his thirties, very short hair, grey hoodie under a jacket, rainy freeway behind. Row 1 center: an Australian man in his late fifties, grey beard, orange high-visibility vest, old yellow station with a row of clocks behind. Row 1 right: an Australian man in his twenties, paint-splattered beanie, respirator mask hanging from his neck, colourful graffiti wall behind. Row 2 left: a broad Samoan New Zealander man in his late forties, warm grin, flower-print shirt, airport road behind. Row 2 center: a Maori woman in her late twenties, long dark wavy hair, greenstone pendant, black uniform jacket, city seen from a high window behind. Row 2 right: a New Zealander man in his sixties, sun-weathered, grey beard, green ranger shirt, wide hat, grassy volcanic crater behind. Row 3 left: an Afro-Panamanian man in his fifties, greying hair, short-sleeved white shirt, yellow taxi and skyscrapers behind. Row 3 center: a Panamanian woman in her late thirties, wavy dark hair, navy polo, radio on her shoulder, container ship in canal locks behind. Row 3 right: a Panamanian man in his sixties, fine white straw hat, white moustache, linen shirt, stacks of hats behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 20
+
+Archivo: `img/_nuevas/testigos-20.png` (o .jpg), cuadrada 1:1
+
+1. Revisor · Córdoba (ES): `img/cordobaes/testigo-revisor.webp`
+2. Guía del templo · Córdoba (ES): `img/cordobaes/testigo-guia-del-templo.webp`
+3. Camarero · Córdoba (ES): `img/cordobaes/testigo-camarero.webp`
+4. Taxista · Córdoba (AR): `img/cordobaar/testigo-taxista.webp`
+5. Guía del recorrido · Córdoba (AR): `img/cordobaar/testigo-guia-del-recorrido.webp`
+6. Guía del museo · Córdoba (AR): `img/cordobaar/testigo-guia-del-museo.webp`
+7. Banco, cajero 1: `img/comun/cajero-1.webp`
+8. Banco, cajero 2: `img/comun/cajero-2.webp`
+9. Banco, cajero 3: `img/comun/cajero-3.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a clean-shaven Spanish man in his thirties, prominent ears, easy smile, navy train conductor uniform, sunny platform behind. Row 1 center: a Spanish woman in her fifties, black bob haircut with a grey streak, elegant green scarf, red-and-white striped arches behind. Row 1 right: a young Spanish man in his twenties, messy curly dark hair, cheeky grin, white shirt and apron, old tavern with barrels behind. Row 2 left: an Argentine man in his late thirties, curly brown hair, gap-toothed grin, light blue t-shirt, yellow taxi behind. Row 2 center: an Argentine woman in her twenties, long straight brown hair, round glasses, denim jacket, old Jesuit stone church behind. Row 2 right: an Argentine man in his sixties, full white beard, corduroy jacket, white colonial arcades behind. Row 3 left: a European man in his fifties, thinning hair, half-moon glasses, grey suit and burgundy tie, bank counter behind. Row 3 center: a European woman in her thirties, light brown hair in a low bun, navy blazer, bank counter behind. Row 3 right: a young European man in his twenties, neat blond hair, nervous look, white shirt and thin black tie, bank counter behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
+```
+
+### Plancha 21
+
+Archivo: `img/_nuevas/testigos-21.png` (o .jpg), cuadrada 1:1
+
+1. Banco, cajero 4: `img/comun/cajero-4.webp`
+2. Banco, cajero 5: `img/comun/cajero-5.webp`
+3. Banco, cajero 6: `img/comun/cajero-6.webp`
+4. Banco, cajero 7: `img/comun/cajero-7.webp`
+5. Banco, cajero 8: `img/comun/cajero-8.webp`
+6. Banco, cajero 9: `img/comun/cajero-9.webp`
+7. Banco, cajero 10: `img/comun/cajero-10.webp`
+8. Banco, cajero 11: `img/comun/cajero-11.webp`
+9. Banco, cajero 12: `img/comun/cajero-12.webp`
+
+```text
+A photographic contact sheet: a perfectly regular 3x3 grid of nine separate square photographs of identical size, divided by thin straight pure white lines, filling the whole image edge to edge. Each square is a photorealistic close head-and-shoulders portrait of a different person, one person per square, face centered and large, eye level, looking into the camera as if answering a detective's question, with a softly blurred background. Row 1 left: a European woman in her late fifties, short dark hair, pearl earrings, stern look, charcoal suit, bank counter behind. Row 1 center: a Latin American woman in her forties, dark shoulder-length hair, red glasses, white blouse, bank counter behind. Row 1 right: a Latin American man in his thirties, short black hair, trimmed beard, blue shirt and striped tie, bank counter behind. Row 2 left: a Black woman in her forties, short natural hair, teal suit, confident smile, bank counter behind. Row 2 center: an East Asian woman in her late twenties, black hair in a ponytail, grey uniform vest with a neck bow, bank counter behind. Row 2 right: a Southeast Asian man in his forties, rimless glasses, short-sleeved white shirt and tie, bank counter behind. Row 3 left: a South Asian man in his fifties, moustache, side-parted hair, sweater vest over a shirt and tie, bank counter behind. Row 3 center: a Middle Eastern man in his forties, trimmed black beard, dark suit without a tie, bank counter behind. Row 3 right: an East African woman in her thirties, long braids tied back, yellow blouse, dark blazer, bank counter behind. Look for all nine: real 35mm documentary photography, soft natural light, natural skin texture with pores and wrinkles, believable ordinary people, not glamorous, not illustrated. Signature color grade: warm amber highlights, slightly desaturated olive-teal shadows, gentle haze, fine film grain, like stills from a 1970s European detective film. All are fictional people. No text, no captions, no numbers, no readable signs, no logos, no watermarks.
 ```

@@ -17,7 +17,7 @@ module.exports=function(){
     grab(/\/\* IMG-START \*\/[\s\S]*?\/\* IMG-END \*\//,'bloque de imágenes'),
     grab(/const VIA=[\s\S]*?const arrivalKind=.*;/,'bloque de viajes'),
     (js.match(/\/\* SUS-START \*\/[\s\S]*?\/\* SUS-END \*\//)||[''])[0],
-    'return {C,BANK,KEYS,FERRY,TR,SUS,ISL,noGround,dist,kindOf,imgSlug,placeImg,termName,arrivalKind,legsFor,TERMN,SUSIMG:typeof SUSIMG==="undefined"?null:SUSIMG};'
+    'return {C,BANK,KEYS,FERRY,TR,SUS,ISL,noGround,dist,kindOf,slug,imgSlug,placeImg,witSlug,witImg,cajero,CAJ,termName,arrivalKind,legsFor,TERMN,SUSIMG:typeof SUSIMG==="undefined"?null:SUSIMG};'
   ].join('\n');
   const d=new Function(src)();
   /* terminales a las que se puede llegar a cada ciudad, según los transportes que ofrece el tablero */
