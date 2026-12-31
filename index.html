@@ -2796,7 +2796,7 @@ function animateTravel(a,b,ms,l='Vuelo directo',clock){
   }));
 }
 /* ---------- ESCENAS CON IMAGEN ----------
-   convención: img/<clave de ciudad>/<lugar>.webp (ver prompts-flow.md). Terminales: aeropuerto, estacion, bus, puerto. */
+   convención: img/<clave de ciudad>/<lugar>.webp (ver img/LEEME.md). Terminales: aeropuerto, estacion, bus, puerto. */
 /* IMG-START */
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const imgSlug=n=>{const k=kindOf(n);return k==='aeropuerto'||k==='estacion'?k:/^Puerto/.test(n)?'puerto':slug(n)};

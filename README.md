@@ -6,12 +6,10 @@ Este repositorio es el **prototipo web**: todo el código del juego vive en `ind
 
 - `index.html`: el juego completo (HTML, CSS y JavaScript sin dependencias).
 - `img/`: imágenes de lugares, terminales, testigos y sospechosos (ver `img/LEEME.md`). Si falta alguna, el juego dibuja una provisoria.
-- `prompts-flow.md`: un prompt listo para Flow por cada imagen que usa el juego. Se genera con `node herramientas/generar-prompts.js`.
-- `prompts-prueba.md`: tanda de prueba de 6 imágenes para probar el estilo propio antes de generar todas.
+- `herramientas/generar-prompts.js`: escribe un prompt listo para Flow por cada imagen que usa el juego. Se corre con `node herramientas/generar-prompts.js <carpeta>`, y los deja en esa carpeta.
 - `herramientas/importar-imagenes.js`: pasa las imágenes de Flow (en `img/_nuevas/`, con nombre `ciudad-lugar`) a WebP 1600×900 en su carpeta. Las planchas de testigos (`testigos-01.png`, `testigos-02.png`...) las corta en 9 rostros de 384×384. Necesita ffmpeg.
 - `herramientas/testigos.js`: cómo es cada testigo y cada cajero del banco, y el pedido para generar sus rostros.
 - `herramientas/`: scripts de Node que leen los datos del juego.
-- `estadisticas-partidas.md`: partidas de prueba jugadas por bots y los ajustes de balance que salieron de ellas.
 
 ## Las pistas
 

@@ -1,6 +1,6 @@
 # Imágenes del juego
 
-Acá van las imágenes de los lugares, generadas con Flow. La lista completa, con un prompt listo para cada una, está en [`../prompts-flow.md`](../prompts-flow.md).
+Acá van las imágenes de los lugares, generadas con Flow. La lista completa, con un prompt listo para cada una, la escribe `herramientas/generar-prompts.js`.
 
 ## Convención de nombres
 

@@ -1,8 +1,10 @@
-/* Genera ../prompts-flow.md: un prompt para Flow por cada imagen que usa el juego.
-   Uso: node herramientas/generar-prompts.js
+/* Genera prompts-flow.md y prompts-prueba.md: un prompt para Flow por cada imagen que usa el juego.
+   Uso: node herramientas/generar-prompts.js [carpeta]   (por defecto ../Context/Trabajo, fuera de lo que se publica)
    Si agregás una ciudad o un lugar en index.html, sumá su descripción en DESC y volvé a correrlo. */
 const fs=require('fs'),path=require('path');
 const d=require('./datos-juego.js')();
+const salida=path.resolve(process.argv[2]||path.join(__dirname,'..','..','Context','Trabajo'));
+if(!fs.existsSync(salida)){console.error('No existe la carpeta '+salida+'. Pasá otra: node herramientas/generar-prompts.js <carpeta>');process.exit(1)}
 
 /* qué tiene que mostrar cada imagen (en inglés: Flow reconoce mejor los lugares reales así) */
 const DESC={
@@ -330,7 +332,7 @@ Este archivo se genera con \`node herramientas/generar-prompts.js\`: si agregás
 **Total: ${n} imágenes y ${T.planchas.length} planchas con los rostros de los testigos (al final).**
 
 ${out.join('\n')}`;
-fs.writeFileSync(path.join(__dirname,'..','prompts-flow.md'),md);
+fs.writeFileSync(path.join(salida,'prompts-flow.md'),md);
 console.log(`prompts-flow.md: ${n} imágenes${missing.length?', sin descripción: '+missing.join(', '):''}`);
 if(missing.length)process.exitCode=1;
 
@@ -338,7 +340,7 @@ if(missing.length)process.exitCode=1;
 const PRUEBA=['madrid/aeropuerto','madrid/museo-del-prado','paris/aeropuerto','paris/museo-del-louvre','roma/coliseo','roma/estacion'];
 const pr=PRUEBA.map((k,i)=>{const f='img/'+k+'.webp',b=byFile[f];if(!b)throw new Error('No existe '+f);
   return '### '+(i+1)+'. '+b.title+'\n\nNombre al guardar: \x60'+k.replace('/','-')+'.png\x60 (o .jpg)\n\n\x60\x60\x60text\n'+b.desc[0].toUpperCase()+b.desc.slice(1)+'. '+b.style+'\n\x60\x60\x60\n'});
-fs.writeFileSync(path.join(__dirname,'..','prompts-prueba.md'),`# Tanda de prueba: 6 imágenes
+fs.writeFileSync(path.join(salida,'prompts-prueba.md'),`# Tanda de prueba: 6 imágenes
 
 Para probar el estilo propio del juego antes de generar las 142. Son lugares de Madrid, París y Roma, así que las vas a ver en casos que pasen por esas ciudades.
 
