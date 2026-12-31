@@ -29,6 +29,8 @@ Para sumar pistas alcanza con agregar renglones a la lista. Conviene que el text
 
 Contornos de países: [Natural Earth](https://www.naturalearthdata.com/), de dominio público.
 
+Banderas: [Flagpedia](https://flagpedia.net/), de dominio público.
+
 ## Instalar en el celular (PWA)
 
 El juego es instalable: en Android/Chrome aparece "Instalar app" (o menú ⋮ → *Agregar a la pantalla principal*); en iPhone/Safari, Compartir → *Agregar a inicio*. Una vez abierto con conexión, las imágenes que viste quedan guardadas y se puede volver a jugar sin internet. Necesita servirse por https (GitHub Pages sirve) — no funciona abriendo el archivo con `file://`.

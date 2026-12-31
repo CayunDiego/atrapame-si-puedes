@@ -1,8 +1,10 @@
 // Service worker de "Atrápame si puedes": permite instalar el juego y jugarlo sin conexión.
 // Subí el número de VERSION cuando cambies la lista de archivos base.
-const VERSION='v1';
+const VERSION='v2';
 const BASE='atrapame-base-'+VERSION, RUN='atrapame-run-'+VERSION;
-const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icono.svg','icons/apple-touch-icon.png'];
+const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icono.svg','icons/apple-touch-icon.png',
+  // Las banderas se guardan de entrada, así están todas aunque se juegue sin conexión.
+  ...'es pt fr it ie nl de at cz gr tr gb us ca mx cu pa co pe br ar cl uy jp cn th in ae kr sg vn eg ma za sn tz tn ke au nz'.split(' ').map(k=>`img/banderas/${k}.svg`)];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(BASE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==BASE&&k!==RUN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
