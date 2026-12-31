@@ -1,6 +1,6 @@
 # Atrápame si puedes
 
-Juego de persecución por Europa: sos un agente novato de Interpol que sigue a un ladrón ciudad por ciudad, juntando pistas, administrando plata y tiempo (transporte, hoteles, horarios) y aprendiendo banderas, cultura y geografía en el camino.
+Juego de persecución por 59 ciudades de Europa, América, Asia, África y Oceanía: sos un agente novato de Interpol que sigue a un ladrón ciudad por ciudad, juntando pistas, administrando plata y tiempo (transporte, hoteles, horarios) y aprendiendo banderas, cultura y geografía en el camino.
 
 Este repositorio es el **prototipo web**: todo el código del juego vive en `index.html` y las imágenes de los lugares van en `img/`. Para jugarlo, abrilo en el navegador.
 

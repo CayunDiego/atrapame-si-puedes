@@ -18,7 +18,13 @@ Acá van las imágenes de los lugares, generadas con Flow. La lista completa, co
 - **Testigos:** `testigo-<oficio>.webp`, en la carpeta de su ciudad, por ejemplo `img/madrid/testigo-agente-de-aduanas.webp`. Quienes atienden en el banco van de `img/comun/cajero-1.webp` a `cajero-12.webp` y se reparten según la región.
 - **Retratos de sospechosos (opcionales):** `img/sospechosos/<nombre>.webp`, cuadrados.
 
-La carpeta de cada ciudad es su clave en el juego: `madrid`, `lisboa`, `paris`, `londres`, `amsterdam`, `berlin`, `praga`, `viena`, `roma`, `atenas`, `santorini`, `estambul`, `ronda`, `malaga`, `sevilla`, `granada`, `barcelona`, `valencia`, `edimburgo`, `cardiff`, `york`, `dublin`, `florencia`, `venecia`, `napoles`.
+La carpeta de cada ciudad es su clave en el juego. Son 59:
+
+- **Europa (26):** `madrid`, `lisboa`, `paris`, `londres`, `amsterdam`, `berlin`, `praga`, `viena`, `roma`, `atenas`, `santorini`, `estambul`, `ronda`, `malaga`, `sevilla`, `cordobaes`, `granada`, `barcelona`, `valencia`, `edimburgo`, `cardiff`, `york`, `dublin`, `florencia`, `venecia`, `napoles`.
+- **América (13):** `nuevayork`, `losangeles`, `toronto`, `mexico`, `habana`, `cartagena`, `lima`, `rio`, `buenosaires`, `cordobaar`, `santiago`, `montevideo`, `panama`.
+- **Asia (10):** `tokio`, `pekin`, `bangkok`, `delhi`, `dubai`, `seul`, `kioto`, `mumbai`, `singapur`, `hanoi`.
+- **África (7):** `cairo`, `marrakech`, `capetown`, `nairobi`, `dakar`, `zanzibar`, `tunez`.
+- **Oceanía (3):** `sidney`, `melbourne`, `auckland`.
 
 ## Formato
 
