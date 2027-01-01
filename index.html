@@ -347,7 +347,6 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .tx{flex:1;min-width:0;overflow-y:auto}.tx>small{font:400 12.5px var(--type);color:var(--red);text-transform:uppercase;letter-spacing:.1em}
 .tx>small::before{content:"Declaración · "}
 .talk .say{margin:4px 0 0;min-height:52px;border-left:0;background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,110,150,.18) 23px 24px);box-shadow:none;padding:0 2px;line-height:24px}
-.say .new{display:block;margin-top:6px;color:var(--mute)}
 .dots{display:inline-flex;gap:5px;padding:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
@@ -455,6 +454,11 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   #tabs button,#tabs [role=tab]{padding-top:3px;padding-bottom:3px;min-height:36px}
   #mapwrap{padding-top:56px;padding-bottom:calc(50px + env(safe-area-inset-bottom))}
   #maptag{display:none}
+}
+@media(max-width:340px){
+  #top{gap:4px;padding-left:6px;padding-right:6px}
+  .stat{padding:5px 4px;gap:3px}.stat .ic{width:16px;height:16px}.stat .ic svg{width:15px;height:15px}.stat b{font-size:15px;letter-spacing:0}
+  #tabs button{font-size:9.5px;letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.radar i{opacity:.5}}
 </style>
@@ -2434,7 +2438,7 @@ const GEO=[[0,"Jersey","M124.8,185.4L124.9,186.4L122.7,186.3L121.7,186.5L122.0,1
 [0,"Serbia","M468.3,285.3L467.2,286.1L466.8,288.5L464.3,289.9L463.6,294.4L466.2,300.9L472.1,306.3L471.6,308.1L468.3,312.3L464.9,313.2L464.5,317.4L465.8,320.4L464.3,323.4L461.8,322.9L452.4,325.0L451.8,323.4L453.0,322.3L455.0,316.6L450.0,315.0L450.2,313.4L445.4,308.2L442.4,306.5L441.8,304.8L439.3,306.0L439.3,309.3L437.3,310.9L437.2,312.9L435.5,313.4L434.4,311.3L425.3,306.5L419.8,301.0L419.4,299.6L420.3,298.3L423.1,298.8L423.7,297.2L420.2,290.7L424.9,289.8L418.6,283.4L418.6,280.3L419.9,277.8L421.6,272.4L420.1,271.7L416.9,272.6L416.7,271.9L418.0,271.5L417.7,267.3L418.7,266.1L422.2,266.5L422.3,265.7L416.9,262.0L417.7,259.7L415.6,258.0L416.1,256.9L414.6,253.3L415.5,251.4L417.7,249.8L420.6,249.9L424.2,246.9L432.9,247.2L440.5,255.3L441.4,255.0L441.4,260.3L444.9,263.6L451.4,267.1L449.5,269.8L452.0,272.0L449.5,272.8L449.6,273.5L453.4,275.8L457.2,276.7L459.7,279.2L465.4,275.9L467.4,277.0L468.7,278.6L466.1,279.2L465.3,281.3L468.3,285.3Z"],
 [2,"Saudi Arabia","M665.5,662.3L663.0,659.3L660.4,658.0L660.4,656.2L666.3,661.7L665.5,662.3ZM843.5,750.0L698.5,750.0L696.0,743.8L696.7,739.6L694.5,732.4L696.0,722.1L695.5,718.1L687.2,695.7L679.7,686.3L674.4,684.2L669.4,673.6L670.6,670.8L669.0,664.2L665.8,657.2L663.6,655.0L662.4,649.2L660.2,647.9L656.5,638.1L641.6,609.3L635.2,607.4L633.9,608.7L638.4,582.9L653.9,586.0L659.6,580.1L663.5,572.7L673.4,570.1L675.7,563.7L680.5,560.0L673.5,549.9L666.3,540.2L694.1,530.1L696.7,527.5L713.7,531.2L737.4,548.4L773.7,586.0L796.9,588.7L799.3,588.1L811.8,590.2L815.1,599.3L825.9,599.2L828.4,607.3L830.9,612.1L830.8,615.5L832.3,617.4L836.9,620.2L836.0,621.2L837.5,623.8L839.2,626.4L841.1,627.0L843.5,630.9L843.5,750.0Z"],
 [1,"San Marino","M326.3,292.0L325.1,291.3L325.7,290.4L326.6,290.2L326.3,292.0Z"],
-[0,"Russia","M843.5,324.0L843.5,62.2L843.5,160.2L843.5,135.4L843.5,147.4L840.5,148.3L838.1,153.0L832.4,157.1L830.9,158.0L828.4,157.8L831.4,169.7L830.3,171.4L825.7,173.4L824.4,172.8L815.6,162.4L814.1,161.7L811.8,162.8L809.9,165.6L809.9,168.8L805.7,172.9L804.3,176.1L803.1,182.7L806.3,187.0L801.7,193.9L800.4,198.5L801.1,201.7L806.7,205.4L807.5,207.4L807.1,211.1L809.9,215.2L812.5,213.9L822.0,215.8L828.1,224.8L833.0,234.5L832.0,235.9L827.5,234.9L826.7,236.0L827.2,237.9L836.8,243.3L837.0,244.2L835.3,244.4L834.7,246.2L829.2,248.3L829.8,252.1L826.5,251.3L821.9,255.3L817.4,256.7L815.6,256.3L814.6,258.3L812.3,256.4L813.0,260.2L811.6,261.6L811.3,264.1L807.0,273.7L805.9,272.5L801.9,278.8L802.4,281.6L806.1,283.1L810.1,287.9L812.2,298.9L813.6,293.3L814.8,292.3L812.9,299.8L812.3,309.3L814.6,311.9L815.9,316.4L820.8,322.9L825.0,330.9L827.7,333.1L825.1,338.0L820.5,340.8L817.8,345.7L814.0,345.6L809.4,343.7L808.7,340.9L802.3,333.8L799.9,334.0L799.4,332.6L791.3,329.3L786.9,325.9L788.1,320.5L787.1,319.7L782.8,319.4L780.2,316.5L776.2,314.9L774.8,317.7L773.1,315.3L771.1,315.0L763.5,318.7L761.7,318.6L760.5,317.6L761.1,315.1L751.5,310.2L750.1,308.2L746.9,306.6L744.2,306.9L742.1,305.5L737.0,306.2L730.5,305.6L727.4,303.3L723.6,302.5L717.6,299.3L715.8,299.8L710.6,298.6L708.2,301.6L690.7,284.2L683.3,281.6L678.7,276.0L676.7,276.8L673.8,276.1L669.7,270.6L662.0,267.5L661.6,266.3L666.1,264.2L663.0,262.6L664.0,261.8L665.0,261.5L669.9,264.6L675.9,262.4L676.2,260.2L675.4,260.0L675.4,258.7L678.6,254.0L679.8,250.0L681.0,249.0L681.9,251.3L683.3,248.1L687.6,248.2L681.9,242.1L679.6,241.9L677.5,237.3L680.3,237.6L684.0,236.0L687.7,236.7L686.9,233.7L698.4,229.1L697.4,224.6L695.0,224.6L693.7,226.5L690.1,227.1L688.4,227.0L691.4,224.8L688.8,225.2L683.7,228.2L684.7,224.5L683.6,223.6L684.8,218.8L689.7,216.7L692.2,213.3L704.9,213.1L705.5,212.2L708.0,204.6L706.4,203.9L707.0,202.8L706.3,199.1L703.6,198.2L705.7,193.8L708.6,193.6L705.1,191.7L704.2,189.8L707.0,188.7L710.1,185.0L709.7,178.5L705.5,178.6L701.1,175.4L698.9,175.2L697.1,172.9L693.5,173.5L689.8,171.0L687.0,170.7L684.4,168.9L683.2,169.5L682.8,171.2L681.4,171.6L676.7,167.8L672.8,161.8L663.5,164.1L661.6,165.8L659.9,164.4L657.2,164.4L654.6,161.8L651.5,161.3L648.5,163.1L647.3,162.6L644.8,159.2L645.2,155.4L643.4,149.1L641.3,148.8L640.0,145.9L635.8,146.6L628.2,144.9L629.1,143.8L626.9,136.4L630.5,135.7L630.7,134.4L626.8,130.4L624.1,125.0L621.5,123.1L613.3,123.2L608.6,124.9L603.4,123.9L601.3,127.7L599.1,129.0L594.1,128.0L591.5,123.8L592.1,119.1L590.8,117.3L591.3,114.8L587.1,109.7L589.3,106.1L592.8,106.0L595.3,107.9L599.4,108.2L603.9,104.6L607.2,103.3L606.9,101.0L603.9,99.0L603.6,96.1L600.2,94.4L594.0,93.8L595.0,89.4L589.1,86.1L586.1,81.0L584.5,80.2L585.6,77.5L580.7,74.3L581.1,71.7L583.2,69.0L580.9,64.4L582.1,62.0L581.9,58.1L579.6,57.6L575.9,54.3L572.9,53.1L568.7,53.1L562.4,56.3L560.6,54.3L560.9,51.2L556.9,49.6L552.9,51.1L549.7,48.1L545.8,48.9L543.9,47.1L544.6,44.8L543.3,39.1L541.9,38.0L539.7,32.9L536.8,33.1L539.5,24.1L535.4,21.4L535.0,19.9L532.8,19.4L535.5,14.0L538.7,12.9L534.9,5.6L535.3,1.3L534.0,-5.7L538.5,-11.1L540.4,-15.6L543.9,-17.5L542.0,-19.7L542.6,-25.6L546.5,-23.9L549.0,-27.0L552.2,-26.1L555.0,-26.6L557.8,-30.0L571.3,-27.5L572.0,-29.1L565.7,-33.9L556.7,-33.8L550.8,-37.5L548.7,-40.8L550.5,-39.8L550.9,-42.2L549.0,-43.5L544.3,-41.4L539.0,-40.7L547.5,-47.9L559.2,-55.8L586.1,-79.6L591.0,-88.4L586.0,-94.2L575.4,-100.1L569.5,-104.7L572.5,-106.1L576.9,-111.5L576.4,-114.7L571.1,-117.3L569.4,-120.5L571.3,-122.9L571.1,-124.7L566.6,-126.1L564.1,-129.4L564.4,-130.8L567.2,-132.9L567.0,-134.1L564.2,-135.0L565.7,-136.7L565.8,-139.5L567.1,-141.4L565.7,-142.5L570.9,-143.6L570.8,-145.7L568.3,-151.8L556.6,-167.8L559.1,-171.9L568.8,-180.9L569.4,-183.4L560.5,-191.2L551.4,-193.8L548.4,-199.8L552.6,-206.8L547.6,-208.1L557.4,-211.0L561.1,-216.0L569.5,-217.8L571.9,-220.0L571.8,-222.6L578.2,-220.7L581.6,-220.8L582.4,-222.1L581.7,-225.7L591.1,-224.0L594.5,-226.3L597.4,-226.2L597.2,-229.1L611.4,-224.4L611.2,-222.5L610.1,-222.0L599.8,-223.5L598.7,-222.6L602.0,-221.1L602.6,-219.6L611.3,-219.4L611.0,-217.4L617.6,-218.6L615.8,-213.1L613.2,-211.4L617.3,-212.6L620.8,-216.2L628.4,-216.2L639.2,-214.4L643.1,-215.5L651.0,-213.9L677.0,-203.9L686.7,-197.1L692.3,-196.5L702.6,-191.4L706.1,-191.2L705.0,-193.3L705.9,-193.0L713.8,-186.6L722.0,-184.3L724.3,-175.3L727.4,-174.2L726.3,-168.3L725.1,-166.5L715.8,-158.9L710.0,-156.0L698.7,-152.6L689.9,-151.4L679.4,-151.9L666.7,-155.5L646.2,-157.9L636.7,-162.2L631.9,-161.0L630.7,-162.3L631.5,-163.0L623.7,-164.1L619.5,-165.7L618.0,-165.3L613.4,-166.9L609.2,-170.4L610.3,-171.7L595.9,-173.2L604.3,-170.1L603.8,-168.3L609.4,-164.4L613.8,-163.6L614.3,-160.6L620.4,-158.9L616.3,-156.6L626.8,-154.5L630.8,-152.6L634.8,-149.0L636.1,-147.3L636.0,-145.4L633.8,-140.2L630.9,-137.9L636.4,-129.7L636.8,-126.0L638.4,-125.1L637.1,-124.1L637.3,-121.2L639.6,-118.8L645.1,-116.9L648.1,-117.6L655.0,-113.8L658.1,-110.1L673.0,-106.3L680.3,-109.0L681.8,-110.5L681.6,-111.8L680.1,-116.4L677.2,-118.0L672.9,-117.5L669.4,-118.2L661.0,-125.8L660.4,-128.8L663.9,-129.8L665.3,-133.4L668.8,-133.9L674.2,-132.2L680.9,-127.6L686.5,-127.2L688.3,-125.8L695.4,-124.3L702.5,-121.4L705.2,-121.5L706.4,-123.8L709.4,-125.4L714.7,-125.6L712.5,-130.0L705.7,-137.0L705.1,-139.0L706.0,-141.9L713.1,-145.0L718.2,-149.3L729.0,-152.5L739.3,-160.4L744.7,-158.4L753.5,-158.3L759.3,-155.0L757.7,-152.5L761.9,-152.8L765.6,-150.2L765.5,-154.7L770.9,-163.4L770.1,-168.7L768.2,-172.0L762.1,-173.8L761.1,-175.1L767.2,-189.9L766.9,-195.1L766.5,-196.5L754.8,-203.5L756.8,-203.6L764.8,-201.0L779.1,-201.6L790.4,-199.6L801.4,-189.4L801.5,-187.0L785.4,-185.1L777.2,-179.5L776.6,-178.3L777.2,-177.0L785.9,-173.7L790.3,-167.8L798.8,-166.0L814.9,-169.5L816.5,-175.5L818.4,-179.1L818.0,-181.7L828.8,-183.9L831.3,-183.6L831.9,-184.6L829.4,-187.5L835.8,-187.4L843.5,-191.3L843.5,-210.1L843.5,-199.4L843.5,-260.0L843.5,-154.9L843.5,-260.0L843.5,-200.8L843.5,-232.1L843.5,-210.2L-260.0,-209.7L-260.0,-115.6L-260.0,-158.0L-260.0,-131.4L843.5,-130.7L843.5,-122.1L843.5,-131.6L843.5,324.0ZM650.4,-133.6L650.8,-130.0L649.9,-129.6L647.7,-131.2L646.5,-133.0L650.4,-133.6ZM746.2,-164.0L743.0,-164.7L742.8,-165.7L745.1,-165.7L746.2,-164.0ZM843.5,-213.7L843.5,-209.5L842.3,-207.2L836.1,-205.6L829.0,-204.6L825.8,-206.1L824.1,-208.9L824.2,-215.4L825.5,-216.9L831.4,-219.9L836.7,-220.2L843.5,-216.2L843.5,-213.7ZM444.0,64.4L438.9,70.4L443.0,71.8L447.2,71.3L447.8,64.7L450.0,64.5L459.5,68.7L466.3,68.8L467.2,70.6L470.0,72.6L468.0,78.7L468.7,83.0L425.2,80.8L428.7,77.3L430.3,71.6L437.9,70.1L443.2,64.3L444.0,64.4ZM619.5,248.1L620.4,245.6L622.5,245.8L625.6,247.9L630.1,248.8L631.5,250.7L634.8,250.5L636.2,252.2L636.3,254.2L639.1,255.3L645.5,263.7L650.7,262.0L653.2,262.6L655.4,260.9L661.0,262.1L658.5,268.7L651.2,269.9L649.7,268.6L645.7,268.0L640.3,273.9L635.2,273.9L631.7,275.6L626.3,281.5L623.9,282.3L620.4,281.3L617.5,278.9L619.8,271.8L619.0,268.1L616.7,266.3L613.9,266.1L610.1,263.0L605.9,263.4L604.4,261.9L613.3,255.0L615.2,254.7L620.5,251.1L619.5,248.1Z"],
+[0,"Russia","M843.5,324.0L843.5,62.2L843.5,160.2L843.5,135.4L843.5,147.4L840.5,148.3L838.1,153.0L832.4,157.1L830.9,158.0L828.4,157.8L831.4,169.7L830.3,171.4L825.7,173.4L824.4,172.8L815.6,162.4L814.1,161.7L811.8,162.8L809.9,165.6L809.9,168.8L805.7,172.9L804.3,176.1L803.1,182.7L806.3,187.0L801.7,193.9L800.4,198.5L801.1,201.7L806.7,205.4L807.5,207.4L807.1,211.1L809.9,215.2L812.5,213.9L822.0,215.8L828.1,224.8L833.0,234.5L832.0,235.9L827.5,234.9L826.7,236.0L827.2,237.9L836.8,243.3L837.0,244.2L835.3,244.4L834.7,246.2L829.2,248.3L829.8,252.1L826.5,251.3L821.9,255.3L817.4,256.7L815.6,256.3L814.6,258.3L812.3,256.4L813.0,260.2L811.6,261.6L811.3,264.1L807.0,273.7L805.9,272.5L801.9,278.8L802.4,281.6L806.1,283.1L810.1,287.9L812.2,298.9L813.6,293.3L814.8,292.3L812.9,299.8L812.3,309.3L814.6,311.9L815.9,316.4L820.8,322.9L825.0,330.9L827.7,333.1L825.1,338.0L820.5,340.8L817.8,345.7L814.0,345.6L809.4,343.7L808.7,340.9L802.3,333.8L799.9,334.0L799.4,332.6L791.3,329.3L786.9,325.9L788.1,320.5L787.1,319.7L782.8,319.4L780.2,316.5L776.2,314.9L774.8,317.7L773.1,315.3L771.1,315.0L763.5,318.7L761.7,318.6L760.5,317.6L761.1,315.1L751.5,310.2L750.1,308.2L746.9,306.6L744.2,306.9L742.1,305.5L737.0,306.2L730.5,305.6L727.4,303.3L723.6,302.5L717.6,299.3L715.8,299.8L710.6,298.6L708.2,301.6L690.7,284.2L683.3,281.6L678.7,276.0L676.7,276.8L673.8,276.1L669.7,270.6L662.0,267.5L661.6,266.3L666.1,264.2L663.0,262.6L664.0,261.8L665.0,261.5L669.9,264.6L675.9,262.4L676.2,260.2L675.4,260.0L675.4,258.7L678.6,254.0L679.8,250.0L681.0,249.0L681.9,251.3L683.3,248.1L687.6,248.2L681.9,242.1L679.6,241.9L677.5,237.3L680.3,237.6L684.0,236.0L687.7,236.7L686.9,233.7L698.4,229.1L697.4,224.6L695.0,224.6L693.7,226.5L690.1,227.1L688.4,227.0L691.4,224.8L688.8,225.2L683.7,228.2L684.7,224.5L683.6,223.6L684.8,218.8L689.7,216.7L692.2,213.3L704.9,213.1L705.5,212.2L708.0,204.6L706.4,203.9L707.0,202.8L706.3,199.1L703.6,198.2L705.7,193.8L708.6,193.6L705.1,191.7L704.2,189.8L707.0,188.7L710.1,185.0L709.7,178.5L705.5,178.6L701.1,175.4L698.9,175.2L697.1,172.9L693.5,173.5L689.8,171.0L687.0,170.7L684.4,168.9L683.2,169.5L682.8,171.2L681.4,171.6L676.7,167.8L672.8,161.8L663.5,164.1L661.6,165.8L659.9,164.4L657.2,164.4L654.6,161.8L651.5,161.3L648.5,163.1L647.3,162.6L644.8,159.2L645.2,155.4L643.4,149.1L641.3,148.8L640.0,145.9L635.8,146.6L628.2,144.9L629.1,143.8L626.9,136.4L630.5,135.7L630.7,134.4L626.8,130.4L624.1,125.0L621.5,123.1L613.3,123.2L608.6,124.9L603.4,123.9L601.3,127.7L599.1,129.0L594.1,128.0L591.5,123.8L592.1,119.1L590.8,117.3L591.3,114.8L587.1,109.7L589.3,106.1L592.8,106.0L595.3,107.9L599.4,108.2L603.9,104.6L607.2,103.3L606.9,101.0L603.9,99.0L603.6,96.1L600.2,94.4L594.0,93.8L595.0,89.4L589.1,86.1L586.1,81.0L584.5,80.2L585.6,77.5L580.7,74.3L581.1,71.7L583.2,69.0L580.9,64.4L582.1,62.0L581.9,58.1L579.6,57.6L575.9,54.3L572.9,53.1L568.7,53.1L562.4,56.3L560.6,54.3L560.9,51.2L556.9,49.6L552.9,51.1L549.7,48.1L545.8,48.9L543.9,47.1L544.6,44.8L543.3,39.1L541.9,38.0L539.7,32.9L536.8,33.1L539.5,24.1L535.4,21.4L535.0,19.9L532.8,19.4L535.5,14.0L538.7,12.9L534.9,5.6L535.3,1.3L534.0,-5.7L538.5,-11.1L540.4,-15.6L543.9,-17.5L542.0,-19.7L542.6,-25.6L546.5,-23.9L549.0,-27.0L552.2,-26.1L555.0,-26.6L557.8,-30.0L571.3,-27.5L572.0,-29.1L565.7,-33.9L556.7,-33.8L550.8,-37.5L548.7,-40.8L550.5,-39.8L550.9,-42.2L549.0,-43.5L544.3,-41.4L539.0,-40.7L547.5,-47.9L559.2,-55.8L586.1,-79.6L591.0,-88.4L586.0,-94.2L575.4,-100.1L569.5,-104.7L572.5,-106.1L576.9,-111.5L576.4,-114.7L571.1,-117.3L569.4,-120.5L571.3,-122.9L571.1,-124.7L566.6,-126.1L564.1,-129.4L564.4,-130.8L567.2,-132.9L567.0,-134.1L564.2,-135.0L565.7,-136.7L565.8,-139.5L567.1,-141.4L565.7,-142.5L570.9,-143.6L570.8,-145.7L568.3,-151.8L556.6,-167.8L559.1,-171.9L568.8,-180.9L569.4,-183.4L560.5,-191.2L551.4,-193.8L548.4,-199.8L552.6,-206.8L547.6,-208.1L557.4,-211.0L561.1,-216.0L569.5,-217.8L571.9,-220.0L571.8,-222.6L578.2,-220.7L581.6,-220.8L582.4,-222.1L581.7,-225.7L591.1,-224.0L594.5,-226.3L597.4,-226.2L597.2,-229.1L611.4,-224.4L611.2,-222.5L610.1,-222.0L599.8,-223.5L598.7,-222.6L602.0,-221.1L602.6,-219.6L611.3,-219.4L611.0,-217.4L617.6,-218.6L615.8,-213.1L613.2,-211.4L617.3,-212.6L620.8,-216.2L628.4,-216.2L639.2,-214.4L643.1,-215.5L651.0,-213.9L677.0,-203.9L686.7,-197.1L692.3,-196.5L702.6,-191.4L706.1,-191.2L705.0,-193.3L705.9,-193.0L713.8,-186.6L722.0,-184.3L724.3,-175.3L727.4,-174.2L726.3,-168.3L725.1,-166.5L715.8,-158.9L710.0,-156.0L698.7,-152.6L689.9,-151.4L679.4,-151.9L666.7,-155.5L646.2,-157.9L636.7,-162.2L631.9,-161.0L630.7,-162.3L631.5,-163.0L623.7,-164.1L619.5,-165.7L618.0,-165.3L613.4,-166.9L609.2,-170.4L610.3,-171.7L595.9,-173.2L604.3,-170.1L603.8,-168.3L609.4,-164.4L613.8,-163.6L614.3,-160.6L620.4,-158.9L616.3,-156.6L626.8,-154.5L630.8,-152.6L634.8,-149.0L636.1,-147.3L636.0,-145.4L633.8,-140.2L630.9,-137.9L636.4,-129.7L636.8,-126.0L638.4,-125.1L637.1,-124.1L637.3,-121.2L639.6,-118.8L645.1,-116.9L648.1,-117.6L655.0,-113.8L658.1,-110.1L673.0,-106.3L680.3,-109.0L681.8,-110.5L681.6,-111.8L680.1,-116.4L677.2,-118.0L672.9,-117.5L669.4,-118.2L661.0,-125.8L660.4,-128.8L663.9,-129.8L665.3,-133.4L668.8,-133.9L674.2,-132.2L680.9,-127.6L686.5,-127.2L688.3,-125.8L695.4,-124.3L702.5,-121.4L705.2,-121.5L706.4,-123.8L709.4,-125.4L714.7,-125.6L712.5,-130.0L705.7,-137.0L705.1,-139.0L706.0,-141.9L713.1,-145.0L718.2,-149.3L729.0,-152.5L739.3,-160.4L744.7,-158.4L753.5,-158.3L759.3,-155.0L757.7,-152.5L761.9,-152.8L765.6,-150.2L765.5,-154.7L770.9,-163.4L770.1,-168.7L768.2,-172.0L762.1,-173.8L761.1,-175.1L767.2,-189.9L766.9,-195.1L766.5,-196.5L754.8,-203.5L756.8,-203.6L764.8,-201.0L779.1,-201.6L790.4,-199.6L801.4,-189.4L801.5,-187.0L785.4,-185.1L777.2,-179.5L776.6,-178.3L777.2,-177.0L785.9,-173.7L790.3,-167.8L798.8,-166.0L814.9,-169.5L816.5,-175.5L818.4,-179.1L818.0,-181.7L828.8,-183.9L831.3,-183.6L831.9,-184.6L829.4,-187.5L835.8,-187.4L843.5,-191.3L843.5,-210.1L843.5,-199.4L843.5,-260.0L843.5,-154.9L843.5,-260.0L843.5,-200.8L843.5,-232.1L843.5,-210.2L843.5,-131.6L843.5,324.0ZM650.4,-133.6L650.8,-130.0L649.9,-129.6L647.7,-131.2L646.5,-133.0L650.4,-133.6ZM746.2,-164.0L743.0,-164.7L742.8,-165.7L745.1,-165.7L746.2,-164.0ZM843.5,-213.7L843.5,-209.5L842.3,-207.2L836.1,-205.6L829.0,-204.6L825.8,-206.1L824.1,-208.9L824.2,-215.4L825.5,-216.9L831.4,-219.9L836.7,-220.2L843.5,-216.2L843.5,-213.7ZM444.0,64.4L438.9,70.4L443.0,71.8L447.2,71.3L447.8,64.7L450.0,64.5L459.5,68.7L466.3,68.8L467.2,70.6L470.0,72.6L468.0,78.7L468.7,83.0L425.2,80.8L428.7,77.3L430.3,71.6L437.9,70.1L443.2,64.3L444.0,64.4ZM619.5,248.1L620.4,245.6L622.5,245.8L625.6,247.9L630.1,248.8L631.5,250.7L634.8,250.5L636.2,252.2L636.3,254.2L639.1,255.3L645.5,263.7L650.7,262.0L653.2,262.6L655.4,260.9L661.0,262.1L658.5,268.7L651.2,269.9L649.7,268.6L645.7,268.0L640.3,273.9L635.2,273.9L631.7,275.6L626.3,281.5L623.9,282.3L620.4,281.3L617.5,278.9L619.8,271.8L619.0,268.1L616.7,266.3L613.9,266.1L610.1,263.0L605.9,263.4L604.4,261.9L613.3,255.0L615.2,254.7L620.5,251.1L619.5,248.1Z"],
 [3,"Romania","M544.8,261.0L546.2,263.1L552.4,265.3L552.7,263.8L554.3,264.2L561.3,261.6L563.6,262.6L565.5,264.8L563.5,273.1L556.4,274.8L557.0,270.5L555.5,270.1L554.2,271.6L554.7,273.8L553.0,278.7L554.2,278.5L550.8,284.1L551.0,290.3L550.0,295.1L544.9,294.6L542.5,293.5L540.2,290.3L538.2,290.9L533.9,289.6L529.2,286.6L517.1,289.9L511.5,294.7L507.1,296.6L475.5,292.5L471.3,293.3L470.6,291.0L472.8,288.4L468.3,285.3L465.3,281.3L466.1,279.2L468.2,278.9L468.5,277.9L465.4,275.9L459.7,279.2L457.2,276.7L453.4,275.8L449.6,273.5L449.5,272.8L452.0,272.0L449.5,269.8L451.4,267.1L443.8,262.7L441.4,260.3L441.3,258.1L441.4,255.0L440.5,255.3L434.0,247.8L437.7,246.7L439.2,247.3L441.2,245.1L445.1,245.1L446.7,243.9L448.2,241.7L449.0,237.9L451.5,235.9L453.8,229.1L458.4,222.1L458.4,219.9L462.5,215.4L466.9,214.7L474.3,208.2L478.1,210.2L481.7,210.2L488.7,211.9L494.3,211.4L498.7,215.6L499.9,215.5L506.6,211.8L516.3,210.2L518.3,205.9L524.0,204.7L527.7,206.9L536.5,223.2L542.8,230.4L545.2,237.2L543.2,250.5L544.1,257.1L542.9,258.0L544.8,261.0Z"],
 [1,"Portugal","M-86.0,512.6L-79.1,514.9L-81.1,517.0L-85.7,515.5L-86.7,513.8L-86.0,512.6ZM30.9,331.2L33.5,328.9L38.0,327.3L39.8,329.2L38.6,332.1L39.6,333.8L42.8,332.3L50.0,333.3L52.7,332.1L53.5,330.4L60.9,331.2L61.9,336.6L65.2,337.2L66.4,338.8L65.4,340.9L56.6,349.8L57.9,354.4L58.2,363.1L55.1,366.6L57.0,369.6L55.9,374.0L53.9,376.4L48.1,376.8L50.9,380.7L53.2,387.3L55.6,388.9L54.9,391.9L51.7,395.7L50.8,400.9L54.1,406.4L56.2,406.3L55.3,409.1L53.0,409.9L49.4,415.5L48.6,418.3L49.9,426.4L44.0,429.9L33.4,427.6L27.8,429.3L30.4,421.4L30.7,415.3L29.5,410.8L30.4,404.0L29.5,401.1L32.4,401.5L30.6,399.7L24.8,401.0L24.3,396.9L27.5,395.1L28.7,390.0L30.7,388.4L28.4,389.7L25.9,395.1L22.8,396.0L21.2,395.4L21.1,394.0L22.6,383.2L25.7,379.1L30.1,367.7L29.6,364.8L32.2,354.9L32.5,348.3L30.4,336.9L31.2,336.0L29.9,335.9L29.4,334.7L30.9,331.2ZM-194.9,430.8L-196.7,431.1L-197.3,430.1L-195.7,429.5L-194.9,430.8ZM-223.3,397.1L-226.5,396.8L-227.2,394.2L-224.1,394.2L-222.9,395.2L-223.3,397.1ZM-233.1,398.9L-238.8,396.9L-240.5,395.1L-233.1,398.9ZM-245.1,399.5L-246.5,399.5L-247.9,398.0L-245.3,397.7L-245.1,399.5ZM-238.2,400.9L-237.1,401.7L-239.4,402.3L-242.5,401.8L-243.6,400.8L-243.3,398.9L-238.2,400.9ZM-203.5,413.2L-197.0,413.2L-198.0,415.3L-200.6,415.7L-204.7,414.8L-206.3,412.1L-205.4,411.8L-203.5,413.2Z"],
 [2,"Poland","M480.8,139.6L481.6,143.8L487.6,152.6L486.0,154.3L487.5,159.4L485.9,161.8L482.3,162.4L478.1,166.5L467.5,179.2L468.7,184.1L468.3,186.6L470.3,188.4L469.7,189.6L458.7,185.8L456.9,183.1L453.4,181.8L445.7,181.6L444.6,183.2L442.7,183.7L439.2,182.2L435.7,182.3L432.9,183.7L431.5,186.4L427.3,185.9L427.5,182.5L425.5,181.9L422.9,178.0L420.3,179.8L418.9,182.0L416.3,182.1L415.9,180.0L414.5,179.8L414.1,177.7L411.2,174.8L410.7,172.4L407.1,171.7L403.3,169.3L401.2,170.6L397.7,167.7L397.2,166.9L399.2,165.4L398.8,163.9L394.8,164.9L391.1,162.4L387.3,161.5L388.9,165.3L384.0,168.0L378.0,161.5L380.4,159.7L380.9,158.5L380.1,157.6L379.0,156.9L375.2,157.8L371.4,155.2L366.2,153.8L364.8,150.8L361.1,149.7L361.0,152.3L358.6,152.8L361.5,144.9L359.9,140.7L357.4,139.5L357.6,137.4L355.7,133.4L357.8,128.4L355.0,122.8L355.9,119.4L349.1,112.4L352.5,107.9L353.1,105.7L350.9,95.4L355.4,97.2L355.1,93.5L350.3,92.6L350.1,91.6L377.7,84.2L382.9,78.9L387.4,78.1L392.6,75.4L400.7,73.7L407.4,73.2L413.4,76.3L414.0,77.3L409.0,75.1L411.1,79.7L412.2,81.4L416.5,83.0L422.4,82.3L425.2,80.8L460.8,82.8L468.7,83.0L469.9,82.1L477.5,86.0L479.1,88.4L480.7,98.0L485.0,111.9L484.9,115.9L478.1,119.7L474.8,124.3L481.5,129.2L481.1,133.8L480.0,135.8L480.8,139.6Z"],
@@ -2634,43 +2638,51 @@ const CLB=[['España',-5.2,39.3],['Portugal',-7.9,41.3],['Francia',2.4,46.9],['R
 const LB={madrid:[-9,4,'end'],roma:[-9,4,'end'],atenas:[-9,4,'end'],estambul:[-9,-6,'end'],cardiff:[-9,4,'end'],dublin:[-9,4,'end'],florencia:[-9,4,'end'],
   sevilla:[-9,-3,'end'],cordobaes:[-9,-3,'end'],ronda:[-5,15,'end'],malaga:[5,16,'start'],granada:[9,-3,'start'],napoles:[9,8,'start']};
 /* la cámara: Europa entera por defecto; si hay ciudades de otro continente a la vista, se abre para que entren todas */
-let VB=[0,0,+W,+HH],Z=1,vbT=0;
+let VB=[0,0,+W,+HH],Z=1,MF=1,vbT=0;
 const ptOf=x=>(typeof x==='string'?px(C[x].lon,C[x].lat):px(...x)).map(Number);
 const isEu=x=>typeof x==='string'?regOf(x)==='eu':(x[0]>-12&&x[0]<50&&x[1]>24);
-/* proporción del lugar donde se dibuja el mapa: en el celular es la del contenedor (vertical u horizontal), así el mapa llena la pantalla */
-function aspect(){
-  const A0=W/HH;if(typeof MOB=="undefined"||!MOB.matches)return A0;
-  const m=document.getElementById("mapwrap");if(!m||!m.clientWidth)return A0;
+/* lugar donde se dibuja el mapa en el celular, en píxeles; en la computadora no hace falta */
+function mapBox(){
+  if(typeof MOB=="undefined"||!MOB.matches)return null;
+  const m=document.getElementById("mapwrap");if(!m||!m.clientWidth)return null;
   const cs=getComputedStyle(m),w=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  return w>50&&h>50?Math.max(.45,Math.min(3,w/h)):A0;
+  return w>50&&h>50?{w,h}:null;
 }
+/* proporción del lugar donde se dibuja el mapa: en el celular es la del contenedor (vertical u horizontal), así el mapa llena la pantalla */
+function aspect(){const b=mapBox();return b?Math.max(.45,Math.min(3,b.w/b.h)):W/HH}
+/* celular parado o acostado: el dibujo queda chico. Los nombres de ciudades se fijan en 13 px y la cámara se acerca a lo que está en juego */
+const tight=()=>{const b=mapBox();return !!b&&Math.min(b.w,b.h)<500};
+/* cuánto cambian nombres, puntos y líneas para quedar en ese tamaño (en el dibujo los nombres miden 12) */
+function labelFit(){const b=tight()&&mapBox();return b?13*W/(12*Math.min(b.w,b.h*aspect())):1}
 function viewFor(items){
-  const A=aspect();
-  if(SX===1&&items.every(isEu)){
+  const A=aspect(),near=tight(),min=near?W*.5:+W;MF=labelFit();
+  /* en el celular no se muestra Europa entera: solo las ciudades en juego */
+  if(!near&&SX===1&&items.every(isEu)){
     if(A<W/HH){const hh=+W/A;return [0,+HH/2-hh/2,+W,hh]}
     if(A>W/HH){const w=+HH*A;return [+W/2-w/2,0,w,+HH]}
     return [0,0,+W,+HH];
   }
   const P=items.map(ptOf),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),pad=Math.max(70,.12*Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)));
-  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,py=near?pad*.75:pad,y0=Math.min(...ys)-py,y1=Math.max(...ys)+py;
   let w=x1-x0,hh=y1-y0;if(w/hh<A)w=hh*A;else hh=w/A;
-  if(w<W){w=+W;hh=w/A}
+  if(w<min){w=min;hh=w/A}
   return [(x0+x1)/2-w/2,(y0+y1)/2-hh/2,w,hh];
 }
-function setVB(v){VB=v;Z=v[2]/W;const m=$('map');m.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));m.style.setProperty('--z',Z.toFixed(3))}
+function setVB(v){VB=v;Z=v[2]/W*MF;const m=$('map');m.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));m.style.setProperty('--z',Z.toFixed(3))}
 function viewTo(v,ms=900){
   const id=++vbT,a=VB.slice();
   if(a.every((n,i)=>Math.abs(n-v[i])<.5))return Promise.resolve();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){setVB(v);return Promise.resolve()}
   return new Promise(res=>{const t0=performance.now(),st=now=>{if(id!==vbT)return res();const r=Math.min(1,(now-t0)/ms),e=ease(r);setVB(a.map((n,i)=>n+(v[i]-n)*e));r<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
 }
-/* etiquetas de ciudades: se prueba la posición pensada a mano y, si pisa a otra etiqueta o a otra ciudad, se busca una libre */
-function placeLabels(keys,z,cur){
+/* etiquetas de ciudades: se prueba la posición pensada a mano y, si pisa a otra etiqueta o a otra ciudad, se busca una libre.
+   v: recuadro que se ve; si viene, también se evita que un nombre quede cortado en el borde */
+function placeLabels(keys,z,cur,v){
   const R=7*z,H=12*z,cw=6.4*z,pts=keys.map(k=>({k,p:px(C[k].lon,C[k].lat).map(Number),n:C[k].n}));
   const box=(x,y,w,an)=>({x0:an==="end"?x-w:an==="middle"?x-w/2:x,x1:an==="end"?x:an==="middle"?x+w/2:x+w,y0:y-.85*H,y1:y+.3*H});
   const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
   const dots=pts.map(o=>({x0:o.p[0]-R,x1:o.p[0]+R,y0:o.p[1]-R,y1:o.p[1]+R,k:o.k}));
-  {const [x,y]=px(...LYON);dots.push({x0:x-5*z,x1:x+70*z,y0:y-5*z,y1:y+16*z,k:"_hq"})}
+  {const [x,y]=px(...LYON).map(Number);dots.push({x0:x-5*z,x1:x+70*z,y0:y-5*z,y1:y+16*z,k:"_hq"})}
   const placed=[],out={},order=[...pts].sort((a,b)=>(b.k===cur)-(a.k===cur)||a.p[0]-b.p[0]);
   for(const o of order){
     const w=o.n.length*cw,cand=[];if(LB[o.k])cand.push(LB[o.k]);
@@ -2678,18 +2690,19 @@ function placeLabels(keys,z,cur){
     let best=null,bs=1e9;
     for(const c of cand){
       const b=box(o.p[0]+c[0]*z,o.p[1]+c[1]*z,w,c[2]);
-      const s=placed.filter(q=>hit(b,q)).length*3+dots.filter(d=>d.k!==o.k&&hit(b,d)).length;
+      const s=placed.filter(q=>hit(b,q)).length*3+dots.filter(d=>d.k!==o.k&&hit(b,d)).length+(v&&(b.x0<v[0]||b.x1>v[0]+v[2]||b.y0<v[1]||b.y1>v[1]+v[3])?2:0);
       if(s<bs){bs=s;best=c}if(!s)break;
     }
     out[o.k]=best;placed.push(box(o.p[0]+best[0]*z,o.p[1]+best[1]*z,w,best[2]));
   }
-  return out;
+  return {at:out,used:[...placed,...dots]};
 }
 function drawMap(){
   const s=S,dests=visDests(),ph=phase(s.t),shown=KEYS.filter(k=>k===s.city||s.path.includes(k)||dests.includes(k));
   const sx=shown.every(isEu)?1:SXW;
   if(sx!==SX){const cx=(VB[0]+VB[2]/2)*sx/SX;VB=[cx-VB[2]/2,VB[1],VB[2],VB[3]];SX=sx}
-  const tgt=viewFor(shown),z=tgt[2]/W;
+  /* en el celular importa lo que está en juego: dónde estás y adónde podés ir */
+  const near=tight(),tgt=viewFor(near?[s.city,...dests]:shown),z=tgt[2]/W*MF;
   let g='';
   for(let x=-180;x<=180;x+=10){const a=px(x,85),b=px(x,-60);g+=`<path class="grid" d="M${a}L${b}"/>`}
   for(let y=-60;y<=80;y+=10){const a=px(-180,y),b=px(180,y);g+=`<path class="grid" d="M${a}L${b}"/>`}
@@ -2697,13 +2710,15 @@ function drawMap(){
   const land=([t,n,d])=>`<path class="land t${t}${ES[n]===cur?' cur':''}" d="${d}"><title>${ES[n]||n}</title></path>`;
   /* Europa viene recortada a una ventana: se esconden los bordes del recorte para que no se vea un rectángulo */
   g+=`<g transform="scale(${SX},1)">`+GEOW.map(land).join('')+'<clipPath id="geoClip"><rect x="-258" y="-258" width="1099" height="1006"/></clipPath><g clip-path="url(#geoClip)">'+GEO.map(land).join('')+'</g></g>';
-  const lcs=new Set(shown.map(k=>C[k].c));
-  g+=CLB.filter(([n,lo,la])=>z<1.6||lcs.has(n)).map(([n,lo,la])=>{const [x,y]=px(lo,la);return `<text class="cty${n===cur?' cur':''}" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
+  const LBP=placeLabels(shown,z,s.city,near&&tgt),lcs=new Set(shown.map(k=>C[k].c));let names=CLB.filter(([n])=>z<1.6||lcs.has(n));
+  /* en el celular: primero los países de las ciudades en juego y después los que entren enteros sin pisar nada */
+  if(near)names=names.sort((a,b)=>lcs.has(b[0])-lcs.has(a[0])).filter(([n,lo,la])=>{const [x,y]=px(lo,la).map(Number),w=n.length*3.5*z,b={x0:x-w,x1:x+w,y0:y-8*z,y1:y+3*z};
+    if(b.x0<tgt[0]||b.x1>tgt[0]+tgt[2]||LBP.used.some(q=>q.x0<b.x1&&q.x1>b.x0&&q.y0<b.y1&&q.y1>b.y0))return false;LBP.used.push(b);return true});
+  g+=names.map(([n,lo,la])=>{const [x,y]=px(lo,la);return `<text class="cty${n===cur?' cur':''}" x="${x}" y="${y}" text-anchor="middle">${n}</text>`}).join('');
   g+=`<rect class="night" x="-3000" y="-1200" width="7000" height="4600" opacity="${ph==='Madrugada'?.45:ph==='Noche'?.32:ph==='Tarde'?.06:0}"/>`;
   if(s.path.length>1)g+=`<polyline class="route" points="${s.path.map(k=>px(C[k].lon,C[k].lat).join(',')).join(' ')}"/>`;
-  const LBP=placeLabels(shown,z,s.city);
   g+=shown.map(k=>{const [x,y]=px(C[k].lon,C[k].lat),cls=k===s.city?'here':dests.includes(k)?'dest':'';
-    const [dx,dy,an]=LBP[k]||LB[k]||[9,4,'start'];
+    const [dx,dy,an]=LBP.at[k];
     return `<g class="city ${cls}" data-k="${k}">${k===s.city?`<circle class="pulse" cx="${x}" cy="${y}" r="7"/>`:''}<circle cx="${x}" cy="${y}" r="5"/><text x="${+x+dx*z}" y="${+y+dy*z}" text-anchor="${an}">${C[k].n}</text></g>`}).join('');
   {const [x,y]=px(...LYON);g+=`<g class="hqm"><rect x="${x-5*z}" y="${y-5*z}" width="${10*z}" height="${10*z}" rx="${2*z}"/><text x="${+x+9*z}" y="${+y+14*z}">Interpol</text></g>`}
   g+=`<g id="trav"></g>`;
@@ -2861,7 +2876,7 @@ function scene(o){
 }
 function sceneTalk(r){
   const el=$('scn'),say=el.querySelector('.say'),txt=r&&r.txt||'…';
-  say.innerHTML=(has('guide')&&r&&r.cat?`<span class="chip">${r.cat}</span>`:'')+'<span class="ty"></span>'+(r&&r.u&&r.u.length?`<small class="new">Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:'');
+  say.innerHTML=(has('guide')&&r&&r.cat?`<span class="chip">${r.cat}</span>`:'')+'<span class="ty"></span>';
   const ty=say.querySelector('.ty');let n=0;
   const step=Math.max(1,Math.round(txt.length/45));
   const iv=setInterval(()=>{n+=step;ty.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(iv);say.classList.add('done')}},22);
@@ -3026,31 +3041,28 @@ function newCase(){
     /* una cuarta pista, distinta, para la llamada anónima */
     if(p===2)tel={g:k,c:own[2]};
   }
-  S={t:8,awake:0,money:1600+RANKS.findIndex(r=>r[1]===rank())*100,city:order[0],trail:order,route,p:0,path:[order[0]],
-     culprit,cl,tel,visits:{},seen:{},dcache:{},unl:{},heat:{},spot:{},warrant:null,called:false,info:false,funds:false,
+  /* presupuesto: sube con el rango y con la distancia del recorrido. Los primeros 10.000 km, lo que mide un caso por Europa, no suman; cada 1.000 de más, €70 */
+  const km=order.slice(1).reduce((a,k,i)=>a+dist(order[i],k),0),extra=Math.round(Math.max(0,km-10000)*.07/50)*50;
+  S={t:8,awake:0,money:1600+RANKS.findIndex(r=>r[1]===rank())*100+extra,extra,city:order[0],trail:order,route,p:0,path:[order[0]],
+     culprit,cl,tel,visits:{},seen:{},dcache:{},heat:{},spot:{},warrant:null,called:false,info:false,funds:false,
      story:{place:CRIME[order[0]][0],loot:CRIME[order[0]][1],modus:rnd(MODUS),note:rnd(NOTE),file:1000+Math.floor(Math.random()*9000)},
      notes:[],log:[`Caso abierto: robaron ${CRIME[order[0]][1]} en ${CRIME[order[0]][0]}, ${C[order[0]].n}.`],f:{cabello:'',aficion:'',sena:'',vehiculo:''},sel:null,over:false};
-  S.start=S.money;lastHeat=0;tab='inv';render();
+  lastHeat=0;tab='inv';render();
 }
 const onTrail=()=>S.city===S.trail[S.p];
 const heatNow=()=>{const k=S.city+'-'+S.p;return S.heat[k]===undefined?null:S.heat[k]};
 function destsFor(){
   const key=S.city+'-'+S.p+'-'+onTrail();
   if(S.dcache[key])return S.dcache[key];
-  let must=[];
-  if(onTrail()){if(S.p<lastP())must.push(S.trail[S.p+1]);if(S.p>0)must.push(S.trail[S.p-1])}
-  else must.push(S.trail[S.p]);
-  const free=POOL().filter(k=>k!==S.city&&!must.includes(k));
-  /* trampas: ciudades del mismo país que el destino correcto (Ronda o Málaga, York o Edimburgo) */
-  const same=shuf(free.filter(k=>C[k].c===C[must[0]].c)).slice(0,2);
-  const others=shuf(free.filter(k=>!same.includes(k)));
-  const list=[...must,...same,...others].slice(0,4);
-  /* orden en que los testigos las van nombrando: el destino correcto aparece entre los 3 primeros */
-  const rest=shuf(list.filter(k=>k!==must[0])),pos=Math.floor(Math.random()*3);rest.splice(pos,0,must[0]);
-  return S.dcache[key]=rest;
+  /* la próxima parada se ofrece siempre, también desde una ciudad equivocada: se puede retomar el rastro sin volver atrás */
+  const must=[S.trail[S.p+1],onTrail()?S.trail[S.p-1]:S.trail[S.p]].filter(k=>k&&k!==S.city);
+  const free=POOL().filter(k=>k!==S.city&&!must.includes(k)),land=C[must[0]].c;
+  /* trampas: una sola ciudad del país correcto (Ronda o Málaga, York o Edimburgo) y el resto de otros países.
+     Así la primera pista, que suele dar solo el país, siempre descarta algo */
+  const same=shuf(free.filter(k=>C[k].c===land)).slice(0,1),others=shuf(free.filter(k=>C[k].c!==land));
+  return S.dcache[key]=shuf([...must,...same,...others].slice(0,4));
 }
 const back=()=>S.path.length>1?S.path[S.path.length-2]:null;
-const vkey=()=>S.city+'-'+S.p+'-'+onTrail();
 function visDests(){
   const v=[...destsFor()],b=back();
   if(b&&b!==S.city&&!v.includes(b))v.push(b);
@@ -3104,19 +3116,41 @@ function tired(){
     S.log.unshift(`Te venció el cansancio: hotel obligado en ${c.n}, ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}.`);
     toast(`Llevabas ${AWAKE} h despierto: dormiste en un hotel de ${c.n} (${cost?'−'+eur(cost):'ya estaba pagado'}).`)}
 }
-function sleep(){if(busy||S.over||S.awake<MINSLEEP)return;S.here=null;FX.desk();const c=C[S.city],cost=hotelStay();S.log.unshift(`Dormiste en un hotel de ${c.n}: ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}. Checkout ${fmt(S.room.until)}.`);if(!checkEnd())render()}
-function waitFor(i){const p=i===3?BANK:C[S.city].pl[i],t=nextOpen(p);if(t===null)return;const h=t-S.t;S.log.unshift(`Esperaste ${dur(h)} a que abra ${p[0]}.`);pass(h);if(!checkEnd())render()}
+function sleep(){if(busy||S.over||S.awake<MINSLEEP)return;S.here=null;FX.desk();const c=C[S.city],cost=hotelStay();S.log.unshift(`Dormiste en un hotel de ${c.n}: ${SLEEP} h, ${cost?'−'+eur(cost):'habitación ya pagada'}. Checkout ${fmt(S.room.until)}.`);settle()}
+function waitFor(i){const p=i===3?BANK:C[S.city].pl[i],t=nextOpen(p);if(t===null)return;const h=t-S.t;S.log.unshift(`Esperaste ${dur(h)} a que abra ${p[0]}.`);pass(h);settle()}
 /* rumbo aproximado entre dos ciudades */
 function compass(a,b){a=C[a];b=C[b];const ang=Math.atan2(b.lat-a.lat,(b.lon-a.lon)*Math.cos(46*Math.PI/180))*180/Math.PI;
   return ['este','noreste','norte','noroeste','oeste','suroeste','sur','sureste'][((Math.round(ang/45)%8)+8)%8]}
 /* dónde está el ladrón respecto de la ciudad del rastro en la que estás */
-function thiefState(){const r=S.route[S.p];if(!onTrail())return{s:'no'};if(S.t<r.arr)return{s:'pronto',arr:r.arr};if(S.t<r.dep)return{s:'aqui'};return{s:'fue',ago:S.t-r.dep}}
+/* old: parada anterior del ladrón, de la que ya seguiste el rastro; ahí pasó, aunque no estés sobre el rastro de ahora */
+function thiefState(){const r=S.route[S.p];if(!onTrail())return{s:'no',old:S.route.find((x,j)=>j<S.p&&x.k===S.city)};if(S.t<r.arr)return{s:'pronto',arr:r.arr};if(S.t<r.dep)return{s:'aqui'};return{s:'fue',ago:S.t-r.dep}}
 function checkEnd(){if(S.over)return true;
   const L=S.route[S.route.length-1];
   if(S.t>=L.dep&&L.dep<=DEAD){end(false,`Llegaste tarde: ${S.culprit.n}, alias «${S.culprit.a}», llegó a su escondite en ${C[L.k].n}, esperó a su contacto y desapareció.`);return true}
   if(S.t>DEAD){end(false,'Se acabó el tiempo. El sospechoso cruzó la frontera y desapareció.');return true}return false}
+/* el rastro avanza si estás en una parada que todavía no habías alcanzado y el ladrón ya salió hacia ella, vengas de donde vengas */
+function catchUp(){for(let j=lastP();j>S.p;j--)if(S.trail[j]===S.city&&S.t>=S.route[j-1].dep){S.p=j;S.sel=null;return}}
+/* cierre de toda acción que gasta tiempo. Devuelve true si se terminó el caso */
+function settle(){if(checkEnd())return true;catchUp();render();return false}
 /* con un testigo hablando el aviso espera: en el celular acostado le tapaba lo que dice. Sale al cerrar la escena (visit); si hay dos, salen juntos */
 let tt,later='';function toast(m){if(!$('scn').hidden){later+=(later?' ':'')+m;return}const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,Math.max(4200,m.length*65))}
+
+/* ---------- CASO GUARDADO ----------
+   el caso abierto se guarda después de cada acción (en render) y al llegar a una ciudad: al volver a abrir la página se sigue desde ahí.
+   S tiene que poder pasarse a JSON: sin funciones y con el culpable por número. Si cambia la forma de S, subir CASEV: los guardados viejos se descartan */
+const CASEV=1;
+function saveCase(){if(busy||!S.open||S.over)return;try{localStorage.setItem('atrapame-caso',JSON.stringify({v:CASEV,s:{...S,culprit:S.culprit.id}}))}catch(e){}}
+const dropCase=()=>{try{localStorage.removeItem('atrapame-caso')}catch(e){}};
+function resumeCase(){
+  try{
+    const d=JSON.parse(localStorage.getItem('atrapame-caso')),s=d&&d.v===CASEV&&d.s;
+    /* si una versión nueva del juego sacó una ciudad del caso, no se puede seguir */
+    if(!s||!SUS[s.culprit]||![s.city,...s.trail,...s.path,...Object.values(s.dcache).flat()].every(k=>C[k])){dropCase();return false}
+    S={...s,culprit:SUS[s.culprit]};render();return true;
+  }catch(e){return false}
+}
+/* vuelve al caso abierto. Si todavía no había salido de Lyon, se lee el aviso de nuevo */
+function resume(){if(!S.arr)return briefing();hide();setMusic(heart>=5?'chase':mus(S.city));render();firstCall()}
 
 /* ---------- ACCIONES ---------- */
 function investigate(i){
@@ -3133,10 +3167,10 @@ function investigate(i){
   if(checkEnd())return;
   const ts=thiefState();let r,alarm=false;
   if(ts.s==='no'){
-    const from=S.route[S.p],nx=S.trail[S.p+1];
-    if(n>0||!nx)r={cat:'',txt:rnd(NADA)};
-    else if(S.t<from.dep)r={cat:'Pista',txt:`Por acá no pasó nadie así. Un colega me contó que todavía anda por ${C[from.k].n}.`};
-    else r={cat:'Pista',txt:`Por acá no vino. Pero en la terminal escuché que desde ${C[from.k].n} siguió hacia el ${compass(from.k,nx)}, ${C[nx].c===C[from.k].c?'sin salir del país':'a otro país'}.`};
+    const from=S.route[S.p],nx=S.trail[S.p+1],old=ts.old&&`Pasó por aquí ${ago(S.t-ts.old.dep)}`;
+    if(n>0||!nx)r={cat:'',txt:old?`${old}, agente, y no volvió.`:rnd(NADA)};
+    else if(S.t<from.dep)r={cat:'Pista',txt:`${old?old+', pero ya se fue':'Por acá no pasó nadie así'}. Un colega me contó que ${S.t<from.arr?'va camino a':old?'ahora anda por':'todavía anda por'} ${C[from.k].n}.`};
+    else r={cat:'Pista',txt:`${old?old+', pero ya se fue. En':'Por acá no vino. Pero en'} la terminal escuché que desde ${C[from.k].n} siguió hacia el ${compass(from.k,nx)}, ${C[nx].c===C[from.k].c?'sin salir del país':'a otro país'}.`};
   }
   else if(ts.s==='aqui'){
     /* primer testigo que lo vio: alarma; el siguiente lugar es el encuentro */
@@ -3153,24 +3187,19 @@ function investigate(i){
     if(!vague)hear(c.g,c.c);
     r={cat:vague?'':c.cat,txt:`Pasó por aquí ${ago(ts.ago)}. `+(vague?'No me acuerdo bien de su cara, pasó hace mucho.':c.txt)};
   }
-  const vk2=vkey(),before=visDests();
-  S.unl[vk2]=(S.unl[vk2]||0)+(n===0?2:1);
-  const nuevos=visDests().filter(k=>!before.includes(k));
-  r={...r,u:nuevos};
-  if(nuevos.length)S.log.unshift(`Nuevas conexiones desde ${C[S.city].n}: ${nuevos.map(k=>C[k].n).join(', ')}.`);
   S.seen[key]=r;
   onTrail()?FX.clue():FX.nada();
   if(r.cat)S.notes.unshift({city:C[S.city].n,place:pl[0],...r});
   tired();
-  if(checkEnd())return;
-  render();
+  if(settle())return;
   if(alarm)radar();
   else if(first&&ts.s==='fue'){const a=thiefState().ago;/* otra vez: si el cansancio obligó a dormir, pasaron 8 h */toast(`${HEATN[heatOf(a)]}: se fue ${ago(a)}.`);FX.up()}
 }
 function informant(){
   if(S.info||busy)return;
-  S.info=true;S.log.unshift(onTrail()?'Informante: «Sí, pasó por aquí. Vas bien.»':'Informante: «Por aquí no pasó. Volvé sobre tus pasos.»');
-  S.heat[S.city+'-'+S.p]=onTrail()?S.p:-1;pass(1);if(!checkEnd())render();
+  const ts=thiefState();
+  S.info=true;S.log.unshift(`Informante: «${ts.s==='pronto'?'Todavía no llegó, pero lo esperan por aquí. Vas bien.':onTrail()?'Sí, pasó por aquí. Vas bien.':ts.old?'Pasó por aquí, pero ese rastro ya lo seguiste. No vuelvas atrás.':'Por aquí no pasó. Estás fuera del rastro.'}»`);
+  S.heat[S.city+'-'+S.p]=onTrail()?S.p:-1;pass(1);settle();
 }
 async function travel(to,o){
   if(busy||S.over||S.money<o.total)return;
@@ -3183,15 +3212,15 @@ async function travel(to,o){
   if(MOB.matches){mapView=true;screen();await wait(420)}
   await animateTravel(from,to,0,o.l,{t0:S.t,t1:o.arr});
   S.t=o.arr;S.awake=o.awakeArr;
-  if(onTrail()&&S.p<lastP()&&to===S.trail[S.p+1]&&S.t>=S.route[S.p].dep)S.p++;
   S.city=to;S.path.push(to);S.sel=null;tab='inv';mapView=false;busy=false;$('panel').scrollTop=0;$('side').scrollTop=0;$('scene').classList.remove('compact');
   tired();
-  if(checkEnd())return;
-  render();
-  arrival(()=>{if(S.p===2&&onTrail()&&!S.called){S.called=true;call()}},arrivalKind(from,to,o.l));
+  if(settle())return;
+  arrival(firstCall,arrivalKind(from,to,o.l));
 }
+/* la llamada anónima llega una sola vez, en la tercera ciudad del rastro */
+function firstCall(){if(S.p===2&&onTrail()&&!S.called){S.called=true;call()}}
 function emergency(){if(S.funds)return;S.funds=true;S.money+=400;S.log.unshift('La central te giró €400 de emergencia. Va a quedar en tu legajo.');render()}
-function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emitida contra ${SUS[id].n} (1 h de trámite).`);pass(1);if(!checkEnd())render()}
+function warrant(id){FX.stamp();S.warrant=id;S.log.unshift(`Orden de arresto emitida contra ${SUS[id].n} (1 h de trámite).`);pass(1);settle()}
 
 /* ---------- SUPERPOSICIONES ---------- */
 function show(html,cls='box'){$('ovbox').className=cls;$('ovbox').innerHTML=html;$('ov').hidden=false;const b=$('ovbox').querySelector('button');$('ov').scrollTop=0;b&&b.focus({preventScroll:true})}
@@ -3209,6 +3238,7 @@ function arrival(after,kind='aeropuerto'){
   S.here=S.arr={c:S.city,i:C[S.city].pl.findIndex(p=>imgSlug(p[0])===kind)};
   const c=C[S.city],co=CO[c.c],isNew=!P.flags.includes(c.c),path=`img/${S.city}/${kind}.webp`,night=['Noche','Madrugada'].includes(phase(S.t));
   if(isNew){P.flags.push(c.c);saveP()}
+  saveCase();
   FX.chime();setMusic(heart>=5?'chase':mus(S.city));
   show(`<div class="pic arr${night?' night':''}">${picHTML(S.city,kind,path,night)}<div class="cap"><span class="kic">${kicon(kind)}</span><span><small>Llegada</small><h3>${termName(S.city,kind)}</h3></span></div></div><div class="hd" style="background:${c.col}">${skyHTML(S.city,night)}<p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
   <div class="bd">${flag(c.c,'bigflag')}
@@ -3244,13 +3274,15 @@ function capture(){
   else end(false,`Encontraste a ${S.culprit.n}, alias «${S.culprit.a}», pero no tenías orden de arresto. Tuviste que dejarlo ir.`);
 }
 function end(win,msg){
-  S.over=true;heart=0;setMusic(null);
+  S.over=true;dropCase();heart=0;setMusic(null);
   setTimeout(()=>win?FX.win():FX.lose(),400);
   let lines='';
   if(win){
     const left=Math.max(0,DEAD-S.t),save=Math.max(0,S.money)*.5,bonus=left*10,base=S.funds?0:300,rew=Math.round(base+save+bonus);
     lines=`<p>Recompensa: ${eur(base)} base${S.funds?' (perdida por pedir fondos)':''} + ${eur(save)} (50% del presupuesto que ahorraste) + ${eur(bonus)} (${Math.floor(left)} h de margen) = <b>${eur(rew)}</b>.</p>`;
     P.solved++;P.sav+=rew;saveP();
+    const reg=Object.keys(UNLOCK).filter(r=>UNLOCK[r]===P.solved).map(r=>REGN[r]);
+    if(reg.length)lines+=`<p><b>Se abre${reg.length>1?'n':''} ${reg.join(' y ')}.</b> Tus próximos casos pueden llegar hasta ahí. Cuando el recorrido es largo, la central te da más presupuesto.</p>`;
   }
   show(`<div class="hd" style="background:${win?'var(--sea)':'var(--red)'}"><h2>${win?'¡Caso resuelto!':'Caso perdido'}</h2></div><div class="bd">
   <div class="mug ${win?'win':'lose'}">${portrait(S.culprit)}<span class="stamp big">${win?'Arrestado':'Prófugo'}</span></div>
@@ -3262,9 +3294,10 @@ function end(win,msg){
   $('ok').onclick=hq;
 }
 function briefing(){
+  S.open=true;saveCase();
   const s=S.story,c=C[S.city],id=++twId;
   const story=`El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.`;
-  const memo=`«Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}. Tenés hasta el domingo a las 20:00.»`;
+  const memo=`«Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}${S.extra>=300?`: te sumé ${eur(S.extra)} porque creemos que va a irse lejos`:''}. Tenés hasta el domingo a las 20:00.»`;
   show(`<div class="hd">${skyHTML(S.city,false)}<small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
   <div class="bd">
   <p class="story" id="bStory"></p>
@@ -3318,20 +3351,35 @@ function intro(first){
   if($('twx'))$('twx').onclick=hq;
   type();
 }
+/* pregunta antes de perder algo. El foco queda en la opción segura y la otra tarda en habilitarse: un doble toque no confirma */
+function ask(title,text,yes,onYes){
+  show(`<div class="hd" style="background:var(--red)"><h2>${title}</h2></div><div class="bd"><p style="margin:0">${text}</p>
+  <button id="no" class="red" data-esc>No, volver</button><button id="yes" class="ghost" disabled>${yes}</button></div>`);
+  const y=$('yes');setTimeout(()=>y.disabled=false,700);y.onclick=onYes;$('no').onclick=hq;
+}
 function hq(){
   if(!P.intro)return intro(true);
+  const open=S.open&&!S.over;
   setMusic('hq');
   const r=rank(),ri=RANKS.findIndex(x=>x[1]===r),nx=RANKS[ri+1];
   const pct=nx?Math.round((P.solved-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):100;
   show(`<div class="hd">${skyHTML('lyon',false)}<h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
+  ${open?`<p class="say"><small>Expediente #${S.story.file} · caso abierto</small><br>Robo en ${C[S.trail[0]].n}. ${S.arr?`Estás en ${C[S.city].n}, ${fmt(S.t)}: te quedan ${Math.floor(DEAD-S.t)} h y ${eur(S.money)}.`:'Todavía no saliste de Lyon.'}</p>
+  <button id="ok" class="red">Seguir el caso</button><button id="other" class="ghost">Dejarlo y aceptar uno nuevo</button>`:''}
   <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} casos)`:'Rango máximo del prototipo'}</p></div>
   ${P.solved?`<h3 class="big" style="font-size:24px">Tienda</h3>
   <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>`:''}
-  <button id="ok" class="red">Aceptar caso nuevo</button>
+  ${open?'':'<button id="ok" class="red">Aceptar caso nuevo</button>'}
   <div class="twnav"><button id="rules" class="ghost">Cómo se juega</button><button id="reset" class="ghost">Reiniciar carrera</button></div></div>`);
   $('rules').onclick=()=>intro(false);
-  $('ok').onclick=()=>{newCase();briefing()};
-  $('reset').onclick=()=>{P={sav:0,solved:0,items:[],flags:[]};saveP();hq()};
+  const fresh=()=>{newCase();briefing()};
+  $('ok').onclick=open?resume:fresh;
+  if(open)$('other').onclick=()=>ask('¿Dejar este caso?',`El robo en ${C[S.trail[0]].n} queda sin resolver y no vas a poder retomarlo.`,'Sí, dejarlo',fresh);
+  $('reset').onclick=()=>{
+    const wipe=()=>{P={sav:0,solved:0,items:[],flags:[]};saveP();dropCase();newCase();hq()},n=(k,a,b)=>k?`${k} ${k===1?a:b}`:'';
+    const lost=[P.sav?`${eur(P.sav)} de ahorros`:'',n(P.solved,'caso resuelto','casos resueltos'),n(P.items.length,'compra','compras'),n(P.flags.length,'bandera','banderas'),open?'el caso abierto':''].filter(Boolean);
+    lost.length?ask('¿Reiniciar la carrera?',`Vas a perder ${lost.join(', ').replace(/, ([^,]*)$/,' y $1')}. No se puede deshacer.`,'Sí, borrar todo',wipe):wipe();
+  };
   $('ovbox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(s=>s[0]===b.dataset.buy);if(P.sav>=it[3]){P.sav-=it[3];P.items.push(it[0]);saveP();hq()}});
 }
 
@@ -3431,7 +3479,7 @@ function render(){
   /* rastro */
   const h=heatNow(),ts=thiefState();
   const lvl=h===null?null:h<0?0:ts.s==='aqui'?6:ts.s==='pronto'?3:heatOf(ts.ago);
-  const label=lvl===null?'¿Pasó por acá? Hablá con un testigo':lvl===0?'Rastro perdido: no pasó por acá':ts.s==='aqui'?'¡Está en esta ciudad!':ts.s==='pronto'?`Todavía no llegó · llega ${fmt(ts.arr)}`:`${HEATN[lvl]} · se fue ${ago(ts.ago)}`;
+  const label=lvl===null?'¿Pasó por acá? Hablá con un testigo':lvl===0?(ts.old?'Rastro viejo: ya siguió viaje':'Rastro perdido: no pasó por acá'):ts.s==='aqui'?'¡Está en esta ciudad!':ts.s==='pronto'?`Todavía no llegó · llega ${fmt(ts.arr)}`:`${HEATN[lvl]} · se fue ${ago(ts.ago)}`;
   const ra=$('rastro');
   ra.style.setProperty('--beat',lvl?`${(2.2-lvl*.3).toFixed(2)}s`:'3s');
   ra.innerHTML=`<b><span class="dot"></span>${label}</b><div class="seg">${[1,2,3,4,5,6].map(i=>`<i class="${lvl&&i<=lvl?'on':''}"></i>`).join('')}</div>`;
@@ -3440,7 +3488,7 @@ function render(){
   heart=S.over?0:lvl||0;syncMusic();
   if(ph!==lastPh){lastPh=ph;musVol()}
   screen();
-  {const hc=$('hTrail'),short=lvl===null?'¿Pasó por acá?':lvl===0?'Rastro perdido':ts.s==='aqui'?'¡Está acá!':ts.s==='pronto'?'Llega '+fmt(ts.arr):HEATN[lvl];
+  {const hc=$('hTrail'),short=lvl===null?'¿Pasó por acá?':lvl===0?(ts.old?'Rastro viejo':'Rastro perdido'):ts.s==='aqui'?'¡Está acá!':ts.s==='pronto'?'Llega '+fmt(ts.arr):HEATN[lvl];
    $('hCity').innerHTML=flag(c.c)+'<b>'+c.n+'</b>';hc.innerHTML='<span class="dot"></span><span>'+short+'</span>';hc.className='htrail'+(lvl===null||lvl===0?' cold':lvl>=5?' hot':'');hc.style.setProperty('--beat',lvl?(2.2-lvl*.3).toFixed(2)+'s':'3s')}
   const pn=$('panel');
   if(tab!==lastTab){lastTab=tab;pn.classList.remove('swap');void pn.offsetWidth;pn.classList.add('swap')}
@@ -3462,8 +3510,8 @@ function render(){
     $('slp').onclick=sleep;
     $('inf')&&($('inf').onclick=informant);
   }else if(tab==='via'){
-    const ds=visDests(),hidden=destsFor().filter(k=>!ds.includes(k)).length;
-    let x=`<p style="margin:0">${ds.length?`Desde ${c.n} podés viajar a estas ciudades. Elegí destino y después cómo viajar.`:'Todavía no sabés a dónde se puede ir desde aquí.'}${hidden?` Investigá más lugares para descubrir ${hidden===1?'otro destino':'más destinos'}.`:''}</p><div class="dests">${ds.map(k=>`<button data-d="${k}" class="${S.sel===k?'on':''}"><span>${C[k].n}</span></button>`).join('')}</div>`;
+    const ds=visDests();
+    let x=`<p style="margin:0">Desde ${c.n} podés viajar a estas ciudades. Elegí destino y después cómo viajar.</p><div class="dests">${ds.map(k=>`<button data-d="${k}" class="${S.sel===k?'on':''}"><span>${C[k].n}</span></button>`).join('')}</div>`;
     if(S.sel){
       const os=options(S.city,S.sel),to=S.sel;
       x+=`<div class="board"><h3>Salidas a ${C[S.sel].n}</h3>
@@ -3477,10 +3525,12 @@ function render(){
         <span class="dfoot">${o.sleep?'<span class="pill ok">Dormís a bordo, sin hotel</span>':o.forced?`<span class="pill bad">Llegás agotado: hotel obligado ${eur(o.hotelAfter)}</span>`:o.hotelAfter?`<span class="pill bad">Hotel al llegar: ${eur(o.hotelAfter)}</span>`:'<span class="pill ok">Llegás con energía</span>'}${o.hotelBefore?`<span class="pill bad">Hotel antes de salir: ${eur(o.hotelBefore)}</span>`:''}<span class="tot">Total aprox. <b>${eur(o.est)}</b></span></span></button>`).join('')}</div>`;
       if(os.every(o=>S.money<o.total)&&!S.funds)x+=`<button class="red" id="emg">Pedir fondos de emergencia a la central (+€400)</button>`;
     }
+    if(S.funds&&ds.every(k=>options(S.city,k).every(o=>S.money<o.total)))x+=`<p class="say">No te alcanza para ningún pasaje y ya usaste los fondos de emergencia. Podés seguir preguntando acá o cerrar el caso.</p><button class="ghost" id="quit">Cerrar el caso sin captura</button>`;
     pn.innerHTML=x;
     pn.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.d;render()});
     if(S.sel){const os=options(S.city,S.sel),to=S.sel;pn.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>travel(to,os[+b.dataset.o]))}
     $('emg')&&($('emg').onclick=emergency);
+    $('quit')&&($('quit').onclick=()=>end(false,`Te quedaste sin plata en ${c.n} y hubo que cerrar el caso. ${S.culprit.n}, alias «${S.culprit.a}», siguió viaje.`));
   }else if(tab==='arc'){
     const f=S.f,m=SUS.filter(s=>Object.keys(f).every(k=>!f[k]||s[k]===f[k]));
     pn.innerHTML=`<p style="margin:0">Marcá lo que sabés del sospechoso. Con un único candidato podés emitir la orden de arresto.</p>
@@ -3495,7 +3545,7 @@ function render(){
     pn.innerHTML=`<p class="say"><small>Expediente #${S.story.file}</small><br>Robaron ${S.story.loot} ${del(S.story.place)}, en ${C[S.trail[0]].n}. ${S.story.modus} Nota en la vitrina: «${S.story.note}»</p>`+(S.notes.length?S.notes.map(n=>`<p class="say"><small>${n.city} · ${n.place}</small><br>${has('guide')&&n.cat?`<span class="chip">${n.cat}</span>`:''}${n.txt}</p>`).join(''):'<p style="margin:0">Todavía no anotaste pistas. Investigá lugares de la ciudad.</p>')
       +`<h3 class="big" style="font-size:24px;margin-top:8px">Banderas que conociste (${P.flags.length} de ${Object.keys(CO).length})</h3><div class="flags">${P.flags.map(f=>`<figure>${flag(f)}<figcaption>${f}</figcaption></figure>`).join('')}</div>`;
   }
-  drawMap();
+  drawMap();saveCase();
 }
 function placeHTML(i,p,hrs){
   const key=S.city+'-'+S.p+'-'+onTrail()+'-'+i,r=S.seen[key],open=isOpen(p,S.t),no=!open&&nextOpen(p);
@@ -3504,14 +3554,14 @@ function placeHTML(i,p,hrs){
   return `<div class="place${r&&!again?' done':''}${open?'':' shut'}"><span class="pi"><span class="kic${face?' face':''}"${face&&!IMGOK[face]?` data-img="${face}"`:''}>${kicon(kindOf(p[0]))}${IMGOK[face]?`<img class="in" src="${face}" alt="">`:''}</span><span>${isHere(i)?'<em class="here">Estás acá</em>':''}<h3>${p[0]}</h3><small>${i===3?witName(S.city,p)+': sigue el dinero':'Testigo: '+p[1]}</small>
     <small>${hoursTxt(p)} · ${open?'<span class="open">Abierto ahora</span>':`<span class="closed">Cerrado${no?', abre '+fmt(no):''}</span>`}</small></span></span>
   ${r&&!again?'':open?`<button class="gold" data-i="${i}" ${busy?'disabled':''}>${isHere(i)?(again?'Volver a preguntar':'Preguntar'):again?'Volver a preguntar':'Ir'} · ${hl(hrs)}</button>`:no?`<button class="ghost" data-w="${i}">Esperar ${dur(no-S.t)}</button>`:''}
-  ${r&&r.txt?`<p class="say">${has('guide')&&r.cat?`<span class="chip">${r.cat}</span>`:''}${r.txt}${r.u&&r.u.length?`<br><small>Desde aquí también se puede ir a: <b>${r.u.map(k=>C[k].n).join(', ')}</b></small>`:''}</p>`:''}</div>`;
+  ${r&&r.txt?`<p class="say">${has('guide')&&r.cat?`<span class="chip">${r.cat}</span>`:''}${r.txt}</p>`:''}</div>`;
 }
 
 ['inv','via','arc','not'].forEach(t=>$('tb-'+t).onclick=()=>{if(!busy){const same=t===tab&&!mapView;tab=t;mapView=false;render();if(!same){$('panel').scrollTop=0;$('side').scrollTop=0}}});
 $('tb-map').onclick=()=>{if(!busy){mapView=true;render()}};
 MOB.addEventListener('change',()=>{if(S)render()});
 /* al girar el celular el mapa se vuelve a encuadrar */
-let lastAsp=0,rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{const x=aspect();if(Math.abs(x-lastAsp)>.05*Math.max(x,lastAsp)){lastAsp=x;if(S&&!busy&&mapView)render()}},250)});
+let lastAsp=0,rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{const x=aspect();if(Math.abs(x-lastAsp)>.05*Math.max(x,lastAsp)||Math.abs(labelFit()-MF)>.05){lastAsp=x;if(S&&!busy&&mapView)render()}},250)});
 /* al bajar, la escena se achica; al volver arriba, se muestra entera */
 // celular: a medida que la tarjeta de la ciudad sale de pantalla, la franja de la barra entra (--p) y la tarjeta se aleja (--q)
 function hud(){if(!MOB.matches)return;const sd=$('side'),sc=$('scene'),y=sd.scrollTop,end=sc.offsetTop+sc.offsetHeight,cl=v=>Math.max(0,Math.min(1,v));
@@ -3520,9 +3570,16 @@ $('side').addEventListener('scroll',()=>requestAnimationFrame(hud),{passive:true
 const cfg=o=>{$('cfgw').classList.toggle('open',o);document.body.classList.toggle('cfgopen',o);$('bCfg').setAttribute('aria-expanded',o)};
 $('bCfg').onclick=e=>{e.stopPropagation();cfg(!$('cfgw').classList.contains('open'))};
 document.addEventListener('click',e=>{if($('cfgw').classList.contains('open')&&!$('snd').contains(e.target)&&!$('bCfg').contains(e.target))cfg(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')cfg(false)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;cfg(false);const b=!$('ov').hidden&&$('ovbox').querySelector('[data-esc]');if(b)b.click()});
 $('panel').addEventListener('scroll',e=>{const y=e.target.scrollTop,sc=$('scene');if(y>40)sc.classList.add('compact');else if(y<4)sc.classList.remove('compact')},{passive:true});
-$('map').addEventListener('click',e=>{const g=e.target.closest('.city.dest');if(g&&!busy){S.sel=g.dataset.k;tab='via';mapView=false;render();$('side').scrollTop=0}});
+/* con el dedo no hace falta acertar al punto: gana el destino más cercano, hasta 22 px */
+function destAt(e){
+  const g=e.target.closest('.city.dest');if(g||!MOB.matches&&!matchMedia('(pointer:coarse)').matches)return g;
+  let best=null,bd=22;
+  $('map').querySelectorAll('.city.dest>*').forEach(x=>{const r=x.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<bd){bd=d;best=x.parentNode}});
+  return best;
+}
+$('map').addEventListener('click',e=>{const g=destAt(e);if(g&&!busy){S.sel=g.dataset.k;tab='via';mapView=false;render();$('side').scrollTop=0}});
 
 $('bMus').onclick=()=>{A.music=!A.music;saveA();sndBtns();ac();musVol()};
 $('bFx').onclick=()=>{A.fx=!A.fx;saveA();sndBtns();if(ac())fG.gain.value=A.fx?.6:0};
@@ -3531,7 +3588,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))FX.tick()},{
 sndBtns();
 /* sensación de app: sin menú contextual del navegador fuera de los campos de texto */
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,.say'))e.preventDefault()});
-newCase();hq();
+if(!resumeCase())newCase();hq();
 }
 
 // Instalable como app: registra el service worker (solo en http/https, no en file://)

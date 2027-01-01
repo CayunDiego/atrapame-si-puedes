@@ -23,6 +23,10 @@ El juego recuerda qué pistas escuchaste (en el navegador, clave `atrapame-pista
 
 Para sumar pistas alcanza con agregar renglones a la lista. Conviene que el texto no nombre la ciudad, que sirva para una sola y que no diga si el sospechoso es hombre o mujer.
 
+## El caso se guarda solo
+
+Después de cada acción, el caso abierto queda guardado en el navegador (clave `atrapame-caso`). Si cerrás la página, o si el celular la cierra por su cuenta, al volver la central te ofrece seguirlo desde donde estaba. Reiniciar la carrera borra el caso y todo tu progreso, pero antes pregunta.
+
 ## Créditos
 
 Contornos de países: [Natural Earth](https://www.naturalearthdata.com/), de dominio público.
