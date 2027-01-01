@@ -3366,7 +3366,7 @@ function hq(){
   show(`<div class="hd">${skyHTML('lyon',false)}<h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
   ${open?`<p class="say"><small>Expediente #${S.story.file} · caso abierto</small><br>Robo en ${C[S.trail[0]].n}. ${S.arr?`Estás en ${C[S.city].n}, ${fmt(S.t)}: te quedan ${Math.floor(DEAD-S.t)} h y ${eur(S.money)}.`:'Todavía no saliste de Lyon.'}</p>
   <button id="ok" class="red">Seguir el caso</button><button id="other" class="ghost">Dejarlo y aceptar uno nuevo</button>`:''}
-  <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} casos)`:'Rango máximo del prototipo'}</p></div>
+  <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} caso${nx[0]===1?'':'s'})`:'Rango máximo del prototipo'}</p></div>
   ${P.solved?`<h3 class="big" style="font-size:24px">Tienda</h3>
   <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>`:''}
   ${open?'':'<button id="ok" class="red">Aceptar caso nuevo</button>'}
