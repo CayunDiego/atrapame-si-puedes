@@ -23,6 +23,14 @@ El juego recuerda qué pistas escuchaste (en el navegador, clave `atrapame-pista
 
 Para sumar pistas alcanza con agregar renglones a la lista. Conviene que el texto no nombre la ciudad, que sirva para una sola y que no diga si el sospechoso es hombre o mujer.
 
+## El encuentro
+
+Cuando alcanzás al ladrón hay tres personas en el lugar, con la cara tapada, y tenés que señalar a una. Es de memoria: en esa pantalla no se muestra ninguna pista. Cada persona lleva un disfraz y deja ver tres rasgos, y comparte uno solo con cada una de las otras dos, así que no se adivina por descarte. El ladrón sigue con el disfraz de la parada anterior.
+
+El primer error te cuesta €150 del premio y podés señalar otra vez. Con el segundo, se escapa. Si no tenés orden de arresto, no hay encuentro: se va.
+
+Cada disfraz de `DIS` tiene su dibujo en `ROPA`, en el mismo orden. Si sumás uno, sumalo en las dos listas. Lo que se ve de cada rasgo está en `VISTO`.
+
 ## El caso se guarda solo
 
 Después de cada acción, el caso abierto queda guardado en el navegador (clave `atrapame-caso`). Si cerrás la página, o si el celular la cierra por su cuenta, al volver la central te ofrece seguirlo desde donde estaba. Reiniciar la carrera borra el caso y todo tu progreso, pero antes pregunta.
