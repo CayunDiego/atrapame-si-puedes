@@ -18,8 +18,9 @@ En cada ciudad hay 4 testigos: los 3 lugares y el banco. Lo que dicen sale de un
 - **Por ciudad:** unas 20 en `cl`, dentro de cada ciudad de `C` (en `index.html`). Cada una es `['Tema','Texto.']`.
 - **Por país:** `CC`, solo para los países con varias ciudades en el juego. No dicen la ciudad: las da el primer testigo.
 - **Disfraces, frases sobre el sospechoso y del banco:** `DIS`, `TRS` y `BNK`. Lo que responde quien no vio nada está en `NADA`.
+- **El aviso del robo:** cómo fue (`MODUS`), la tarjeta que quedó en la vitrina (`NOTE`) y lo que te dice la jefa según tu rango (`BOSS`).
 
-El juego recuerda qué pistas escuchaste (en el navegador, clave `atrapame-pistas`). Cuando vuelve a tocar una ciudad, salen primero las que nunca oíste; si ya las oíste todas, las más viejas. Reiniciar la carrera no borra esa memoria.
+El juego recuerda qué pistas escuchaste (en el navegador, clave `atrapame-pistas`). Cuando vuelve a tocar una ciudad, salen primero las que nunca oíste; si ya las oíste todas, las más viejas. Con los avisos hace lo mismo: no repite ciudad, forma de robo, tarjeta ni saludo hasta que salieron todos, y el ladrón de un caso no vuelve en los tres siguientes. Reiniciar la carrera no borra esa memoria.
 
 Para sumar pistas alcanza con agregar renglones a la lista. Conviene que el texto no nombre la ciudad, que sirva para una sola y que no diga si el sospechoso es hombre o mujer.
 

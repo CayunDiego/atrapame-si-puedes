@@ -227,7 +227,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .tr{list-style:none;margin:0;padding:0;display:grid;gap:2px;font:400 12px/1.3 var(--type);color:var(--mute)}
 .tr li{display:flex;gap:5px;align-items:center}.tr svg{width:14px;height:14px;flex:none}.tr i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--edge);flex:none}
 .tr li.hit{color:var(--ink)}
-.stamp{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px double var(--red);color:var(--red);font:400 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:4px;background:rgba(250,246,236,.55);pointer-events:none;mix-blend-mode:multiply;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+.stamp{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px double var(--red);color:var(--red);font:400 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:4px;background:rgba(250,246,236,.9);pointer-events:none;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}}
 .mug{align-self:center;width:200px;position:relative;background:var(--grain),var(--photo);padding:10px 10px 34px;box-shadow:var(--shadow);transform:rotate(-2deg)}
 .mug.lose .por{filter:grayscale(.8) contrast(.95)}
@@ -393,6 +393,14 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
 .acts button{min-width:170px;min-height:50px;font-size:16px}
 .box .pic.arr{border:6px solid var(--photo);border-radius:2px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .box .pic.arr~.bd .bigflag{max-width:210px}
+/* llegada en computadora: el botón queda siempre a la vista. En ventana baja, como la de una notebook, la foto va al costado y entra todo sin desplazar */
+@media(min-width:901px){.box.arrive #ok{position:sticky;bottom:6px;z-index:3}}
+@media(min-width:901px) and (max-height:940px){
+  .box.arrive{max-width:980px;display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+  .box .pic.arr{grid-row:1/3;aspect-ratio:auto;height:100%;margin:0}
+  .box.arrive .bd{flex-flow:row wrap;align-items:center;align-content:space-between;gap:10px 14px;padding-bottom:18px}.box.arrive .bd>*{flex:1 0 100%}
+  .box .pic.arr~.bd .bigflag{flex:none;width:190px}.box.arrive .facts{flex:1 1 0;grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:600px){#scn{padding:8px}.scard{padding:8px 8px 0}.scard .cap{left:14px}.talk{display:block;overflow-y:auto;padding:12px 4px 6px;min-height:0}.tx{overflow:visible}.wit{--m:5px;--b:20px;position:relative;float:left;left:auto;top:auto;width:108px;height:125px;margin:2px 13px 6px 2px}.acts{padding:6px 4px 10px}.acts button{width:100%}}
 /* ventana baja: la foto del lugar se recorta un poco y le deja más renglones a la declaración */
 @media(min-width:601px) and (max-height:700px){.scard{width:min(900px,100%,calc((100dvh - 290px) * 2.1))}.scard .pic{aspect-ratio:2.1}}
@@ -516,7 +524,7 @@ select{font:600 16px var(--type);min-height:46px;padding:8px 10px;border-radius:
   <div class="cfgw" id="cfgw"><button id="bCfg" aria-label="Ajustes" aria-expanded="false" aria-controls="snd"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.6 1.5h2.8l.5 2.6a8 8 0 0 1 2.1.9l2.2-1.5 2 2-1.5 2.2c.4.6.7 1.3.9 2.1l2.6.5v2.8l-2.6.5a8 8 0 0 1-.9 2.1l1.5 2.2-2 2-2.2-1.5a8 8 0 0 1-2.1.9l-.5 2.6h-2.8l-.5-2.6a8 8 0 0 1-2.1-.9l-2.2 1.5-2-2 1.5-2.2a8 8 0 0 1-.9-2.1l-2.6-.5v-2.8l2.6-.5c.2-.8.5-1.5.9-2.1L3.8 5.5l2-2L8 5c.6-.4 1.3-.7 2.1-.9zM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg></button><div class="snd" id="snd"><button id="bMus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg><span class="lbl">Música</span></button><button id="bFx" aria-pressed="true" aria-label="Efectos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Efectos</span></button></div></div>
 </header>
 <main id="game">
-  <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa de Europa con las ciudades del caso"></svg><div id="trip" hidden></div><div id="maptag">Prototipo · casos y pistas de muestra · Mapa: Natural Earth</div></section>
+  <section id="mapwrap"><svg id="map" role="img" aria-label="Mapa con las ciudades del caso"></svg><div id="trip" hidden></div><div id="maptag">Mapa: Natural Earth</div></section>
   <section id="side">
     <div id="scene"><div id="tint"></div><svg id="sky" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="lm" id="lm" viewBox="300 0 300 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"></svg>
       <div class="t"><div><h2 id="cName">Madrid</h2><p id="cBlurb"></p></div><div class="rastro" id="rastro"></div></div></div>
@@ -2232,8 +2240,56 @@ const ago=h=>h<1.5?'hace menos de una hora':h<20?`hace unas ${Math.round(h)} hor
 
 /* ---------- HISTORIA DEL CASO ---------- */
 const CRIME={kioto:['el templo del Pabellón Dorado','un fénix de bronce'],mumbai:['el museo CSMVS, antes Príncipe de Gales','un sari de seda con hilos de oro'],singapur:['el Museo Nacional de Singapur','un brazalete de oro del siglo XIV'],hanoi:['el Museo Nacional de Historia','un tambor de bronce de la cultura Dong Son'],dakar:['el Museo de las Civilizaciones Negras','una máscara ritual africana'],zanzibar:['el Museo de la Princesa Salme','una prenda de la princesa'],tunez:['el Museo del Bardo','un mosaico romano del siglo II'],sidney:['el Museo Australiano','un búmeran tallado a mano'],melbourne:['el Museo de Melbourne','una pepita de oro de la fiebre del oro'],auckland:['el Museo Memorial de Auckland','un colgante de jade maorí'],madrid:['el Museo del Prado','el boceto original de un retrato de la corte del siglo XVII'],lisboa:['el Museo de Marina, en Belém','una copia del planisferio de Cantino de 1502'],paris:['el Museo de Artes Decorativas','un collar de esmeraldas de la época de Napoleón'],londres:['la Torre de Londres','la pequeña corona de diamantes de la reina Victoria'],amsterdam:['el Museo del Diamante','un tulipán de diamantes tallado a mano'],berlin:['la Isla de los Museos','un busto egipcio de más de 3.000 años'],praga:['el Teatro de los Estados','una partitura antigua de una ópera estrenada ahí en 1787'],viena:['la Ópera Estatal','un violín del siglo XVIII'],roma:['los Museos Capitolinos','una moneda de oro del emperador Augusto'],atenas:['el Museo de la Acrópolis','una vasija pintada del siglo V a. C.'],santorini:['el Museo de la Thera Prehistórica','un fresco de monos azules de hace más de 3.500 años'],estambul:['el Palacio de Topkapi','una daga otomana con esmeraldas'],ronda:['la Real Maestranza','un traje de luces bordado del siglo XIX'],malaga:['el Museo Picasso','un cuaderno de bocetos de juventud'],sevilla:['el Archivo de Indias','un mapa original del Nuevo Mundo'],cordobaes:['la Mezquita-Catedral','una escultura de plata del tesoro'],cordobaar:['la Manzana Jesuítica','un libro antiguo traído de Europa'],granada:['la Alhambra','una llave nazarí de hierro'],barcelona:['el Palau de la Música Catalana','una partitura manuscrita'],valencia:['el Museo de la Seda','un traje de seda de colección'],edimburgo:['el castillo de Edimburgo','una espada ceremonial escocesa'],cardiff:['el Museo Nacional de Historia de St Fagans','un arpa galesa del siglo XVIII'],york:['el Museo Nacional del Ferrocarril','la placa original de una locomotora récord'],dublin:['la biblioteca del Trinity College','una página iluminada de un códice medieval'],florencia:['la Galería Uffizi','un boceto renacentista'],venecia:['el Palacio Ducal','una armadura del siglo XVI'],napoles:['el Museo Arqueológico','un mosaico de Pompeya'],nuevayork:['el Museo Metropolitano','un reloj de bolsillo de oro del siglo XIX'],losangeles:['los Estudios de Hollywood','una estatuilla dorada de 1940'],toronto:['el Salón de la Fama del Hockey','una copa de hockey de 1910'],mexico:['el Museo Nacional de Antropología','una máscara funeraria maya de jade'],habana:['el Museo del Tabaco','una caja de habanos de 1950'],cartagena:['el Museo del Oro Zenú','una pieza de oro de la cultura zenú'],lima:['el Museo Larco','un par de orejeras de oro de la cultura moche'],rio:['el Museo Nacional de Bellas Artes','un dibujo brasileño del siglo XIX'],buenosaires:['el Teatro Colón','un programa de mano de 1908'],santiago:['el Museo Chileno de Arte Precolombino','un quipu inca'],montevideo:['el Museo Torres García','una pintura constructivista'],panama:['el Museo del Canal Interoceánico','un diente de megalodón'],tokio:['el Museo Nacional de Tokio','una espada de samurái del siglo XVII'],pekin:['el Museo del Palacio','un jarrón de la dinastía Ming'],bangkok:['el Museo Nacional de Bangkok','una estatuilla de buda de bronce dorado'],delhi:['el Museo Nacional de Nueva Delhi','un collar de oro y rubíes'],dubai:['el Museo del Fuerte Al Fahidi','una daga antigua con vaina de plata'],seul:['el Museo Nacional de Corea','un jarrón de celadón del siglo XII'],cairo:['el Museo Egipcio','una máscara funeraria egipcia'],marrakech:['el museo Dar Si Saïd','una alfombra marroquí tejida a mano'],capetown:['el Museo Iziko de Sudáfrica','un fósil del Karoo de 250 millones de años'],nairobi:['el Museo Nacional de Nairobi','una máscara tribal de madera']};
-const MODUS=['Alguien con uniforme de técnico de mantenimiento desactivó las alarmas durante el cambio de guardia.','Una persona con credenciales falsas de restauradora sacó la pieza por la puerta principal, a la vista de todos.','Durante una gala benéfica, alguien cambió la pieza por una réplica perfecta.','Un falso inspector de seguros pidió revisar la vitrina «por protocolo» y nunca la devolvió.'];
-const NOTE=['Gracias por la custodia. Atrápame si puedes.','La próxima vez, cámaras más nuevas.','Nos vemos en el próximo aeropuerto.','No me busquen: yo los voy a encontrar a ustedes.'];
+/* cómo fue el robo, la tarjeta que dejó y el saludo de la jefa según el rango. Van salteados: ver unseen() */
+const MODUS=[
+'Alguien con uniforme de técnico de mantenimiento desactivó las alarmas durante el cambio de guardia.',
+'Alguien con una credencial falsa del taller de restauración sacó la pieza por la puerta principal, a la vista de todos.',
+'Durante un almuerzo benéfico, alguien pidió ver la pieza de cerca. Nadie la volvió a ver.',
+'Alguien que decía venir del seguro pidió revisar la pieza «por protocolo» y nunca la devolvió.',
+'Alguien entró con una excursión, se quedó atrás del grupo y salió por el depósito con la pieza embalada.',
+'Una falsa alarma de incendio vació el lugar, y alguien aprovechó los once minutos que tardaron en volver a entrar.',
+'Alguien llegó con una orden de traslado falsa, hizo firmar la planilla y cargó la pieza en una camioneta.',
+'En un corte de luz de cuatro minutos, alguien abrió la vitrina sin romper ni un vidrio.',
+'Alguien entró el sábado, se escondió hasta el otro día y salió entre las visitas con la pieza en un carrito de limpieza.',
+'Alguien con un equipo de filmación falso pidió despejar la sala «para no arruinar la toma» y se fue con la pieza.',
+'Alguien cambió las etiquetas del depósito, y el propio personal subió la pieza al camión equivocado.',
+'Alguien convenció a la guardia de que la pieza necesitaba una limpieza y se ofreció a llevarla.'];
+const NOTE=[
+'Gracias por la custodia. Atrápame si puedes.',
+'La próxima vez, cámaras más nuevas.',
+'Nos vemos en el próximo aeropuerto.',
+'No me busquen: yo los voy a encontrar a ustedes.',
+'No es un robo: es un préstamo sin fecha de devolución.',
+'Ahora la vitrina tiene más espacio. De nada.',
+'Manden a alguien rápido: si no me siguen, me aburro.',
+'Dejo esta tarjeta para que no digan que no avisé.',
+'Si preguntan por mí, digan que salí de viaje.',
+'Les mando una postal desde la próxima ciudad.',
+'Para cuando lean esto, ya voy a estar lejos.',
+'Cuiden bien el lugar. Capaz que vuelvo.'];
+/* uno por rango, en el orden de RANKS. Tienen que ser ciertos con cualquier cantidad de casos de ese rango */
+const BOSS=[
+['Sos la persona más nueva del equipo, pero también la más rápida.',
+'Todavía no cerraste ningún caso, y tengo la corazonada de que va a ser este.',
+'Yo también empecé así: con una valija chica y un caso grande.',
+'Escuchá bien a cada testigo: ahí está todo lo que necesitás.',
+'Nadie nace sabiendo. Anotá todo, dudá de todo y traeme la pieza.'],
+['Ya dejaste de ser la persona nueva del equipo, así que este caso va directo a vos.',
+'Tu último arresto se comentó en toda la central. Quiero otro igual.',
+'Ya sabés cómo es esto: escuchar bien, acordarse de todo y no perder el avión.',
+'Me gustó cómo cerraste el último. Veamos qué hacés con este.'],
+['Lo tuyo ya no es suerte. Por eso este caso es para vos.',
+'Me preguntaron a quién mandaba y no tuve que pensarlo.',
+'Necesito a alguien que no se olvide de nada. O sea, a vos.'],
+['A esta altura ya conocés los trucos mejor que yo.',
+'Podría mandar a un equipo entero, pero prefiero mandarte a vos.',
+'Me contaron que los ladrones de arte ya preguntan por vos. Buena señal.'],
+['Ya tenemos el mismo rango, así que esto no es una orden: te lo pido.',
+'Podrías seguir este caso desde la central, pero te conozco: ya tenés la valija lista.',
+'Hay gente nueva en el equipo que quiere aprender de vos. Mostrale cómo se hace.',
+'Cerraste tantos casos que ya perdí la cuenta. Sumemos otro.',
+'Me ofrecieron mandar a diez personas. Les dije que con vos alcanza.',
+'Si el ladrón supiera a quién le doy este caso, devolvía todo hoy mismo.']];
 const LYON=[4.84,45.76];
 const del=p=>/^el /.test(p)?"del "+p.slice(3):"de "+p;
 
@@ -2404,7 +2460,12 @@ function deal(g,list,n,cats=new Set()){
   }
   return out;
 }
-const rank=()=>RANKS.filter(r=>P.solved>=r[0]).pop()[1];
+/* el aviso del robo usa la misma memoria: cada ciudad, forma de robo, nota y saludo de la jefa vuelve a salir recién cuando salieron los demás */
+const unseen=(g,list)=>deal(g,list.map(t=>['',t]),1)[0][1];
+/* los últimos n que salieron de una lista */
+const recent=(g,list,n)=>list.filter(t=>heardAt(g,['',t])).sort((a,b)=>heardAt(g,['',b])-heardAt(g,['',a])).slice(0,n);
+const rankNo=()=>RANKS.filter(r=>P.solved>=r[0]).length-1;
+const rank=()=>RANKS[rankNo()][1];
 const has=k=>P.items.includes(k);
 
 /* ---------- UTILIDADES ---------- */
@@ -3052,7 +3113,7 @@ const lastP=()=>S.trail.length-1;
 /* el recorrido del ladrón: se queda casi siempre en una región y cruza el océano pocas veces */
 function buildOrder(){
   const pool=POOL(),regs=new Set(pool.map(regOf)),left=new Set(pool);
-  let cur=rnd(pool),cross=0;const order=[cur];left.delete(cur);
+  let cur=unseen('robo',pool),cross=0;const order=[cur];left.delete(cur);
   while(order.length<STOPS){
     let cand=[...left].filter(k=>regOf(k)===regOf(cur));
     if(regs.size>1&&cross<2&&(Math.random()<.18||cand.length<2)){const o=[...left].filter(k=>regOf(k)!==regOf(cur));if(o.length){cand=o;cross++}}
@@ -3067,7 +3128,9 @@ function buildOrder(){
 function newCase(){
   const {order,route}=buildOrder();
   const LAST=order.length-1;
-  const culprit=rnd(SUS),traits=shuf(Object.keys(TR)),used=new Set(),q={};
+  /* los últimos tres ladrones no vuelven enseguida. No se reparten en ronda completa: el que falta se adivinaría */
+  const last=recent('ladron',SUS.map(s=>s.n),3);
+  const culprit=rnd(SUS.filter(s=>!last.includes(s.n))),traits=shuf(Object.keys(TR)),used=new Set(),q={};
   const say=k=>{if(!(q[k]||[]).length)q[k]=shuf(TRS[k]);return q[k].pop()(culprit[k])},low=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const dis=deal('disfraz',DIS.map(d=>['',d]),LAST),bnk=shuf(BNK),cl=[];let tel;
   for(let p=0;p<LAST;p++){
@@ -3086,9 +3149,9 @@ function newCase(){
   }
   /* presupuesto: sube con el rango y con la distancia del recorrido. Los primeros 10.000 km, lo que mide un caso por Europa, no suman; cada 1.000 de más, €70 */
   const km=order.slice(1).reduce((a,k,i)=>a+dist(order[i],k),0),extra=Math.round(Math.max(0,km-10000)*.07/50)*50;
-  S={t:8,awake:0,money:1600+RANKS.findIndex(r=>r[1]===rank())*100+extra,extra,city:order[0],trail:order,route,p:0,path:[order[0]],
+  S={t:8,awake:0,money:1600+rankNo()*100+extra,extra,city:order[0],trail:order,route,p:0,path:[order[0]],
      culprit,cl,tel,visits:{},seen:{},dcache:{},heat:{},spot:{},warrant:null,called:false,info:false,funds:false,
-     story:{place:CRIME[order[0]][0],loot:CRIME[order[0]][1],modus:rnd(MODUS),note:rnd(NOTE),file:1000+Math.floor(Math.random()*9000)},
+     story:{place:CRIME[order[0]][0],loot:CRIME[order[0]][1],modus:unseen('modo',MODUS),note:unseen('nota',NOTE),boss:unseen('jefa',BOSS[rankNo()]),file:1000+Math.floor(Math.random()*9000)},
      notes:[],log:[`Caso abierto: robaron ${CRIME[order[0]][1]} en ${CRIME[order[0]][0]}, ${C[order[0]].n}.`],f:{cabello:'',aficion:'',sena:'',vehiculo:''},sel:null,over:false};
   lastHeat=0;tab='inv';render();
 }
@@ -3283,11 +3346,13 @@ function arrival(after,kind='aeropuerto'){
   if(isNew){P.flags.push(c.c);saveP()}
   saveCase();
   FX.chime();setMusic(heart>=5?'chase':mus(S.city));
+  /* el nombre del tema, solo si es de ese país: muchas ciudades usan prestado el de otra */
+  const tune=heart<5&&C[mus(S.city)].c===c.c?`Suena: ${MUSNAME[mus(S.city)]} · `:'';
   show(`<div class="pic arr${night?' night':''}">${picHTML(S.city,kind,path,night)}<div class="cap"><span class="kic">${kicon(kind)}</span><span><small>Llegada</small><h3>${termName(S.city,kind)}</h3></span></div></div><div class="hd" style="background:${c.col}">${skyHTML(S.city,night)}<p>${isNew?'Bandera nueva para tu colección':'Llegaste a'}</p><h2>${c.n}, ${c.c}</h2>${c.reg?`<p>${c.reg}</p>`:''}<p>${fmt(S.t)} · ${phase(S.t).toLowerCase()}</p></div>
   <div class="bd">${flag(c.c,'bigflag')}
   <div class="facts"><div><small>Capital</small>${co.cap}</div><div><small>Idioma</small>${co.id}</div><div><small>Moneda</small>${co.mon}</div></div>
   <p style="margin:0">${co.dato}${c.dato?' '+c.dato:''}</p>
-  <p class="foot" style="margin:0">Suena: ${MUSNAME[mus(S.city)]} · Hotel en ${c.n}: ${eur(c.hotel)} la noche · llevás ${dur(S.awake)} despierto</p>
+  <p class="foot" style="margin:0">${tune}Hotel en ${c.n}: ${eur(c.hotel)} la noche · llevás ${dur(S.awake)} despierto</p>
   <button id="ok" class="red">Empezar a investigar</button></div>`,'box arrive');
   loadPic($('ovbox').querySelector('.pic'),path);
   if(MOB.matches)arriveTour();else $('ovbox').classList.add('ready');
@@ -3339,8 +3404,9 @@ function end(win,msg,fig=''){
 function briefing(){
   S.open=true;saveCase();
   const s=S.story,c=C[S.city],id=++twId;
+  [['robo',S.trail[0]],['modo',s.modus],['nota',s.note],['jefa',s.boss],['ladron',S.culprit.n]].forEach(([g,t])=>t&&hear(g,['',t]));
   const story=`El domingo al mediodía desapareció <b>${s.loot}</b> ${del(s.place)}, en ${c.n}. ${s.modus} En la vitrina vacía dejó una tarjeta escrita a mano: «${s.note}» El aviso llegó recién a la noche: el ladrón te lleva medio día de ventaja.`;
-  const memo=`«Sos la persona más nueva del equipo, pero también la más rápida. Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}${S.extra>=300?`: te sumé ${eur(S.extra)} porque creemos que va a irse lejos`:''}. Tenés hasta el domingo a las 20:00.»`;
+  const memo=`«${s.boss||BOSS[rankNo()][0]} Tomá el primer vuelo a ${c.n}: ese pasaje lo paga Interpol. Desde ahí, cada viaje y cada hotel salen de tu presupuesto de ${eur(S.money)}${S.extra>=300?`: te sumé ${eur(S.extra)} porque creemos que va a irse lejos`:''}. Tenés hasta el domingo a las 20:00.»`;
   show(`<div class="hd">${skyHTML(S.city,false)}<small>Expediente #${s.file} · notificado el domingo a las 23:40</small><h2>Robo en ${c.n}</h2><p>${s.place}</p></div>
   <div class="bd">
   <p class="story" id="bStory"></p>
@@ -3411,7 +3477,7 @@ function hq(){
   show(`<div class="hd">${skyHTML('lyon',false)}<h2>Central de Interpol · Lyon</h2><p>${r} · ${P.solved} caso${P.solved===1?'':'s'} resuelto${P.solved===1?'':'s'} · ahorros ${eur(P.sav)} · ${P.flags.length} bandera${P.flags.length===1?'':'s'}</p></div><div class="bd">
   ${open?`<p class="say"><small>Expediente #${S.story.file} · caso abierto</small><br>Robo en ${C[S.trail[0]].n}. ${S.arr?`Estás en ${C[S.city].n}, ${fmt(S.t)}: te quedan ${Math.floor(DEAD-S.t)} h y ${eur(S.money)}.`:'Todavía no saliste de Lyon.'}</p>
   <button id="ok" class="red">Seguir el caso</button><button id="other" class="ghost">Dejarlo y aceptar uno nuevo</button>`:''}
-  <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} caso${nx[0]===1?'':'s'})`:'Rango máximo del prototipo'}</p></div>
+  <div><div class="rankbar"><i style="width:${pct}%"></i></div><p class="foot">${nx?`Próximo rango: ${nx[1]} (${nx[0]} caso${nx[0]===1?'':'s'})`:'Ya tenés el rango más alto'}</p></div>
   ${P.solved?`<h3 class="big" style="font-size:24px">Tienda</h3>
   <div class="shop">${SHOP.map(([k,n,d,c])=>`<div class="item"><b>${n}</b><span>${d}</span>${has(k)?'<span class="chip" style="align-self:flex-start">Comprado</span>':`<button class="ghost" data-buy="${k}" ${P.sav<c?'disabled':''}>Comprar · ${eur(c)}</button>`}</div>`).join('')}</div>`:''}
   ${open?'':'<button id="ok" class="red">Aceptar caso nuevo</button>'}
